@@ -15,9 +15,10 @@ export const POST_STATUS_HELP = {
   Published: 'You posted it on the platform yourself and marked it here.',
 }
 
-export const DEFAULT_WORKSPACE_NAME = 'Haven'
+export const DEFAULT_WORKSPACE_NAME = 'MultiPublish'
 
-// Identifies backup files made by this app, and the layout of the saved data.
+// Keep the existing app and storage identifiers so existing Haven-era browser
+// data and exported backups remain readable after this visual rebrand.
 export const APP_ID = 'haven-social-workspace'
 export const SCHEMA_VERSION = 1
 
