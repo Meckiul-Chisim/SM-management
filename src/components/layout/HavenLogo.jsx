@@ -1,4 +1,4 @@
-function HavenLogo({ className = '' }) {
+function MultiPublishLogo({ className = '' }) {
   return (
     <svg
       className={`haven-logo ${className}`}
@@ -8,15 +8,15 @@ function HavenLogo({ className = '' }) {
     >
       <path
         className="haven-logo-frame"
-        d="M7 20C7 10.6 12.8 5 20 5s13 5.6 13 15v15H7V20Z"
+        d="M5 33V7h8.5L20 14l6.5-7H35v26h-8V19l-7 7-7-7v14H5Z"
       />
       <path
         className="haven-logo-window"
-        d="M12 23V20c0-6 3.1-9.5 8-9.5S28 14 28 20v15h-4.5v-9H16.5v9H12V23Z"
+        d="M10 12v16h1V16l9 9 9-9v12h1V12h-1.5L20 21l-8.5-9H10Z"
       />
-      <path className="haven-logo-line" d="M16.5 26h7" />
+      <path className="haven-logo-line" d="M15 33h10" />
     </svg>
   )
 }
 
-export default HavenLogo
+export default MultiPublishLogo
