@@ -303,3 +303,25 @@ button:disabled, [aria-disabled="true"], select:disabled, input:disabled { curso
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
+
+
+/* Subtle animated gradient backdrop */
+.mp-animated-gradient {
+  background:
+    radial-gradient(ellipse 58% 54% at 12% 18%, color-mix(in srgb, var(--mp-accent) 15%, transparent), transparent 72%),
+    radial-gradient(ellipse 48% 56% at 86% 20%, color-mix(in srgb, #8b7cf6 12%, transparent), transparent 74%),
+    radial-gradient(ellipse 56% 48% at 58% 92%, color-mix(in srgb, var(--mp-mint) 9%, transparent), transparent 74%),
+    linear-gradient(135deg, var(--mp-bg), color-mix(in srgb, var(--mp-bg) 94%, var(--mp-accent)));
+  background-size: 150% 150%;
+  animation: mp-gradient-drift 24s ease-in-out infinite alternate;
+  opacity: .9;
+}
+:root[data-theme="dark"] .mp-animated-gradient { opacity: .72; }
+@keyframes mp-gradient-drift {
+  0% { background-position: 0% 0%; }
+  50% { background-position: 100% 45%; }
+  100% { background-position: 35% 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mp-animated-gradient { animation: none; }
+}
