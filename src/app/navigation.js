@@ -10,8 +10,8 @@ import {
 } from 'lucide-react'
 
 // The product name is used for the sidebar, tab titles and the page metadata.
-// "Haven" is the current working name; renaming it is an owner decision.
-export const PRODUCT_NAME = 'Haven'
+// Public product name used across the application.
+export const PRODUCT_NAME = 'MultiPublish'
 
 // One list drives the sidebar, the mobile menu, the header title and the page title.
 export const navigationItems = [
