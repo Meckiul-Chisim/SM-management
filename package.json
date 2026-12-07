@@ -1,8 +1,8 @@
 {
-  "name": "sm-management-app",
+  "name": "multipublish",
   "private": true,
   "version": "1.0.0",
-  "description": "A local workspace for planning and managing real estate social media.",
+  "description": "A social media workspace for planning, creating and managing content across platforms.",
   "author": "Meckiul Chisim",
   "type": "module",
   "main": "electron/main.cjs",
@@ -17,8 +17,8 @@
     "test:watch": "vitest"
   },
   "build": {
-    "appId": "com.meckiul.smmanagement",
-    "productName": "SM Management",
+    "appId": "com.meckiul.multipublish",
+    "productName": "MultiPublish",
     "files": [
       "dist/**/*",
       "electron/**/*",
@@ -31,7 +31,7 @@
       "target": [
         "nsis"
       ],
-      "artifactName": "SM-Management-${version}-Setup-${arch}.${ext}"
+      "artifactName": "MultiPublish-${version}-Setup-${arch}.${ext}"
     },
     "nsis": {
       "oneClick": false,
