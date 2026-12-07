@@ -22,7 +22,7 @@ function Header({ onMenuClick, menuExpanded, onQuickActions }) {
   const navigate = useNavigate()
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false)
   const [query, setQuery] = useState('')
-  const initial = (data.workspaceName || 'H').trim().slice(0, 1).toUpperCase()
+  const initial = (data.workspaceName || 'M').trim().slice(0, 1).toUpperCase()
 
   function submitSearch(event) {
     event.preventDefault()
@@ -71,7 +71,7 @@ function Header({ onMenuClick, menuExpanded, onQuickActions }) {
         </form>
       ) : (
         <span className="font-display text-base font-semibold tracking-tight text-ink sm:hidden">
-          {pageNames[location.pathname] || 'Haven'}
+          {pageNames[location.pathname] || 'MultiPublish'}
         </span>
       )}
 
