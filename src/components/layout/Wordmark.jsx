@@ -1,6 +1,6 @@
 import HavenLogo from './HavenLogo.jsx'
 
-function Wordmark({ name = 'Haven' }) {
+function Wordmark({ name = 'MultiPublish' }) {
   return (
     <span className="flex items-center gap-2.5">
       <HavenLogo />

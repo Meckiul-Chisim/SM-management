@@ -1,6 +1,6 @@
-# Haven — social media workspace (local-first demo)
+# MultiPublish — social media workspace (local-first demo)
 
-Haven helps a freelancer, creator or small agency plan social content in one place: organise brands, write and track posts, see a content calendar, and keep a list of follow-ups.
+MultiPublish helps a freelancer, creator or small agency plan social content in one place: organise brands, write and track posts, see a content calendar, and keep a list of follow-ups.
 
 **It is a frontend-only demo.** Everything is stored in the visitor's own browser. It does not publish to any social platform.
 
@@ -30,7 +30,7 @@ Haven helps a freelancer, creator or small agency plan social content in one pla
 
 ## Not included
 
-Haven has **no** sign-in, cloud sync, team collaboration, Instagram or other platform publishing, scheduled publishing, live comments/messages, live analytics or AI generation. YouTube upload works on demand but could not be tested against the real YouTube in the build environment; it is covered by unit tests with a mocked network, so try one private upload first. The brands, posts and people in the sample data are invented and labelled "Sample".
+MultiPublish has **no** sign-in, cloud sync, team collaboration, Instagram or other platform publishing, scheduled publishing, live comments/messages, live analytics or AI generation. YouTube upload works on demand but could not be tested against the real YouTube in the build environment; it is covered by unit tests with a mocked network, so try one private upload first. The brands, posts and people in the sample data are invented and labelled "Sample".
 
 ## Run it locally
 
@@ -89,4 +89,4 @@ src/
 
 ## Product name
 
-"Haven" is the current working name. Whether to keep it is a decision for the owner; it is set in one place (`PRODUCT_NAME` in `src/app/navigation.js`, plus `index.html` and `DEFAULT_WORKSPACE_NAME` in `src/data/constants.js`).
+"MultiPublish" is the current working name. Whether to keep it is a decision for the owner; it is set in one place (`PRODUCT_NAME` in `src/app/navigation.js`, plus `index.html` and `DEFAULT_WORKSPACE_NAME` in `src/data/constants.js`).
