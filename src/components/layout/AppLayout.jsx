@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Outlet, ScrollRestoration } from 'react-router-dom'
 import Notice from '../ui/Notice.jsx'
-import VideoBackground from '../ui/VideoBackground.jsx'
+import AmbientBackground from '../ui/AmbientBackground.jsx'
 import { useWorkspace } from '../../hooks/useWorkspace.js'
 import { useAmbientEnabled } from '../../utils/ambientPreference.js'
 import CommandPalette from './CommandPalette.jsx'
@@ -48,7 +48,7 @@ function AppLayout() {
         header are frosted glass above it, so it shows through softly.
       */}
       <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
-        {ambientEnabled && <VideoBackground />}
+        {ambientEnabled && <AmbientBackground />}
         {/* A soft veil keeps text comfortable to read over moving light. */}
         <div className="haven-veil absolute inset-0" />
       </div>
