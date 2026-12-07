@@ -272,7 +272,9 @@ export function normalizeWorkspace(raw, { now = new Date() } = {}) {
   const context = { errors: [], warnings: [], nowIso: now.toISOString() }
 
   let workspaceName = text(raw.workspaceName)
-  if (!workspaceName) {
+  // Replace the old default brand label without overwriting a workspace name
+  // that the person deliberately customised.
+  if (!workspaceName || workspaceName === 'Haven') {
     workspaceName = DEFAULT_WORKSPACE_NAME
   } else if (workspaceName.length > LIMITS.workspaceName) {
     workspaceName = workspaceName.slice(0, LIMITS.workspaceName)
