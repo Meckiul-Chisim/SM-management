@@ -14,40 +14,40 @@
     on-brand                   text that sits on a brand-700 fill
 */
 @theme {
-  --color-canvas: #fbfaf7;
-  --color-surface: #f4f1eb;
+  --color-canvas: #f6f7fb;
+  --color-surface: #fbfbfe;
   --color-panel: #ffffff;
   --color-panel-raised: #ffffff;
-  --color-line: #ebe6dc;
-  --color-ink: #17130e;
-  --color-muted: #6d645a;
-  --color-faint: #9a9184;
+  --color-line: #e8e9f1;
+  --color-ink: #171827;
+  --color-muted: #6d7083;
+  --color-faint: #989bad;
 
-  --color-brand-50: #f8f2e4;
-  --color-brand-100: #efe3c6;
-  --color-brand-700: #1c1a17;
-  --color-brand-800: #2b2824;
-  --color-brand-900: #3a352e;
-  --color-on-brand: #fbf7ee;
+  --color-brand-50: #f0edff;
+  --color-brand-100: #e4dfff;
+  --color-brand-700: #7057e8;
+  --color-brand-800: #5b43d1;
+  --color-brand-900: #4933b8;
+  --color-on-brand: #ffffff;
 
-  --color-info-bg: #e8ecee;
-  --color-info: #2a5670;
-  --color-success-bg: #e0ecd9;
-  --color-success: #2a6a41;
-  --color-warning-bg: #f6e6c4;
-  --color-warning: #76520f;
-  --color-danger-bg: #f7e1dc;
-  --color-danger: #a3322f;
-  --color-gold: #c9a15a;
-  --color-gold-ink: #7d5a1c;
-  --color-gold-soft: #f2e5c9;
-  --color-gold-soft-line: #e3d0a4;
-  --color-scrim: rgb(14 10 4 / 0.5);
-  --color-glass: rgb(255 255 253 / 0.70);
+  --color-info-bg: #edf1ff;
+  --color-info: #4b5eb5;
+  --color-success-bg: #e3f7f1;
+  --color-success: #087e62;
+  --color-warning-bg: #fff4df;
+  --color-warning: #95600c;
+  --color-danger-bg: #ffeded;
+  --color-danger: #b83c4a;
+  --color-gold: #7057e8;
+  --color-gold-ink: #5b43d1;
+  --color-gold-soft: #f0edff;
+  --color-gold-soft-line: #d9d2ff;
+  --color-scrim: rgb(8 9 18 / 0.58);
+  --color-glass: rgb(255 255 255 / 0.78);
   --color-glass-line: rgb(255 255 255 / 0.9);
-  --shadow-soft: 0 1px 2px rgb(52 36 12 / 0.06), 0 14px 34px -14px rgb(52 36 12 / 0.22);
-  --glass-highlight: rgb(255 255 255 / 0.7);
-  --glass-shadow: rgb(52 36 12 / 0.16);
+  --shadow-soft: 0 12px 34px -24px rgb(28 27 58 / 0.22);
+  --glass-highlight: rgb(255 255 255 / 0.9);
+  --glass-shadow: rgb(24 24 48 / 0.12);
 
   --font-sans: "Instrument Sans Variable", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Bricolage Grotesque Variable", "Instrument Sans Variable", ui-sans-serif, system-ui, sans-serif;
@@ -56,39 +56,40 @@
 :root[data-theme="dark"] {
   color-scheme: dark;
 
-  --color-canvas: #0b0a09;
-  --color-surface: #13110e;
-  --color-panel: #16130f;
-  --color-panel-raised: #1c1913;
-  --color-line: #2c261d;
-  --color-ink: #f6f1e8;
-  --color-muted: #b4aa99;
-  --color-faint: #857b6a;
+  --color-canvas: #10111a;
+  --color-surface: #1c1f2d;
+  --color-panel: #171925;
+  --color-panel-raised: #202333;
+  --color-line: #2a2d3c;
+  --color-ink: #f3f4fb;
+  --color-muted: #a2a5b8;
+  --color-faint: #777b91;
 
-  --color-brand-50: #2a2214;
-  --color-brand-100: #3b2f1a;
-  --color-brand-700: #dcbd78;
-  --color-brand-800: #e8cf94;
-  --color-brand-900: #f5e6bd;
-  --color-on-brand: #17120a;
+  --color-brand-50: rgba(132, 111, 255, .14);
+  --color-brand-100: rgba(163, 148, 255, .2);
+  --color-brand-700: #a394ff;
+  --color-brand-800: #b6aaff;
+  --color-brand-900: #d0c8ff;
+  --color-on-brand: #ffffff;
 
-  --color-info-bg: #1f2528;
-  --color-info: #a9cfe6;
-  --color-success-bg: #1d3226;
-  --color-success: #a4dcb8;
-  --color-warning-bg: #3a2d16;
-  --color-warning: #f1cd8c;
-  --color-danger-bg: #3b2220;
-  --color-danger: #ffb8b0;
-  --color-gold: #d9b072;
-  --color-gold-ink: #e8cc94;
-  --color-gold-soft: #3a2f1a;
-  --color-scrim: rgb(0 0 0 / 0.6);
-  --color-glass: rgb(255 255 255 / 0.07);
-  --color-glass-line: rgb(255 255 255 / 0.07);
-  --shadow-soft: 0 1px 2px rgb(0 0 0 / 0.3), 0 16px 36px -16px rgb(0 0 0 / 0.55);
-  --glass-highlight: rgb(255 255 255 / 0.06);
-  --glass-shadow: rgb(0 0 0 / 0.5);
+  --color-info-bg: rgba(108, 130, 255, .13);
+  --color-info: #b5c1ff;
+  --color-success-bg: rgba(48, 190, 151, .13);
+  --color-success: #70dfbf;
+  --color-warning-bg: rgba(234, 174, 73, .13);
+  --color-warning: #f2c675;
+  --color-danger-bg: rgba(239, 104, 120, .13);
+  --color-danger: #ff9eaa;
+  --color-gold: #a394ff;
+  --color-gold-ink: #c8bfff;
+  --color-gold-soft: rgba(132, 111, 255, .14);
+  --color-gold-soft-line: rgba(163, 148, 255, .22);
+  --color-scrim: rgb(0 0 0 / 0.65);
+  --color-glass: rgba(23, 25, 37, .88);
+  --color-glass-line: rgba(255, 255, 255, .06);
+  --shadow-soft: 0 18px 44px -26px rgba(0, 0, 0, .62);
+  --glass-highlight: rgba(255, 255, 255, .045);
+  --glass-shadow: rgba(0, 0, 0, .5);
 }
 
 :root {
