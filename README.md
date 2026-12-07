@@ -1,8 +1,8 @@
-# Haven — social media workspace (local-first demo)
+# MultiPublish — social media workspace (local-first demo)
 
-Haven helps a freelancer, creator or small agency plan social content in one place: organise brands, write and track posts, see a content calendar, and keep a list of follow-ups.
+MultiPublish helps creators, freelancers and small agencies plan social content in one place: organise brands, write and track posts, see a content calendar, and keep a list of follow-ups.
 
-**It is a frontend-only demo.** Everything is stored in the visitor's own browser. It does not publish to any social platform.
+**Current implementation status: frontend-first demo.** Workspace data is stored in the visitor's own browser. The app does not provide cloud accounts, team sync or general social-platform publishing yet.
 
 ## What you can do
 
@@ -28,9 +28,9 @@ Haven helps a freelancer, creator or small agency plan social content in one pla
 | Planned | Has a planned date **in this app**. Nothing is scheduled on any platform. |
 | Published | You posted it yourself and marked it here. The app never publishes anything. |
 
-## Not included
+## Not included yet
 
-Haven has **no** sign-in, cloud sync, team collaboration, Instagram or other platform publishing, scheduled publishing, live comments/messages, live analytics or AI generation. YouTube upload works on demand but could not be tested against the real YouTube in the build environment; it is covered by unit tests with a mocked network, so try one private upload first. The brands, posts and people in the sample data are invented and labelled "Sample".
+MultiPublish has **no** sign-in, cloud sync, team collaboration, Instagram or general multi-platform publishing, automated scheduled publishing, live comments/messages, live analytics or AI generation. YouTube upload works on demand but could not be tested against the real YouTube in the build environment; it is covered by unit tests with a mocked network, so try one private upload first. The brands, posts and people in the sample data are invented and labelled "Sample".
 
 ## Run it locally
 
@@ -78,15 +78,16 @@ src/
   styles/       design tokens (light and dark) and component classes
 ```
 
-## Before this could be a multi-user product
+## Before MultiPublish can become the planned multi-user SaaS
 
 1. Authentication and per-user/workspace access control.
 2. A server database with server-side validation, migrations and backups.
 3. Roles and team collaboration (comments, approvals).
 4. Official platform APIs (OAuth, per-platform publishing rules and rate limits) for real connections and publishing.
 5. Real analytics and media upload/storage.
-6. Privacy policy, data export/deletion for users, monitoring and security review.
+6. Subscription billing, plan entitlements and usage metering.
+7. Privacy policy, data export/deletion for users, monitoring and security review.
 
 ## Product name
 
-"Haven" is the current working name. Whether to keep it is a decision for the owner; it is set in one place (`PRODUCT_NAME` in `src/app/navigation.js`, plus `index.html` and `DEFAULT_WORKSPACE_NAME` in `src/data/constants.js`).
+MultiPublish is the selected working product name. Existing browser storage keys and backup identifiers retain their previous internal identifiers so that existing local data and backups continue to work after the rebrand.
