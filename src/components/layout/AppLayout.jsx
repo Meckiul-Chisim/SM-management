@@ -1,9 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Outlet, ScrollRestoration } from 'react-router-dom'
 import Notice from '../ui/Notice.jsx'
-import AmbientBackground from '../ui/AmbientBackground.jsx'
 import { useWorkspace } from '../../hooks/useWorkspace.js'
-import { useAmbientEnabled } from '../../utils/ambientPreference.js'
 import CommandPalette from './CommandPalette.jsx'
 import Header from './Header.jsx'
 import MainContent from './MainContent.jsx'
@@ -14,7 +12,6 @@ function AppLayout() {
   const [mobileNavigationOpen, setMobileNavigationOpen] = useState(false)
   const [paletteOpen, setPaletteOpen] = useState(false)
   const { notice, dismissNotice, saveFailed } = useWorkspace()
-  const ambientEnabled = useAmbientEnabled()
 
   // Ctrl/Cmd+K opens quick actions from anywhere.
   useEffect(() => {
@@ -44,11 +41,10 @@ function AppLayout() {
     <div className="haven-app min-h-screen bg-canvas text-ink">
       <a className="haven-skip-link" href="#main-content">Skip to content</a>
       {/*
-        The background video is fixed behind the whole app (z-0). The sidebar and
-        header are frosted glass above it, so it shows through softly.
+        A soft animated gradient sits behind the workspace and adapts to the active theme.
       */}
       <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
-        {ambientEnabled && <AmbientBackground />}
+        <div className="mp-animated-gradient absolute inset-0" />
         {/* A soft veil keeps text comfortable to read over moving light. */}
         <div className="haven-veil absolute inset-0" />
       </div>
