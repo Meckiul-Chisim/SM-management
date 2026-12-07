@@ -1,10 +1,10 @@
-function HavenLogo({ className = '' }) {
+function MultiPublishLogo({ className = '' }) {
   return (
     <svg
       className={`haven-logo ${className}`}
       viewBox="0 0 40 40"
       role="img"
-      aria-label="Haven"
+      aria-label="MultiPublish"
     >
       <path
         className="haven-logo-frame"
@@ -19,4 +19,4 @@ function HavenLogo({ className = '' }) {
   )
 }
 
-export default HavenLogo
+export default MultiPublishLogo
