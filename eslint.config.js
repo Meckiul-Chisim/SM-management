@@ -9,6 +9,11 @@ export default [
     ignores: ['dist', 'node_modules'],
   },
   {
+    // Server code (Vercel functions) and scripts run in Node, not the browser.
+    files: ['api/**/*.js', 'scripts/**/*.{js,mjs}'],
+    languageOptions: { ecmaVersion: 'latest', sourceType: 'module', globals: { ...globals.node } },
+  },
+  {
     files: ['**/*.{js,jsx}'],
     languageOptions: {
       ecmaVersion: 'latest',
