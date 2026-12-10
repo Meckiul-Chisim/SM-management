@@ -54,6 +54,14 @@ export const LIMIT_LABELS = {
   connectedAccounts: 'Connected accounts',
 }
 
+// "1 brand", "5 brands", "Unlimited brands".
+const SINGULAR = { brands: 'brand', postsPerMonth: 'post per month', connectedAccounts: 'connected account' }
+export function limitText(key, limit) {
+  const label = LIMIT_LABELS[key].toLowerCase()
+  if (limit === null) return `Unlimited ${label}`
+  return `${limit} ${limit === 1 ? SINGULAR[key] : label}`
+}
+
 export const FEATURE_LABELS = {
   youtubeUpload: 'Upload to YouTube from the studio',
   backups: 'Backup and restore',

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Pencil, Plus, Trash2, UsersRound } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router-dom'
 import BrandFormModal from '../components/brands/BrandFormModal.jsx'
@@ -11,6 +11,7 @@ import Notice from '../components/ui/Notice.jsx'
 import PageHeader from '../components/ui/PageHeader.jsx'
 import { countBrandRecords } from '../data/workspaceReducer.js'
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js'
+import { useBilling } from '../hooks/useBilling.js'
 import { useToast } from '../hooks/useToast.js'
 import { useWorkspace } from '../hooks/useWorkspace.js'
 import { DEFAULT_BRAND_COLOUR, readableTextColour } from '../utils/colour.js'
@@ -19,14 +20,26 @@ function Brands() {
   useDocumentTitle('Brands & accounts')
   const { data, addBrand, updateBrand, deleteBrand } = useWorkspace()
   const toast = useToast()
+  const { canAdd, limitFor } = useBilling()
+  // Opens the new-brand form, or explains the plan limit.
+  function openNew() {
+    if (!canAdd('brands', data.brands.length)) {
+      toast.show(`Your plan includes ${limitFor('brands')} brand${limitFor('brands') === 1 ? '' : 's'}. See Pricing to add more.`, 'info')
+      return
+    }
+    setEditing('new')
+  }
   // null = closed, 'new' = creating, a brand = editing it.
   const [editing, setEditing] = useState(null)
   const [params, setParams] = useSearchParams()
+  // The effect below always calls the latest openNew without re-running when it changes.
+  const openNewRef = useRef(openNew)
+  useEffect(() => { openNewRef.current = openNew })
 
   // ?new=1 (from the quick-actions palette) opens the new brand form once.
   useEffect(() => {
     if (params.get('new') !== '1') return
-    setEditing('new')
+    openNewRef.current()
     const next = new URLSearchParams(params)
     next.delete('new')
     setParams(next, { replace: true })
@@ -61,7 +74,7 @@ function Brands() {
       <PageHeader
         title="Brands & accounts"
         description="Keep brand identities and social profile references organised in one place."
-        actions={<Button onClick={() => setEditing('new')}><Plus size={17} aria-hidden="true" /> Add brand</Button>}
+        actions={<Button onClick={openNew}><Plus size={17} aria-hidden="true" /> Add brand</Button>}
       />
 
       <Notice tone="info" className="mb-5">
@@ -157,7 +170,7 @@ function Brands() {
           icon={UsersRound}
           title="No brands yet"
           description="Create a brand to organise its content and keep profile references together. Posts can also be created without one."
-          action={<Button onClick={() => setEditing('new')}><Plus size={17} aria-hidden="true" /> Add your first brand</Button>}
+          action={<Button onClick={openNew}><Plus size={17} aria-hidden="true" /> Add your first brand</Button>}
         />
       )}
 

@@ -1,0 +1,54 @@
+import { beforeAll, describe, expect, it, vi } from 'vitest'
+import { render, screen } from '@testing-library/react'
+import { RouterProvider, createMemoryRouter } from 'react-router-dom'
+import { routes } from '../../app/router.jsx'
+import { ToastProvider } from '../../context/ToastProvider.jsx'
+import { WorkspaceProvider } from '../../context/WorkspaceProvider.jsx'
+import { countUsage } from '../../utils/usage.js'
+import { createSampleWorkspace } from '../../data/sampleData.js'
+
+beforeAll(() => {
+  HTMLCanvasElement.prototype.getContext = () => null
+  window.matchMedia = window.matchMedia || ((query) => ({ matches: false, media: query, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} }))
+  window.scrollTo = vi.fn()
+})
+
+function renderAt(path) {
+  const router = createMemoryRouter(routes, { initialEntries: [path] })
+  render(<WorkspaceProvider><ToastProvider><RouterProvider router={router} /></ToastProvider></WorkspaceProvider>)
+}
+
+describe('public pages (accounts not configured)', () => {
+  it('shows the landing page at the root', () => {
+    renderAt('/')
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/plan and publish/i)
+  })
+
+  it('lists every plan and never shows a made-up price', () => {
+    renderAt('/pricing')
+    for (const name of ['Free', 'Pro', 'Business']) expect(screen.getByRole('heading', { name })).toBeInTheDocument()
+    expect(screen.getAllByText('Shown at checkout')).toHaveLength(2)
+    expect(screen.getAllByRole('button', { name: 'Not available yet' })).toHaveLength(2)
+  })
+
+  it('explains that sign in is unavailable instead of showing a dead form', () => {
+    renderAt('/login')
+    expect(screen.getByText(/accounts are not set up/i)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Sign in' })).not.toBeInTheDocument()
+  })
+
+  it('opens billing inside the workspace with an honest message', () => {
+    renderAt('/billing')
+    expect(screen.getByText(/not set up on this site/i)).toBeInTheDocument()
+  })
+})
+
+describe('usage', () => {
+  it('counts brands, accounts and this month\'s posts', () => {
+    const data = createSampleWorkspace()
+    const usage = countUsage(data)
+    expect(usage.brands).toBe(data.brands.length)
+    expect(usage.connectedAccounts).toBe(data.brands.reduce((n, b) => n + b.accounts.length, 0))
+    expect(usage.postsPerMonth).toBeGreaterThanOrEqual(0)
+  })
+})

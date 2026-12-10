@@ -1,0 +1,86 @@
+# Billing setup (Dodo Payments + accounts)
+
+MultiPublish works without any of this as a local workspace. Follow these steps to turn on
+accounts and paid plans. Nothing here is live until you complete it, and **payments should be
+tested in test mode first** (see "Testing").
+
+## How it fits together
+
+```
+Browser (React)  ──sign in──▶  Supabase Auth
+      │
+      │  Authorization: Bearer <token>
+      ▼
+/api/checkout  ─▶ Dodo Payments checkout (hosted page)  ─▶ customer pays
+                                                              │
+/api/webhook   ◀── signed event from Dodo  ◀──────────────────┘
+      │  verify signature → ignore duplicates → write to Supabase
+      ▼
+subscriptions / payments tables  ─▶  /api/subscription  ─▶  plan shown in the app
+```
+
+The key rule: **a plan is granted only by a verified webhook**, never because the browser came
+back from checkout. After paying, the Billing page waits for the webhook and then shows the plan.
+
+## 1. Supabase (accounts and billing records)
+
+1. Create a project at supabase.com.
+2. SQL Editor → paste `supabase/migrations/0001_billing.sql` → Run. It only adds tables.
+3. Authentication → Providers → Email: keep **Confirm email** on (checkout requires a confirmed email).
+4. Authentication → URL Configuration: set Site URL to your `APP_URL` and add `APP_URL/billing` to redirect URLs.
+5. Project Settings → API: copy the URL, the `anon` key and the `service_role` key.
+
+## 2. Dodo Payments
+
+1. Create products in test mode: one subscription product per plan and billing period you want to sell
+   (for example Pro monthly). Set the real prices there. The price a customer pays is the one on the product.
+2. Developer → API Keys: create a test key.
+3. Developer → Webhooks: add endpoint `APP_URL/api/webhook` and subscribe to the `payment.*`, `subscription.*`
+   and `refund.succeeded` events. Copy its signing secret (`whsec_…`).
+4. Copy each product ID (`pdt_…`).
+
+## 3. Environment variables
+
+Copy `.env.example` to `.env` for local work, and add the same names in Vercel → Project Settings →
+Environment Variables. Check them with:
+
+```
+node --env-file=.env scripts/check-billing.mjs
+```
+
+It prints which names are set or missing, never the values. A plan with no product ID shows as
+"not available yet" and cannot be bought.
+
+## 4. Plans and prices
+
+Edit `src/config/plans.js`: names, limits, features and the price **text** shown on the pricing page
+(`displayPrice`). It is empty on purpose, so the page says "Shown at checkout" until you choose.
+Keep it equal to the price on the Dodo product, since Dodo is what actually charges.
+
+## Local development
+
+`npm run dev` serves the app only. To run the `/api` functions locally use `npx vercel dev`
+(and a tunnel such as ngrok so Dodo can reach your webhook URL).
+
+## Testing in test mode
+
+1. Set `DODO_PAYMENTS_ENVIRONMENT=test_mode` and a test key.
+2. Create an account, confirm the email, open Pricing and choose a plan.
+3. Pay with Dodo's test card details (see Dodo's docs) on the hosted checkout.
+4. You return to Billing, which shows "Confirming your payment…" until the webhook arrives, then the plan.
+5. In Supabase, check `webhook_events` (status `processed`), `subscriptions` and `payments`.
+6. Also test: cancel and resume, change plan, a failed renewal (Dodo test tools), and the customer portal.
+
+Automated tests cover signature checks, duplicate and out-of-order events, entitlements, checkout and
+ownership rules (`npm test`). They use Dodo's real signature verification but not Dodo's servers, so a
+real end-to-end test payment is still needed before going live.
+
+## Known limits (be aware)
+
+- Plan limits (brands, posts, accounts, YouTube upload) are enforced **in the browser**, because workspace
+  data is stored locally in the browser. They guide honest users; they are not tamper-proof. Billing records
+  themselves are server-side and private to each person.
+- A webhook whose customer cannot be matched to an account is stored as `unmatched` in `webhook_events`
+  and grants nothing. Review those rows manually.
+- If `APP_URL` or the webhook endpoint is wrong, payments can succeed at Dodo while the plan never appears.
+- Going live: switch to `live_mode`, a live key, live product IDs and a live webhook endpoint/secret.

@@ -1,5 +1,6 @@
 import {
   BarChart3,
+  CreditCard,
   CalendarDays,
   Compass,
   LayoutDashboard,
@@ -21,5 +22,6 @@ export const navigationItems = [
   { label: 'Engagement', to: '/engagement', icon: MessageSquareText },
   { label: 'Insights', to: '/insights', icon: BarChart3 },
   { label: 'Roadmap', to: '/roadmap', icon: Compass, secondary: true },
+  { label: 'Billing', to: '/billing', icon: CreditCard, secondary: true },
   { label: 'Settings', to: '/settings', icon: Settings2, secondary: true },
 ]

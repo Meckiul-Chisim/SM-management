@@ -14,6 +14,8 @@ import Notice from '../components/ui/Notice.jsx'
 import PageHeader from '../components/ui/PageHeader.jsx'
 import { PLATFORMS, POST_STATUSES } from '../data/constants.js'
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js'
+import { useBilling } from '../hooks/useBilling.js'
+import { countUsage } from '../utils/usage.js'
 import { useToast } from '../hooks/useToast.js'
 import { useWorkspace } from '../hooks/useWorkspace.js'
 import { copyText } from '../utils/clipboard.js'
@@ -26,6 +28,7 @@ function ContentStudio() {
   useDocumentTitle('Content studio')
   const { data, addPost, updatePost, deletePost, restorePost, duplicatePost } = useWorkspace()
   const toast = useToast()
+  const { canAdd, canUse, limitFor } = useBilling()
   const [params, setParams] = useSearchParams()
   // null = closed. { post } edits a post; { initial } starts a new one with some fields filled in.
   const [dialog, setDialog] = useState(null)
@@ -80,6 +83,10 @@ function ContentStudio() {
       updatePost(dialog.post.id, values)
       toast.show('Post saved.')
     } else {
+      if (!canAdd('postsPerMonth', countUsage(data).postsPerMonth)) {
+        toast.show(`Your plan includes ${limitFor('postsPerMonth')} new posts a month. See Pricing to add more.`, 'info')
+        return
+      }
       addPost(values)
       toast.show('Post created.')
     }
@@ -259,7 +266,7 @@ function ContentStudio() {
                 onDuplicate={() => duplicate(post)}
                 onDelete={() => setDeleting(post)}
                 onStatusChange={(status) => changeStatus(post, status)}
-                onUpload={() => setUploading(post)}
+                onUpload={() => (canUse('youtubeUpload') ? setUploading(post) : toast.show('YouTube upload is part of the Pro plan. See Pricing to upgrade.', 'info'))}
               />
             </li>
           ))}

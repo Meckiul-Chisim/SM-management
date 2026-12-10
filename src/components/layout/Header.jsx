@@ -13,6 +13,7 @@ const pageNames = {
   '/calendar': 'Content calendar',
   '/engagement': 'Engagement',
   '/inquiries': 'Engagement',
+  '/billing': 'Billing',
   '/settings': 'Settings',
 }
 

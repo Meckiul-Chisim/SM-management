@@ -91,3 +91,6 @@ src/
 ## Product name
 
 MultiPublish is the selected working product name. Existing browser storage keys and backup identifiers retain their previous internal identifiers so that existing local data and backups continue to work after the rebrand.
+## Accounts and paid plans
+
+Optional. MultiPublish runs as a local workspace by default. To enable accounts and Dodo Payments subscriptions, follow [docs/billing-setup.md](docs/billing-setup.md). Plans and limits live in `src/config/plans.js`.
