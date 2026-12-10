@@ -24,10 +24,11 @@ describe('public pages (accounts not configured)', () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/plan and publish/i)
   })
 
-  it('lists every plan and never shows a made-up price', () => {
+  it('lists every plan and shows the configured prices', () => {
     renderAt('/pricing')
     for (const name of ['Free', 'Creator', 'Pro', 'Business', 'Agency']) expect(screen.getByRole('heading', { name })).toBeInTheDocument()
-    expect(screen.getAllByText('Shown at checkout')).toHaveLength(4)
+    expect(screen.queryByText('Shown at checkout')).not.toBeInTheDocument()
+    for (const price of ['₹399', '₹899', '₹1,999', '₹4,999']) expect(screen.getByText(price)).toBeInTheDocument()
     expect(screen.getAllByRole('button', { name: 'Not available yet' })).toHaveLength(4)
   })
 
