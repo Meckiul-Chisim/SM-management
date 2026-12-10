@@ -13,7 +13,7 @@
 
 export const BILLING_INTERVALS = ['monthly', 'annual']
 
-export const PLAN_ORDER = ['free', 'pro', 'business']
+export const PLAN_ORDER = ['free', 'creator', 'pro', 'business', 'agency']
 
 // `limit: null` means unlimited.
 export const PLANS = {
@@ -25,6 +25,16 @@ export const PLANS = {
     displayPrice: { monthly: '0', annual: '0' },
     limits: { brands: 1, postsPerMonth: 20, connectedAccounts: 1 },
     features: { youtubeUpload: false, backups: true, prioritySupport: false },
+  },
+  // The limits of Creator and Agency are starting points. Change them to what you want to sell.
+  creator: {
+    id: 'creator',
+    name: 'Creator',
+    tagline: 'For solo creators growing a first audience.',
+    paid: true,
+    displayPrice: { monthly: '', annual: '' },
+    limits: { brands: 2, postsPerMonth: 60, connectedAccounts: 3 },
+    features: { youtubeUpload: true, backups: true, prioritySupport: false },
   },
   pro: {
     id: 'pro',
@@ -40,6 +50,15 @@ export const PLANS = {
     id: 'business',
     name: 'Business',
     tagline: 'For teams and agencies managing many brands.',
+    paid: true,
+    displayPrice: { monthly: '', annual: '' },
+    limits: { brands: null, postsPerMonth: null, connectedAccounts: null },
+    features: { youtubeUpload: true, backups: true, prioritySupport: true },
+  },
+  agency: {
+    id: 'agency',
+    name: 'Agency',
+    tagline: 'For agencies running many client brands.',
     paid: true,
     displayPrice: { monthly: '', annual: '' },
     limits: { brands: null, postsPerMonth: null, connectedAccounts: null },

@@ -26,9 +26,9 @@ describe('public pages (accounts not configured)', () => {
 
   it('lists every plan and never shows a made-up price', () => {
     renderAt('/pricing')
-    for (const name of ['Free', 'Pro', 'Business']) expect(screen.getByRole('heading', { name })).toBeInTheDocument()
-    expect(screen.getAllByText('Shown at checkout')).toHaveLength(2)
-    expect(screen.getAllByRole('button', { name: 'Not available yet' })).toHaveLength(2)
+    for (const name of ['Free', 'Creator', 'Pro', 'Business', 'Agency']) expect(screen.getByRole('heading', { name })).toBeInTheDocument()
+    expect(screen.getAllByText('Shown at checkout')).toHaveLength(4)
+    expect(screen.getAllByRole('button', { name: 'Not available yet' })).toHaveLength(4)
   })
 
   it('explains that sign in is unavailable instead of showing a dead form', () => {

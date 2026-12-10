@@ -82,12 +82,12 @@ function Pricing() {
         </div>
       )}
 
-      <div className="mt-10 grid gap-5 lg:grid-cols-3">
+      <div className="mt-10 grid gap-5 lg:grid-cols-3 xl:grid-cols-5">
         {PLAN_ORDER.map((id) => {
           const plan = PLANS[id]
           const price = priceLabel(id, interval)
           return (
-            <Card key={id} className={`flex flex-col p-6 ${plan.highlighted ? 'ring-2 ring-brand-700' : ''}`}>
+            <Card key={id} className={`flex flex-col p-5 ${plan.highlighted ? 'ring-2 ring-brand-700' : ''}`}>
               <h2 className="text-lg font-semibold">{plan.name}</h2>
               <p className="mt-1 min-h-12 text-sm leading-6 text-muted">{plan.tagline}</p>
               <p className="mt-4 text-3xl font-semibold tracking-[-0.03em]">
