@@ -5,7 +5,10 @@ const JSON_HEADERS = { 'Content-Type': 'application/json' }
 
 export function createRest({ url, serviceKey, fetchImpl = fetch }) {
   const base = `${url}/rest/v1`
-  const headers = (extra = {}) => ({ apikey: serviceKey, Authorization: `Bearer ${serviceKey}`, ...JSON_HEADERS, ...extra })
+  // Older Supabase keys are JWTs and are also sent as a Bearer token. The newer sb_secret_ keys
+  // are not JWTs and go in the apikey header only.
+  const isJwt = serviceKey.startsWith('eyJ')
+  const headers = (extra = {}) => ({ apikey: serviceKey, ...(isJwt ? { Authorization: `Bearer ${serviceKey}` } : {}), ...JSON_HEADERS, ...extra })
 
   async function call(path, init) {
     const response = await fetchImpl(`${base}/${path}`, init)
