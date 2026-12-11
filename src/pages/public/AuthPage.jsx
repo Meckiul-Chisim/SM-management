@@ -5,6 +5,7 @@ import Card from '../../components/ui/Card.jsx'
 import { TextField } from '../../components/ui/Field.jsx'
 import Notice from '../../components/ui/Notice.jsx'
 import { useAuth } from '../../hooks/useAuth.js'
+import { enabledProviders, PROVIDER_LABELS } from '../../services/authProviders.js'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle.js'
 
 // One form for both modes. Sign-in and sign-up go straight to Supabase; this app never sees
@@ -12,7 +13,8 @@ import { useDocumentTitle } from '../../hooks/useDocumentTitle.js'
 function AuthPage({ mode }) {
   const signingUp = mode === 'signup'
   useDocumentTitle(signingUp ? 'Create account' : 'Sign in')
-  const { configured, user, signIn, signUp } = useAuth()
+  const { configured, user, signIn, signUp, signInWithProvider } = useAuth()
+  const providers = enabledProviders()
   const [params] = useSearchParams()
   const navigate = useNavigate()
   const [email, setEmail] = useState('')
@@ -24,6 +26,17 @@ function AuthPage({ mode }) {
   // After signing in, return to where the person was heading (for example a chosen plan).
   const next = params.get('next') && params.get('next').startsWith('/') ? params.get('next') : '/billing'
   if (user) return <Navigate to={next} replace />
+
+  async function continueWith(provider) {
+    setError('')
+    setBusy(true)
+    const result = await signInWithProvider(provider, next)
+    // On success the browser leaves for the provider, so only a failure comes back here.
+    if (result.error) {
+      setBusy(false)
+      setError(`${PROVIDER_LABELS[provider]} sign-in is not available right now.`)
+    }
+  }
 
   async function submit(event) {
     event.preventDefault()
@@ -52,6 +65,18 @@ function AuthPage({ mode }) {
         ) : (
           <form onSubmit={submit} noValidate className="space-y-4">
             {error && <Notice tone="danger">{error}</Notice>}
+            {providers.length > 0 && (
+              <>
+                <div className="space-y-2">
+                  {providers.map((provider) => (
+                    <Button key={provider} type="button" variant="secondary" className="w-full" disabled={busy} onClick={() => continueWith(provider)}>
+                      Continue with {PROVIDER_LABELS[provider]}
+                    </Button>
+                  ))}
+                </div>
+                <p className="text-center text-xs text-muted" aria-hidden="true">or use your email</p>
+              </>
+            )}
             <TextField label="Email" type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} required />
             <TextField
               label="Password"

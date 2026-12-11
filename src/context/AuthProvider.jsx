@@ -46,6 +46,13 @@ export function AuthProvider({ children }) {
     return { error: error ? error.message : '', needsConfirmation: !error && !data.session }
   }, [])
 
+  // Sends the person to Google, GitHub etc. and back. Supabase finishes the sign-in on return.
+  const signInWithProvider = useCallback(async (provider, next = '/billing') => {
+    const client = await getSupabase()
+    const { error } = await client.auth.signInWithOAuth({ provider, options: { redirectTo: `${window.location.origin}${next}` } })
+    return { error: error ? error.message : '' }
+  }, [])
+
   const signOut = useCallback(async () => {
     const client = await getSupabase()
     await client?.auth.signOut()
@@ -59,9 +66,10 @@ export function AuthProvider({ children }) {
       getToken,
       signIn,
       signUp,
+      signInWithProvider,
       signOut,
     }),
-    [configured, loading, session, getToken, signIn, signUp, signOut],
+    [configured, loading, session, getToken, signIn, signUp, signInWithProvider, signOut],
   )
 
   return <authContext.Provider value={value}>{children}</authContext.Provider>
