@@ -16,14 +16,16 @@ function PublicLayout() {
         <div className="haven-veil absolute inset-0" />
       </div>
       <div className="relative z-1 flex min-h-screen flex-col">
-        <header className="mx-auto flex w-full max-w-6xl items-center gap-2 px-4 py-4 sm:px-6">
-          <Link to="/" aria-label="MultiPublish home"><Wordmark /></Link>
-          <nav aria-label="Site" className="ml-auto flex items-center gap-1">
-            <NavLink to="/pricing" className={link}>Pricing</NavLink>
-            {!user && <NavLink to="/login" className={`${link({ isActive: false })} hidden sm:inline-block`}>Sign in</NavLink>}
-            <ThemeToggle />
-            <ButtonLink to="/dashboard" size="sm" className="ml-1 whitespace-nowrap"><span className="sm:hidden">Open app</span><span className="hidden sm:inline">Open workspace</span></ButtonLink>
-          </nav>
+        <header className="sticky top-0 z-30 w-full border-b border-line bg-canvas/90 backdrop-blur-xl">
+          <div className="mx-auto flex w-full max-w-6xl items-center gap-2 px-4 py-4 sm:px-6">
+            <Link to="/" aria-label="MultiPublish home"><Wordmark /></Link>
+            <nav aria-label="Site" className="ml-auto flex items-center gap-1">
+              <NavLink to="/pricing" className={link}>Pricing</NavLink>
+              {!user && <NavLink to="/login" className={`${link({ isActive: false })} hidden sm:inline-block`}>Sign in</NavLink>}
+              <ThemeToggle />
+              <ButtonLink to="/dashboard" size="sm" className="ml-1 whitespace-nowrap"><span className="sm:hidden">Open app</span><span className="hidden sm:inline">Open workspace</span></ButtonLink>
+            </nav>
+          </div>
         </header>
         <main id="main-content" className="mx-auto w-full max-w-6xl flex-1 px-4 pb-16 sm:px-6">
           <Outlet />
