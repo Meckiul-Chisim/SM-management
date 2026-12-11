@@ -54,7 +54,7 @@ export function createStore(rest) {
       return rows?.[0] || null
     },
     async getPayments(userId, limit = 50) {
-      return (await rest.select('payments', `user_id=${eq(userId)}&order=paid_at.desc.nullslast&limit=${limit}`)) || []
+      return (await rest.select('payments', `user_id=${eq(userId)}&order=dodo_created_at.desc.nullslast&limit=${limit}`)) || []
     },
     async getCustomerId(userId) {
       const rows = await rest.select('billing_customers', `user_id=${eq(userId)}&limit=1`)

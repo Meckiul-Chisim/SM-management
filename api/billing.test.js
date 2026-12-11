@@ -378,3 +378,24 @@ describe('managing a subscription', () => {
     }
   })
 })
+
+describe('database queries', () => {
+  it('only name columns that exist in the migration', async () => {
+    const { readFileSync } = await import('node:fs')
+    const { createStore } = await import('./_lib/supabase.js')
+    const sql = readFileSync(new URL('../supabase/migrations/0001_billing.sql', import.meta.url), 'utf8')
+    const seen = []
+    const rest = { select: async (table, query) => { seen.push({ table, query }); return [] }, rpc: async () => null }
+    const store = createStore(rest)
+    await store.getSubscriptions(USER)
+    await store.getSubscriptionByDodoId('sub_1')
+    await store.getPayments(USER)
+    await store.getCustomerId(USER)
+    await store.findUserByCustomer('cus_1')
+    for (const { table, query } of seen) {
+      const block = sql.slice(sql.indexOf(`public.${table} (`))
+      const columns = [...query.matchAll(/(?:^|&)(?:order=)?([a-z_]+)(?:=|\.)/g)].map((match) => match[1]).filter((name) => !['limit', 'order'].includes(name))
+      for (const column of columns) expect(block.slice(0, block.indexOf(');')), `${table}.${column}`).toContain(column)
+    }
+  })
+})
