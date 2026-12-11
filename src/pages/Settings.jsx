@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import BackupSection from '../components/settings/BackupSection.jsx'
 import Button from '../components/ui/Button.jsx'
+import ButtonLink from '../components/ui/ButtonLink.jsx'
 import Card from '../components/ui/Card.jsx'
 import ConfirmDialog from '../components/ui/ConfirmDialog.jsx'
 import { TextField } from '../components/ui/Field.jsx'
@@ -8,6 +9,7 @@ import Notice from '../components/ui/Notice.jsx'
 import PageHeader from '../components/ui/PageHeader.jsx'
 import { validateWorkspaceName } from '../data/validators.js'
 import { countSampleRecords } from '../data/workspaceReducer.js'
+import { useAuth } from '../hooks/useAuth.js'
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js'
 import { useToast } from '../hooks/useToast.js'
 import { useWorkspace } from '../hooks/useWorkspace.js'
@@ -91,7 +93,8 @@ function YouTubeConnection() {
 
 function Settings() {
   useDocumentTitle('Settings')
-  const { data, renameWorkspace, removeSampleData, resetToSample, clearWorkspace } = useWorkspace()
+  const { data, remote, renameWorkspace, removeSampleData, resetToSample, clearWorkspace } = useWorkspace()
+  const { user, signOut } = useAuth()
   const toast = useToast()
   const ambient = useAmbientEnabled()
   const [confirm, setConfirm] = useState(null) // 'sample' | 'reset' | 'clear'
@@ -122,11 +125,31 @@ function Settings() {
     <div className="haven-route haven-route--settings">
       <PageHeader title="Settings" description="Name your workspace, back up your data and manage sample content." />
 
+      {remote ? (
+        <Notice tone="info" className="mb-6">
+          Your workspace is saved to your account and follows you to any device. Attached files stay on the device where you added them.
+        </Notice>
+      ) : (
       <Notice tone="warning" className="mb-6">
         <strong>Local-only demo.</strong> Your data is saved in this browser only. There is no sign-in, cloud sync or team sharing. The only optional connection is YouTube uploads, which you set up below; every other platform is copy-and-post.
       </Notice>
+      )}
 
       <div className="grid gap-5 xl:grid-cols-2">
+        {user && (
+          <Card className="p-5 sm:p-6 xl:col-span-2">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 className="font-semibold text-ink">Account</h2>
+                <p className="mt-1 text-sm text-muted">Signed in as {user.email}.</p>
+              </div>
+              <div className="flex gap-2">
+                <ButtonLink to="/billing" variant="secondary">Billing</ButtonLink>
+                <Button variant="secondary" onClick={signOut}>Sign out</Button>
+              </div>
+            </div>
+          </Card>
+        )}
         <Card className="p-5 sm:p-6">
           <h2 className="mb-4 font-semibold text-ink">Workspace</h2>
           <WorkspaceNameForm key={data.workspaceName} name={data.workspaceName} onSave={(name) => { renameWorkspace(name); toast.show('Workspace name saved.') }} />
@@ -155,6 +178,7 @@ function Settings() {
           </label>
         </Card>
 
+        {!remote && (
         <Card className="p-5 sm:p-6">
           <h2 className="font-semibold text-ink">Sample data</h2>
           <p className="mt-1 text-sm leading-6 text-muted">
@@ -167,12 +191,13 @@ function Settings() {
             <Button variant="secondary" onClick={() => setConfirm('reset')}>Reset to sample data</Button>
           </div>
         </Card>
+        )}
 
         <Card className="border-danger p-5 sm:p-6 xl:col-span-2" glass={false}>
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
             <div>
               <h2 className="font-semibold text-danger">Delete all data</h2>
-              <p className="mt-1 max-w-2xl text-sm leading-6 text-muted">Removes every brand, post and follow-up from this browser. This cannot be undone.</p>
+              <p className="mt-1 max-w-2xl text-sm leading-6 text-muted">Removes every brand, post and follow-up from your workspace. This cannot be undone.</p>
             </div>
             <Button variant="danger" onClick={() => setConfirm('clear')}>Delete all data</Button>
           </div>

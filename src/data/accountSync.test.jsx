@@ -1,0 +1,115 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { act, render, screen, waitFor } from '@testing-library/react'
+import { authContext } from '../context/authContext.js'
+import { WorkspaceProvider } from '../context/WorkspaceProvider.jsx'
+import { useWorkspace } from '../hooks/useWorkspace.js'
+import { createRemoteWorkspace, fetchRemoteWorkspace, saveRemoteWorkspace } from './remoteWorkspace.js'
+import { STORAGE_KEY } from './constants.js'
+import { createSampleWorkspace } from './sampleData.js'
+import { createEmptyWorkspace } from './workspaceSchema.js'
+
+// A tiny in-memory stand-in for the Supabase "workspaces" table, with the revision rule.
+const table = new Map()
+function fakeClient() {
+  return {
+    from: () => {
+      const filters = {}
+      let patch = null
+      let inserted = null
+      const query = {
+        select: () => query,
+        eq: (column, value) => { filters[column] = value; return query },
+        maybeSingle: async () => ({ data: table.get(filters.user_id) || null, error: null }),
+        insert: (row) => { inserted = row; return query },
+        update: (values) => { patch = values; return query },
+        then: (resolve) => {
+          if (inserted) {
+            if (table.has(inserted.user_id)) return resolve({ data: null, error: { code: '23505', message: 'duplicate' } })
+            table.set(inserted.user_id, { ...inserted })
+            return resolve({ data: null, error: null })
+          }
+          const row = table.get(filters.user_id)
+          if (patch && row && String(row.revision) === String(filters.revision)) {
+            table.set(filters.user_id, { ...row, ...patch })
+            return resolve({ data: [{ revision: patch.revision }], error: null })
+          }
+          return resolve({ data: [], error: null })
+        },
+      }
+      return query
+    },
+  }
+}
+
+vi.mock('../services/supabase.js', () => ({ getSupabase: async () => fakeClient(), isAuthConfigured: () => true }))
+
+beforeEach(() => { table.clear(); window.localStorage.clear() })
+
+describe('remote workspace functions', () => {
+  it('creates once, then saves only from the latest revision', async () => {
+    const client = fakeClient()
+    expect(await fetchRemoteWorkspace(client, 'u1')).toBeNull()
+    expect(await createRemoteWorkspace(client, 'u1', createEmptyWorkspace())).toEqual({ revision: 1 })
+    expect(await createRemoteWorkspace(client, 'u1', createEmptyWorkspace())).toEqual({ conflict: true })
+    expect(await saveRemoteWorkspace(client, 'u1', createEmptyWorkspace(), 1)).toEqual({ revision: 2 })
+    expect(await saveRemoteWorkspace(client, 'u1', createEmptyWorkspace(), 1)).toEqual({ conflict: true })
+  })
+})
+
+function Probe() {
+  const { data, status, addBrand } = useWorkspace()
+  return (
+    <div>
+      <p data-testid="status">{status}</p>
+      <p data-testid="brands">{data.brands.length}</p>
+      <button onClick={() => addBrand({ name: 'Acme', accounts: [], tags: [] })}>add</button>
+    </div>
+  )
+}
+
+const account = (id) => ({ configured: true, loading: false, user: { id, email: `${id}@example.com` }, getToken: async () => 't' })
+const renderFor = (id) => render(
+  <authContext.Provider value={account(id)}><WorkspaceProvider><Probe /></WorkspaceProvider></authContext.Provider>,
+)
+
+describe('account workspace', () => {
+  it('starts a new account empty, with no sample data', async () => {
+    renderFor('new-user')
+    await waitFor(() => expect(screen.getByTestId('status')).toHaveTextContent('ready'))
+    expect(screen.getByTestId('brands')).toHaveTextContent('0')
+    expect(table.get('new-user').revision).toBe(1)
+  })
+
+  it('saves edits to the database and loads them again on the next visit', async () => {
+    const first = renderFor('maya')
+    await waitFor(() => expect(screen.getByTestId('status')).toHaveTextContent('ready'))
+    act(() => screen.getByText('add').click())
+    await waitFor(() => expect(table.get('maya').data.brands).toHaveLength(1), { timeout: 3000 })
+    first.unmount()
+
+    renderFor('maya')
+    await waitFor(() => expect(screen.getByTestId('brands')).toHaveTextContent('1'))
+  })
+
+  it("never shows one account's data to another", async () => {
+    const first = renderFor('maya')
+    await waitFor(() => expect(screen.getByTestId('status')).toHaveTextContent('ready'))
+    act(() => screen.getByText('add').click())
+    await waitFor(() => expect(table.get('maya')?.data.brands).toHaveLength(1), { timeout: 3000 })
+    first.unmount()
+
+    renderFor('sam')
+    await waitFor(() => expect(screen.getByTestId('status')).toHaveTextContent('ready'))
+    expect(screen.getByTestId('brands')).toHaveTextContent('0')
+  })
+
+  it('brings over work from this browser on first sign-in but leaves sample data behind', async () => {
+    const sample = createSampleWorkspace()
+    const mine = { ...sample, brands: [...sample.brands, { ...sample.brands[0], id: 'mine', name: 'Mine', isSample: false }] }
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(mine))
+    renderFor('lee')
+    await waitFor(() => expect(screen.getByTestId('status')).toHaveTextContent('ready'))
+    expect(screen.getByTestId('brands')).toHaveTextContent('1')
+    expect(table.get('lee').data.brands.map((brand) => brand.name)).toEqual(['Mine'])
+  })
+})

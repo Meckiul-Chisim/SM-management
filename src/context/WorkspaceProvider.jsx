@@ -1,18 +1,30 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react'
 import { STORAGE_KEY } from '../data/constants.js'
 import { createSampleWorkspace } from '../data/sampleData.js'
+import { createRemoteWorkspace, fetchRemoteWorkspace, saveRemoteWorkspace } from '../data/remoteWorkspace.js'
 import { getBrowserStorage, loadWorkspace, saveWorkspace } from '../data/storage.js'
 import { workspaceReducer } from '../data/workspaceReducer.js'
+import { createEmptyWorkspace, normalizeWorkspace } from '../data/workspaceSchema.js'
+import { useAuth } from '../hooks/useAuth.js'
+import { getSupabase } from '../services/supabase.js'
 import { createId } from '../utils/id.js'
 import { WorkspaceContext } from './workspaceContext.js'
 
 // Holds the workspace, saves every change to localStorage, and keeps other open
 // tabs in step. Pages never touch storage directly; they call the actions below.
+//
+// With accounts switched on, the workspace lives in the database under the signed-in
+// account instead (see the "account mode" effects below) and starts empty.
 export function WorkspaceProvider({ children }) {
-  const [initial] = useState(() => loadWorkspace())
+  const { configured: remote, user, loading: authLoading } = useAuth()
+  const userId = user?.id || ''
+  const [initial] = useState(() => (remote ? { data: createEmptyWorkspace(), notice: null } : loadWorkspace()))
   const [data, dispatch] = useReducer(workspaceReducer, initial.data)
   const [notice, setNotice] = useState(initial.notice)
   const [saveFailed, setSaveFailed] = useState(false)
+  const [status, setStatus] = useState(remote ? 'loading' : 'ready') // loading | ready | error
+  const revision = useRef(0)
+  const synced = useRef(null) // the workspace last known to match the database
 
   // The last workspace that is known to match storage. When loading produced a warning
   // (damaged or unavailable storage) the loaded data is NOT written straight back, so a
@@ -21,13 +33,84 @@ export function WorkspaceProvider({ children }) {
   const lastSaved = useRef(initial.notice ? initial.data : null)
 
   useEffect(() => {
-    if (data === lastSaved.current) return
+    if (remote || data === lastSaved.current) return
     lastSaved.current = data
     setSaveFailed(!saveWorkspace(data).ok)
-  }, [data])
+  }, [data, remote])
+
+  // ---- Account mode: load this person's workspace from the database -------------------
+  useEffect(() => {
+    if (!remote) return undefined
+    synced.current = null
+    dispatch({ type: 'workspace/replace', data: createEmptyWorkspace() })
+    if (!userId) {
+      setStatus(authLoading ? 'loading' : 'ready')
+      return undefined
+    }
+    let cancelled = false
+    setStatus('loading')
+
+    async function load() {
+      try {
+        const client = await getSupabase()
+        let row = await fetchRemoteWorkspace(client, userId)
+        let message = ''
+        if (!row) {
+          // First sign-in. If this browser already holds a workspace the person built, bring
+          // their own records along; the sample records are left behind.
+          const local = workspaceReducer(loadWorkspace().data, { type: 'workspace/removeSample' })
+          const hasOwnWork = local.brands.length + local.posts.length + local.interactions.length > 0
+          const start = hasOwnWork ? local : createEmptyWorkspace()
+          const created = await createRemoteWorkspace(client, userId, start)
+          row = created.conflict ? await fetchRemoteWorkspace(client, userId) : { data: start, revision: 1 }
+          if (hasOwnWork && !created.conflict) message = 'We copied the workspace from this browser into your account.'
+        }
+        const { data: next } = normalizeWorkspace(row.data, { now: new Date() })
+        if (!next) throw new Error('Unreadable workspace')
+        if (cancelled) return
+        revision.current = row.revision
+        synced.current = next
+        dispatch({ type: 'workspace/replace', data: next })
+        if (message) setNotice({ tone: 'info', message })
+        setStatus('ready')
+      } catch {
+        if (!cancelled) setStatus('error')
+      }
+    }
+    load()
+    return () => { cancelled = true }
+  }, [remote, userId, authLoading])
+
+  // ---- Account mode: save changes shortly after they happen ---------------------------
+  useEffect(() => {
+    if (!remote || status !== 'ready' || !userId || data === synced.current || synced.current === null) return undefined
+    const timer = setTimeout(async () => {
+      try {
+        const client = await getSupabase()
+        const result = await saveRemoteWorkspace(client, userId, data, revision.current)
+        if (result.conflict) {
+          // Another device saved first. Take its version rather than overwrite it.
+          const latest = await fetchRemoteWorkspace(client, userId)
+          const { data: next } = normalizeWorkspace(latest.data, { now: new Date() })
+          revision.current = latest.revision
+          synced.current = next
+          dispatch({ type: 'workspace/replace', data: next })
+          setNotice({ tone: 'warning', message: 'Your workspace was changed on another device, so it was reloaded. Your last edit was not saved.' })
+          return
+        }
+        revision.current = result.revision
+        synced.current = data
+        setSaveFailed(false)
+      } catch {
+        setSaveFailed(true)
+      }
+    }, 700)
+    return () => clearTimeout(timer)
+  }, [remote, status, userId, data])
 
   // Another tab changed the workspace: adopt its version instead of overwriting it later.
   useEffect(() => {
+    if (remote) return undefined
     function onStorage(event) {
       if (event.key !== STORAGE_KEY || event.storageArea !== getBrowserStorage()) return
       const { data: next } = loadWorkspace()
@@ -36,7 +119,7 @@ export function WorkspaceProvider({ children }) {
     }
     window.addEventListener('storage', onStorage)
     return () => window.removeEventListener('storage', onStorage)
-  }, [])
+  }, [remote])
 
   const actions = useMemo(() => ({
     renameWorkspace: (name) => dispatch({ type: 'workspace/rename', name }),
@@ -87,8 +170,8 @@ export function WorkspaceProvider({ children }) {
   const dismissNotice = useCallback(() => setNotice(null), [])
 
   const value = useMemo(
-    () => ({ data, notice, dismissNotice, saveFailed, ...actions }),
-    [data, notice, dismissNotice, saveFailed, actions],
+    () => ({ data, notice, dismissNotice, saveFailed, status, remote, ...actions }),
+    [data, notice, dismissNotice, saveFailed, status, remote, actions],
   )
 
   return <WorkspaceContext.Provider value={value}>{children}</WorkspaceContext.Provider>

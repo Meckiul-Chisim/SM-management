@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
-import { Outlet, ScrollRestoration } from 'react-router-dom'
+import { Navigate, Outlet, ScrollRestoration, useLocation } from 'react-router-dom'
 import Notice from '../ui/Notice.jsx'
+import Button from '../ui/Button.jsx'
+import { useAuth } from '../../hooks/useAuth.js'
 import { useWorkspace } from '../../hooks/useWorkspace.js'
 import CommandPalette from './CommandPalette.jsx'
 import Header from './Header.jsx'
@@ -11,7 +13,9 @@ import Sidebar from './Sidebar.jsx'
 function AppLayout() {
   const [mobileNavigationOpen, setMobileNavigationOpen] = useState(false)
   const [paletteOpen, setPaletteOpen] = useState(false)
-  const { notice, dismissNotice, saveFailed } = useWorkspace()
+  const { notice, dismissNotice, saveFailed, status } = useWorkspace()
+  const { configured, loading: authLoading, user } = useAuth()
+  const location = useLocation()
 
   // Ctrl/Cmd+K opens quick actions from anywhere.
   useEffect(() => {
@@ -36,6 +40,22 @@ function AppLayout() {
     document.addEventListener('keydown', onKeyDown)
     return () => document.removeEventListener('keydown', onKeyDown)
   }, [mobileNavigationOpen])
+
+  // With accounts on, the workspace belongs to a signed-in account.
+  if (configured) {
+    if (!authLoading && !user) return <Navigate to={`/login?next=${encodeURIComponent(location.pathname + location.search)}`} replace />
+    if (authLoading || status === 'loading') {
+      return <div className="flex min-h-screen items-center justify-center bg-canvas text-sm text-muted" role="status">Loading your workspace…</div>
+    }
+    if (status === 'error') {
+      return (
+        <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-canvas px-6 text-center text-ink">
+          <p className="max-w-sm text-sm text-muted">We could not load your workspace. Check your connection and try again. Nothing has been lost.</p>
+          <Button onClick={() => window.location.reload()}>Try again</Button>
+        </div>
+      )
+    }
+  }
 
   return (
     <div className="haven-app min-h-screen bg-canvas text-ink">

@@ -11,6 +11,7 @@ import Insights from '../pages/Insights.jsx'
 import Roadmap from '../pages/Roadmap.jsx'
 import Billing from '../pages/Billing.jsx'
 import AuthPage from '../pages/public/AuthPage.jsx'
+import PasswordPage from '../pages/public/PasswordPage.jsx'
 import Landing from '../pages/public/Landing.jsx'
 import Pricing from '../pages/public/Pricing.jsx'
 import PublicLayout from '../components/layout/PublicLayout.jsx'
@@ -27,6 +28,8 @@ export const routes = [
       { path: 'pricing', element: <Pricing /> },
       { path: 'login', element: <AuthPage mode="login" /> },
       { path: 'signup', element: <AuthPage mode="signup" /> },
+      { path: 'forgot-password', element: <PasswordPage mode="forgot" /> },
+      { path: 'reset-password', element: <PasswordPage mode="reset" /> },
     ],
   },
   {

@@ -87,6 +87,7 @@ function AuthPage({ mode }) {
               hint={signingUp ? 'At least 8 characters.' : undefined}
               required
             />
+            {!signingUp && <p className="text-right text-sm"><Link className="text-muted underline underline-offset-4 hover:text-ink" to="/forgot-password">Forgot password?</Link></p>}
             <Button type="submit" className="w-full" disabled={busy}>{busy ? 'Please wait…' : signingUp ? 'Create account' : 'Sign in'}</Button>
           </form>
         )}

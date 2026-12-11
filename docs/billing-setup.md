@@ -25,7 +25,8 @@ back from checkout. After paying, the Billing page waits for the webhook and the
 ## 1. Supabase (accounts and billing records)
 
 1. Create a project at supabase.com.
-2. SQL Editor → paste `supabase/migrations/0001_billing.sql` → Run. It only adds tables.
+2. SQL Editor → run `supabase/migrations/0001_billing.sql`, then `supabase/migrations/0002_workspaces.sql`. They only add tables.
+   (0002 stores each account's brands, posts and calendar; with accounts on, the workspace lives there instead of the browser.)
 3. Authentication → Providers → Email: keep **Confirm email** on (checkout requires a confirmed email).
 4. Authentication → URL Configuration: set Site URL to your `APP_URL` and add `APP_URL/billing` to redirect URLs.
 5. Project Settings → API: copy the URL, the `anon` key and the `service_role` key.
@@ -74,6 +75,10 @@ Keep it equal to the price on the Dodo product, since Dodo is what actually char
 Automated tests cover signature checks, duplicate and out-of-order events, entitlements, checkout and
 ownership rules (`npm test`). They use Dodo's real signature verification but not Dodo's servers, so a
 real end-to-end test payment is still needed before going live.
+
+## Accounts and workspace data
+
+When `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` are set, the workspace requires sign-in and each account's data is saved in the `workspaces` table (row-level security: a person can only read and write their own row). New accounts start empty. On a person's first sign-in, work already created in that browser is copied into the account; sample data is not. Attached files (images and videos) stay in the browser where they were added. Password reset uses Supabase's email link and the `/reset-password` page.
 
 ## Known limits (be aware)
 

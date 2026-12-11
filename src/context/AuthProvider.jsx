@@ -53,6 +53,19 @@ export function AuthProvider({ children }) {
     return { error: error ? error.message : '' }
   }, [])
 
+  // Emails a link that opens /reset-password, where a new password can be chosen.
+  const resetPassword = useCallback(async (email) => {
+    const client = await getSupabase()
+    const { error } = await client.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/reset-password` })
+    return { error: error ? error.message : '' }
+  }, [])
+
+  const updatePassword = useCallback(async (password) => {
+    const client = await getSupabase()
+    const { error } = await client.auth.updateUser({ password })
+    return { error: error ? error.message : '' }
+  }, [])
+
   const signOut = useCallback(async () => {
     const client = await getSupabase()
     await client?.auth.signOut()
@@ -67,9 +80,11 @@ export function AuthProvider({ children }) {
       signIn,
       signUp,
       signInWithProvider,
+      resetPassword,
+      updatePassword,
       signOut,
     }),
-    [configured, loading, session, getToken, signIn, signUp, signInWithProvider, signOut],
+    [configured, loading, session, getToken, signIn, signUp, signInWithProvider, resetPassword, updatePassword, signOut],
   )
 
   return <authContext.Provider value={value}>{children}</authContext.Provider>

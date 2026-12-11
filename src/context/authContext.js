@@ -9,5 +9,7 @@ export const authContext = createContext({
   signIn: async () => ({ error: 'Accounts are not set up.' }),
   signUp: async () => ({ error: 'Accounts are not set up.' }),
   signInWithProvider: async () => ({ error: 'Accounts are not set up.' }),
+  resetPassword: async () => ({ error: 'Accounts are not set up.' }),
+  updatePassword: async () => ({ error: 'Accounts are not set up.' }),
   signOut: async () => {},
 })
