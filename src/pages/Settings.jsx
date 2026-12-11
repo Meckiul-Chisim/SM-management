@@ -35,7 +35,7 @@ function WorkspaceNameForm({ name, onSave }) {
 
   return (
     <form onSubmit={submit} noValidate>
-      <TextField label="Workspace name" value={value} error={error} onChange={(event) => setValue(event.target.value)} hint="Shown in the sidebar and the browser tab." />
+      <TextField label="Workspace name" value={value} error={error} onChange={(event) => setValue(event.target.value)} hint="Your workspace label is customizable. The product name and branding always remain MultiPublish." />
       <Button type="submit" className="mt-4">Save name</Button>
     </form>
   )
@@ -151,11 +151,29 @@ function Settings() {
           </Card>
         )}
         <Card className="p-5 sm:p-6">
-          <h2 className="mb-4 font-semibold text-ink">Workspace</h2>
+          <div className="mb-4 flex items-center justify-between gap-3">
+            <h2 className="font-semibold text-ink">Workspace</h2>
+            <span className="rounded-full border border-line px-2.5 py-1 text-xs font-medium text-muted">Customizable</span>
+          </div>
           <WorkspaceNameForm key={data.workspaceName} name={data.workspaceName} onSave={(name) => { renameWorkspace(name); toast.show('Workspace name saved.') }} />
           <p className="mt-4 text-xs text-muted">
             {plural(data.brands.length, 'brand')} · {plural(data.posts.length, 'post')} · {plural(data.interactions.length, 'follow-up')}
           </p>
+        </Card>
+
+        <Card className="p-5 sm:p-6">
+          <div className="mb-4 flex items-center justify-between gap-3">
+            <h2 className="font-semibold text-ink">Product identity</h2>
+            <span className="rounded-full border border-line px-2.5 py-1 text-xs font-medium text-muted">Fixed</span>
+          </div>
+          <div className="flex items-center gap-3 rounded-xl border border-line bg-surface/70 p-4">
+            <div className="flex size-10 items-center justify-center rounded-xl bg-brand-50 font-semibold text-brand-800" aria-hidden="true">M</div>
+            <div>
+              <p className="font-semibold text-ink">MultiPublish</p>
+              <p className="text-xs text-muted">Official app name and brand</p>
+            </div>
+          </div>
+          <p className="mt-3 text-xs leading-5 text-muted">This identity is fixed across the logo, sign-in pages, browser tab and public website.</p>
         </Card>
 
         <BackupSection />
