@@ -4,10 +4,8 @@ import Button from '../components/ui/Button.jsx'
 import ButtonLink from '../components/ui/ButtonLink.jsx'
 import Card from '../components/ui/Card.jsx'
 import ConfirmDialog from '../components/ui/ConfirmDialog.jsx'
-import { TextField } from '../components/ui/Field.jsx'
 import Notice from '../components/ui/Notice.jsx'
 import PageHeader from '../components/ui/PageHeader.jsx'
-import { validateWorkspaceName } from '../data/validators.js'
 import { countSampleRecords } from '../data/workspaceReducer.js'
 import { useAuth } from '../hooks/useAuth.js'
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js'
@@ -17,29 +15,6 @@ import { setAmbientEnabled, useAmbientEnabled } from '../utils/ambientPreference
 import { getBuildGoogleClientId, getSavedGoogleClientId, isValidGoogleClientId, setGoogleClientId } from '../services/connections.js'
 
 const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`
-
-// Remounted (via key) when the workspace name changes elsewhere, e.g. after an import.
-function WorkspaceNameForm({ name, onSave }) {
-  const [value, setValue] = useState(name)
-  const [error, setError] = useState('')
-
-  function submit(event) {
-    event.preventDefault()
-    const result = validateWorkspaceName(value)
-    setError(result.error)
-    if (!result.error) {
-      onSave(result.value)
-      setValue(result.value)
-    }
-  }
-
-  return (
-    <form onSubmit={submit} noValidate>
-      <TextField label="Workspace name" value={value} error={error} onChange={(event) => setValue(event.target.value)} hint="Your workspace label is customizable. The product name and branding always remain MultiPublish." />
-      <Button type="submit" className="mt-4">Save name</Button>
-    </form>
-  )
-}
 
 // Where the Google client ID for YouTube uploads is entered. It is a public value (not a
 // secret) and is saved in this browser only. Nothing is uploaded from this form.
@@ -93,7 +68,7 @@ function YouTubeConnection() {
 
 function Settings() {
   useDocumentTitle('Settings')
-  const { data, remote, renameWorkspace, removeSampleData, resetToSample, clearWorkspace } = useWorkspace()
+  const { data, remote, removeSampleData, resetToSample, clearWorkspace } = useWorkspace()
   const { user, signOut } = useAuth()
   const toast = useToast()
   const ambient = useAmbientEnabled()
@@ -123,7 +98,7 @@ function Settings() {
 
   return (
     <div className="haven-route haven-route--settings">
-      <PageHeader title="Settings" description="Name your workspace, back up your data and manage sample content." />
+      <PageHeader title="Settings" description="Manage your account, back up your data and configure connections." />
 
       {remote ? (
         <Notice tone="info" className="mb-6">
@@ -150,17 +125,6 @@ function Settings() {
             </div>
           </Card>
         )}
-        <Card className="p-5 sm:p-6">
-          <div className="mb-4 flex items-center justify-between gap-3">
-            <h2 className="font-semibold text-ink">Workspace</h2>
-            <span className="rounded-full border border-line px-2.5 py-1 text-xs font-medium text-muted">Customizable</span>
-          </div>
-          <WorkspaceNameForm key={data.workspaceName} name={data.workspaceName} onSave={(name) => { renameWorkspace(name); toast.show('Workspace name saved.') }} />
-          <p className="mt-4 text-xs text-muted">
-            {plural(data.brands.length, 'brand')} · {plural(data.posts.length, 'post')} · {plural(data.interactions.length, 'follow-up')}
-          </p>
-        </Card>
-
         <Card className="p-5 sm:p-6">
           <div className="mb-4 flex items-center justify-between gap-3">
             <h2 className="font-semibold text-ink">Product identity</h2>
