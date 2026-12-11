@@ -13,7 +13,7 @@ import Sidebar from './Sidebar.jsx'
 function AppLayout() {
   const [mobileNavigationOpen, setMobileNavigationOpen] = useState(false)
   const [paletteOpen, setPaletteOpen] = useState(false)
-  const { notice, dismissNotice, saveFailed, status } = useWorkspace()
+  const { notice, dismissNotice, saveFailed, status, loadError } = useWorkspace()
   const { configured, loading: authLoading, user } = useAuth()
   const location = useLocation()
 
@@ -51,6 +51,7 @@ function AppLayout() {
       return (
         <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-canvas px-6 text-center text-ink">
           <p className="max-w-sm text-sm text-muted">We could not load your workspace. Check your connection and try again. Nothing has been lost.</p>
+          {loadError && <p className="max-w-md break-words text-xs text-faint">Details: {loadError}</p>}
           <Button onClick={() => window.location.reload()}>Try again</Button>
         </div>
       )

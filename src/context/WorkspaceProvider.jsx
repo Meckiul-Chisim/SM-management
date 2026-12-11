@@ -23,6 +23,7 @@ export function WorkspaceProvider({ children }) {
   const [notice, setNotice] = useState(initial.notice)
   const [saveFailed, setSaveFailed] = useState(false)
   const [status, setStatus] = useState(remote ? 'loading' : 'ready') // loading | ready | error
+  const [loadError, setLoadError] = useState('')
   const revision = useRef(0)
   const synced = useRef(null) // the workspace last known to match the database
 
@@ -73,8 +74,10 @@ export function WorkspaceProvider({ children }) {
         dispatch({ type: 'workspace/replace', data: next })
         if (message) setNotice({ tone: 'info', message })
         setStatus('ready')
-      } catch {
-        if (!cancelled) setStatus('error')
+      } catch (failure) {
+        if (cancelled) return
+        setLoadError(failure?.message || 'Unknown error')
+        setStatus('error')
       }
     }
     load()
@@ -170,8 +173,8 @@ export function WorkspaceProvider({ children }) {
   const dismissNotice = useCallback(() => setNotice(null), [])
 
   const value = useMemo(
-    () => ({ data, notice, dismissNotice, saveFailed, status, remote, ...actions }),
-    [data, notice, dismissNotice, saveFailed, status, remote, actions],
+    () => ({ data, notice, dismissNotice, saveFailed, status, loadError, remote, ...actions }),
+    [data, notice, dismissNotice, saveFailed, status, loadError, remote, actions],
   )
 
   return <WorkspaceContext.Provider value={value}>{children}</WorkspaceContext.Provider>
