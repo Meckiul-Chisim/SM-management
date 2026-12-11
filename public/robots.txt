@@ -1,0 +1,17 @@
+User-agent: *
+Allow: /
+Disallow: /dashboard
+Disallow: /brands
+Disallow: /properties
+Disallow: /content
+Disallow: /calendar
+Disallow: /engagement
+Disallow: /inquiries
+Disallow: /insights
+Disallow: /roadmap
+Disallow: /billing
+Disallow: /settings
+Disallow: /login
+Disallow: /signup
+Disallow: /forgot-password
+Disallow: /reset-password
