@@ -14,7 +14,11 @@ const features = [
 ]
 
 function Landing() {
-  useDocumentTitle('Plan and publish your content')
+  useDocumentTitle(
+    'Social Media Content Planner & Publishing Workspace',
+    'Plan social media content, organise brand accounts, draft posts, manage your content calendar and track engagement follow-ups in one focused workspace with MultiPublish.',
+    { indexable: true },
+  )
   return (
     <>
       <section className="py-14 text-center sm:py-24">
