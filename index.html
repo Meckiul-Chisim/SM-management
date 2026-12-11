@@ -3,25 +3,28 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta
-      name="description"
-      content="MultiPublish is a social media workspace for planning content, organising brands, drafting posts, managing a calendar and tracking follow-ups."
-    />
+    <meta name="description" content="Plan social media content, organise brand accounts, draft posts, manage your content calendar and track engagement follow-ups in one workspace with MultiPublish." />
+    <meta name="robots" content="index,follow,max-image-preview:large" />
+    <meta name="application-name" content="MultiPublish" />
+    <meta name="theme-color" content="#fbfaf7" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="MultiPublish" />
-    <meta property="og:title" content="MultiPublish — Social media workspace" />
-    <meta
-      property="og:description"
-      content="Plan content, organise brands and manage your social media workflow in one workspace."
-    />
+    <meta property="og:title" content="MultiPublish — Social Media Content Planner" />
+    <meta property="og:description" content="Plan content, organise brands and manage your social media workflow in one focused workspace." />
     <meta name="twitter:card" content="summary" />
-    <meta name="twitter:title" content="MultiPublish — Social media workspace" />
-    <meta
-      name="twitter:description"
-      content="Plan content, organise brands and manage your social media workflow in one workspace."
-    />
+    <meta name="twitter:title" content="MultiPublish — Social Media Content Planner" />
+    <meta name="twitter:description" content="Plan content, organise brands and manage your social media workflow in one focused workspace." />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="theme-color" content="#fbfaf7" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "MultiPublish",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Web",
+        "description": "A workspace for planning social media content, organising brands, drafting posts, managing a content calendar and tracking engagement follow-ups."
+      }
+    </script>
     <script>
       // Sets the theme before the first paint, so there is no flash.
       // Keep in sync with src/utils/theme.js (same storage key and rules).
@@ -35,7 +38,7 @@
         document.querySelector('meta[name="theme-color"]').setAttribute("content", theme === "dark" ? "#0b0a09" : "#fbfaf7");
       })();
     </script>
-    <title>MultiPublish — Social media workspace</title>
+    <title>MultiPublish — Social Media Content Planner</title>
   </head>
   <body>
     <div id="root"></div>
