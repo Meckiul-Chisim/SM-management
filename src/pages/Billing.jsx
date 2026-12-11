@@ -1,20 +1,20 @@
-import { ExternalLink } from 'lucide-react'
+import { Check, ExternalLink } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import Button from '../components/ui/Button.jsx'
 import ButtonLink from '../components/ui/ButtonLink.jsx'
 import Card from '../components/ui/Card.jsx'
 import ConfirmDialog from '../components/ui/ConfirmDialog.jsx'
 import Notice from '../components/ui/Notice.jsx'
 import PageHeader from '../components/ui/PageHeader.jsx'
-import { LIMIT_LABELS, describeLimit, getPlan, getLimit, isPaidPlan } from '../config/plans.js'
+import { FEATURE_LABELS, LIMIT_LABELS, PLAN_ORDER, PLANS, describeLimit, getPlan, getLimit, isPaidPlan, limitText, planDirection, priceLabel } from '../config/plans.js'
 import { useAuth } from '../hooks/useAuth.js'
 import { useBilling } from '../hooks/useBilling.js'
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js'
 import { useToast } from '../hooks/useToast.js'
 import { countUsage } from '../utils/usage.js'
 import { useWorkspace } from '../hooks/useWorkspace.js'
-import { changeCancellation, openPortal } from '../services/billingApi.js'
+import { changeCancellation, openPortal, requestPlanChange, startCheckout } from '../services/billingApi.js'
 
 const date = (value) => (value ? new Date(value).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' }) : '')
 
@@ -30,6 +30,7 @@ function money(amount, currency) {
 }
 
 const PAYMENT_LABELS = { succeeded: 'Paid', failed: 'Failed', cancelled: 'Cancelled', processing: 'Processing', refunded: 'Refunded', partially_refunded: 'Partly refunded' }
+const hasAnnual = PLAN_ORDER.some((id) => PLANS[id].paid && PLANS[id].displayPrice.annual)
 
 function Billing() {
   useDocumentTitle('Billing')
@@ -37,8 +38,10 @@ function Billing() {
   const { status, error, entitlement, subscription, payments, refresh } = useBilling()
   const { data } = useWorkspace()
   const toast = useToast()
+  const navigate = useNavigate()
   const [params] = useSearchParams()
   const [busy, setBusy] = useState('')
+  const [interval, setInterval] = useState('monthly')
   const [confirmCancel, setConfirmCancel] = useState(false)
   const returning = params.get('checkout') === 'return'
   const polls = useRef(0)
@@ -62,6 +65,27 @@ function Billing() {
       toast.show(failure.message, 'info')
     }
     setBusy('')
+  }
+
+  async function choosePlan(planId) {
+    setBusy(planId)
+    try {
+      const token = await getToken()
+      if (subscription && isPaidPlan(entitlement.planId)) {
+        await requestPlanChange(token, planId, interval)
+        toast.show('Plan change requested. It will appear here once confirmed.')
+        navigate('/billing?checkout=return')
+      } else {
+        const { url } = await startCheckout(token, planId, interval)
+        // Dodo confirms payment server-side before entitlements change.
+        window.location.assign(url)
+        return
+      }
+    } catch (failure) {
+      toast.show(failure.code === 'plan_not_configured' ? 'This plan is not available to buy yet.' : failure.message, 'info')
+    }
+    setBusy('')
+    await refresh()
   }
 
   const header = <PageHeader title="Billing" description="Your plan, usage and payment history." />
@@ -112,6 +136,69 @@ function Billing() {
             </div>
           </div>
         </Card>
+
+        <section aria-labelledby="available-plans-heading">
+          <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <p className="haven-page-eyebrow mb-1">PLANS</p>
+              <h2 id="available-plans-heading" className="text-xl font-semibold tracking-tight">Choose the right plan</h2>
+              <p className="mt-1 text-sm text-muted">Compare every MultiPublish plan and switch whenever your needs change.</p>
+            </div>
+            {hasAnnual && (
+              <div className="flex rounded-full border border-line p-1" role="group" aria-label="Billing period">
+                {['monthly', 'annual'].map((value) => (
+                  <button key={value} type="button" aria-pressed={interval === value} onClick={() => setInterval(value)}
+                    className={`min-h-9 rounded-full px-3 text-sm font-semibold transition-colors ${interval === value ? 'bg-brand-700 text-on-brand' : 'text-muted hover:text-ink'}`}>
+                    {value === 'monthly' ? 'Monthly' : 'Annual'}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+            {PLAN_ORDER.map((id) => {
+              const option = PLANS[id]
+              const price = priceLabel(id, interval)
+              const current = entitlement.planId === id
+              return (
+                <Card key={id} className={`flex flex-col p-5 ${option.highlighted ? 'ring-2 ring-brand-700' : ''}`}>
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="text-lg font-semibold">{option.name}</h3>
+                    {current && <span className="rounded-full bg-brand-50 px-2 py-1 text-xs font-semibold text-brand-800">Current</span>}
+                    {!current && option.highlighted && <span className="rounded-full bg-brand-50 px-2 py-1 text-xs font-semibold text-brand-800">Popular</span>}
+                  </div>
+                  <p className="mt-1 min-h-12 text-sm leading-6 text-muted">{option.tagline}</p>
+                  <p className="mt-4 text-2xl font-semibold tracking-tight">
+                    {price === 'Free' ? 'Free' : price || <span className="text-base text-muted">Price at checkout</span>}
+                    {price && price !== 'Free' && <span className="ml-1 text-xs font-normal text-muted">/ {interval === 'monthly' ? 'month' : 'year'}</span>}
+                  </p>
+                  <ul className="mt-5 flex-1 space-y-2.5 text-sm">
+                    {Object.keys(LIMIT_LABELS).map((key) => (
+                      <li key={key} className="flex gap-2"><Check size={15} className="mt-0.5 shrink-0 text-brand-700" aria-hidden="true" />{limitText(key, option.limits[key])}</li>
+                    ))}
+                    {Object.entries(FEATURE_LABELS).filter(([key]) => option.features[key]).map(([key, label]) => (
+                      <li key={key} className="flex gap-2"><Check size={15} className="mt-0.5 shrink-0 text-brand-700" aria-hidden="true" />{label}</li>
+                    ))}
+                  </ul>
+                  <div className="mt-6">
+                    {!option.paid ? (
+                      <Button className="w-full" variant="secondary" disabled={current} onClick={() => navigate('/dashboard')}>{current ? 'Your current plan' : 'Open workspace'}</Button>
+                    ) : !configured ? (
+                      <Button className="w-full" disabled>Not available yet</Button>
+                    ) : current ? (
+                      <Button className="w-full" variant="secondary" disabled>Your current plan</Button>
+                    ) : (
+                      <Button className="w-full" variant={option.highlighted ? 'primary' : 'secondary'} disabled={Boolean(busy)} onClick={() => choosePlan(id)}>
+                        {busy === id ? 'Please wait…' : subscription && paid ? (planDirection(entitlement.planId, id) === 'upgrade' ? `Upgrade to ${option.name}` : `Switch to ${option.name}`) : `Choose ${option.name}`}
+                      </Button>
+                    )}
+                  </div>
+                </Card>
+              )
+            })}
+          </div>
+          <p className="mt-3 text-xs text-muted">Plan access is updated only after the payment provider confirms the change. Displayed prices are the configured plan prices; final charges are confirmed at checkout.</p>
+        </section>
 
         <Card className="p-5 sm:p-6">
           <h2 className="text-base font-semibold">Usage</h2>
