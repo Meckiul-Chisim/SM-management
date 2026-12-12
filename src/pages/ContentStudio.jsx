@@ -266,7 +266,7 @@ function ContentStudio() {
                 onDuplicate={() => duplicate(post)}
                 onDelete={() => setDeleting(post)}
                 onStatusChange={(status) => changeStatus(post, status)}
-                onUpload={() => (canUse('youtubeUpload') ? setUploading(post) : toast.show('YouTube upload is part of the Pro plan. See Pricing to upgrade.', 'info'))}
+                onUpload={() => (canUse('youtubeUpload') ? setUploading(post) : toast.show('YouTube upload is included from the Creator plan. See Pricing to upgrade.', 'info'))}
               />
             </li>
           ))}

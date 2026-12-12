@@ -49,6 +49,17 @@ function PostCard({ post, brand, copied, highlighted, onCopy, onEdit, onRepurpos
         </p>
       )}
 
+      {/* Says why there is no Upload button, so it never just looks missing. */}
+      {!canUploadToYouTube && !post.youtube && (
+        <p className="mt-2 text-xs leading-5 text-muted">
+          {post.platform !== 'YouTube'
+            ? `Direct upload to ${post.platform} is not available yet. Copy the text and post it there.`
+            : !post.media
+              ? 'Edit this post and attach a video to upload it to YouTube.'
+              : 'Only videos can be uploaded to YouTube.'}
+        </p>
+      )}
+
       <div className="mt-auto pt-5">
         {post.scheduledAt && (
           <p className="mb-3 text-xs text-muted">
