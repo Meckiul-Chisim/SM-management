@@ -10,7 +10,7 @@
 // This code cannot be tried against the real YouTube here, so the parts that talk
 // to Google are kept small and the logic around them is covered by unit tests.
 
-export const YOUTUBE_SCOPE = 'https://www.googleapis.com/auth/youtube.upload'
+export const YOUTUBE_SCOPE = 'https://www.googleapis.com/auth/youtube.upload https://www.googleapis.com/auth/youtube.force-ssl'
 const GIS_SRC = 'https://accounts.google.com/gsi/client'
 const UPLOAD_URL = 'https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status'
 const VIDEOS_URL = 'https://www.googleapis.com/youtube/v3/videos'
