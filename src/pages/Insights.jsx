@@ -45,7 +45,7 @@ function BarList({ rows, colour = 'var(--color-brand-700)' }) {
 // Planning insights worked out from the person's own plans. They are not social
 // analytics: the app has no access to how any post performed.
 function Insights() {
-  useDocumentTitle('Insights')
+  useDocumentTitle('Planning insights')
   const { data } = useWorkspace()
   const now = new Date()
 
