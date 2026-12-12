@@ -69,12 +69,12 @@ function Insights() {
   return (
     <>
       <PageHeader
-        title="Insights"
-        description="How your plan is shaping up, worked out from your own posts."
+        title="Planning insights"
+        description="Understand your content pipeline and upcoming workload using the posts saved in MultiPublish."
       />
 
       <Notice tone="info" className="mb-6">
-        These insights come from your plans in this app. They are not social platform analytics: nothing here shows reach, likes or clicks.
+        These are workspace planning insights, calculated from your saved posts. They do not include live reach, views, likes, comments, clicks or other platform performance data.
       </Notice>
 
       {total === 0 ? (
