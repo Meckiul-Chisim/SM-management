@@ -62,7 +62,7 @@ export const PLANS = {
     paid: true,
     displayPrice: { monthly: '₹4,999', annual: '' },
     limits: { brands: null, postsPerMonth: null, connectedAccounts: null },
-    features: { youtubeUpload: true, backups: true, prioritySupport: true },
+    features: { youtubeUpload: true, backups: true, prioritySupport: false },
   },
 }
 
