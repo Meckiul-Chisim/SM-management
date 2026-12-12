@@ -396,7 +396,10 @@ describe('database queries', () => {
   it('only name columns that exist in the migration', async () => {
     const { readFileSync } = await import('node:fs')
     const { createStore } = await import('./_lib/supabase.js')
-    const sql = readFileSync(new URL('../supabase/migrations/0001_billing.sql', import.meta.url), 'utf8')
+    const sql = [
+      readFileSync(new URL('../supabase/migrations/0001_billing.sql', import.meta.url), 'utf8'),
+      readFileSync(new URL('../supabase/migrations/0005_admin_plan_overrides.sql', import.meta.url), 'utf8'),
+    ].join('\n')
     const seen = []
     const rest = { select: async (table, query) => { seen.push({ table, query }); return [] }, rpc: async () => null }
     const store = createStore(rest)
