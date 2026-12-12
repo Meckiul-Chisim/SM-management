@@ -6,6 +6,7 @@ import BoardCard from '../components/content/BoardCard.jsx'
 import PostCard from '../components/content/PostCard.jsx'
 import PostFormModal from '../components/content/PostFormModal.jsx'
 import YouTubeUploadModal from '../components/content/YouTubeUploadModal.jsx'
+import YouTubeThumbnailModal from '../components/content/YouTubeThumbnailModal.jsx'
 import Button from '../components/ui/Button.jsx'
 import ConfirmDialog from '../components/ui/ConfirmDialog.jsx'
 import EmptyState from '../components/ui/EmptyState.jsx'
@@ -21,18 +22,26 @@ import { useWorkspace } from '../hooks/useWorkspace.js'
 import { copyText } from '../utils/clipboard.js'
 import { isValidDateKey, toDateTimeValue } from '../utils/dates.js'
 import { ALL, NO_BRAND, filterPosts, sortPosts } from '../utils/filters.js'
+import { deleteYouTubeVideo, setYouTubeThumbnail } from '../services/youtube.js'
+import { fetchAccessToken } from '../services/connectionsApi.js'
+import { useAuth } from '../hooks/useAuth.js'
 
 // Filters live in the address (?search=&brand=&platform=&status=) so a filtered view
 // can be bookmarked, and links from other pages (dashboard, brands) land on it.
 function ContentStudio() {
   useDocumentTitle('Content studio')
   const { data, addPost, updatePost, deletePost, restorePost, duplicatePost } = useWorkspace()
+  const { getToken } = useAuth()
   const toast = useToast()
   const { canAdd, canUse, limitFor } = useBilling()
   const [params, setParams] = useSearchParams()
   // null = closed. { post } edits a post; { initial } starts a new one with some fields filled in.
   const [dialog, setDialog] = useState(null)
   const [deleting, setDeleting] = useState(null)
+  const [deletingYoutube, setDeletingYoutube] = useState(null)
+  const [managingThumbnail, setManagingThumbnail] = useState(null)
+  const [thumbnailBusy, setThumbnailBusy] = useState(false)
+  const [youtubeDeleteBusy, setYoutubeDeleteBusy] = useState(false)
   const [uploading, setUploading] = useState(null) // the post being uploaded to YouTube
   const [copiedId, setCopiedId] = useState('')
 
@@ -125,6 +134,34 @@ function ContentStudio() {
     } else {
       toast.show('Copy is not available here. Open the post and copy the text manually.', 'error')
     }
+  }
+
+  async function saveYoutubeThumbnail(file) {
+    if (!managingThumbnail?.youtube?.videoId || thumbnailBusy) return
+    setThumbnailBusy(true)
+    try {
+      const { accessToken } = await fetchAccessToken(await getToken(), 'youtube')
+      const result = await setYouTubeThumbnail({ accessToken, videoId: managingThumbnail.youtube.videoId, file })
+      updatePost(managingThumbnail.id, { youtube: { ...managingThumbnail.youtube, thumbnailUrl: result.thumbnailUrl || managingThumbnail.youtube.thumbnailUrl || '' } })
+      toast.show('YouTube thumbnail updated.')
+      setManagingThumbnail(null)
+    } catch (error) {
+      toast.show(error?.message || 'Could not update the YouTube thumbnail.', 'error')
+    } finally { setThumbnailBusy(false) }
+  }
+
+  async function confirmDeleteYoutube() {
+    if (!deletingYoutube?.youtube?.videoId || youtubeDeleteBusy) return
+    setYoutubeDeleteBusy(true)
+    try {
+      const { accessToken } = await fetchAccessToken(await getToken(), 'youtube')
+      await deleteYouTubeVideo({ accessToken, videoId: deletingYoutube.youtube.videoId })
+      updatePost(deletingYoutube.id, { youtube: null })
+      toast.show('Video permanently deleted from YouTube. The workspace post was kept.')
+      setDeletingYoutube(null)
+    } catch (error) {
+      toast.show(error?.message || 'Could not delete the YouTube video.', 'error')
+    } finally { setYoutubeDeleteBusy(false) }
   }
 
   function confirmDelete() {
@@ -265,6 +302,8 @@ function ContentStudio() {
                 onRepurpose={() => repurpose(post)}
                 onDuplicate={() => duplicate(post)}
                 onDelete={() => setDeleting(post)}
+                onDeleteYoutube={() => setDeletingYoutube(post)}
+                onManageThumbnail={() => setManagingThumbnail(post)}
                 onStatusChange={(status) => changeStatus(post, status)}
                 onUpload={() => (canUse('youtubeUpload') ? setUploading(post) : toast.show('YouTube upload is included from the Creator plan. See Pricing to upgrade.', 'info'))}
               />
@@ -299,6 +338,23 @@ function ContentStudio() {
           post={uploading}
           onUploaded={(info) => markUploaded(uploading, info)}
           onClose={() => setUploading(null)}
+        />
+      )}
+      {managingThumbnail && (
+        <YouTubeThumbnailModal
+          post={managingThumbnail}
+          busy={thumbnailBusy}
+          onSave={saveYoutubeThumbnail}
+          onClose={() => { if (!thumbnailBusy) setManagingThumbnail(null) }}
+        />
+      )}
+      {deletingYoutube && (
+        <ConfirmDialog
+          title="Permanently delete this YouTube video?"
+          description="This deletes the actual video from your connected YouTube channel. This cannot be undone. The post and its text will remain in MultiPublish, but its YouTube link will be removed."
+          confirmLabel={youtubeDeleteBusy ? 'Deleting…' : 'Permanently delete video'}
+          onConfirm={confirmDeleteYoutube}
+          onCancel={() => { if (!youtubeDeleteBusy) setDeletingYoutube(null) }}
         />
       )}
       {deleting && (

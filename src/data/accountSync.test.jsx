@@ -138,7 +138,7 @@ describe('account workspace', () => {
     const mine = {
       ...sample,
       brands: [{ id: 'mine', name: 'Mine', isSample: false }],
-      posts: [{ ...sample.posts[0], id: 'post-1', media: { id: 'video-1', name: 'clip.mp4', type: 'video/mp4', size: 3 } }],
+      posts: [{ ...sample.posts[0], id: 'post-1', isSample: false, media: { id: 'video-1', name: 'clip.mp4', type: 'video/mp4', size: 3 } }],
     }
     const video = new Blob(['mp4'], { type: 'video/mp4' })
     mediaMocks.getMediaFile.mockResolvedValue(video)
