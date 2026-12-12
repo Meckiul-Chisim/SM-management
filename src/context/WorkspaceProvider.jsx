@@ -94,6 +94,20 @@ export function WorkspaceProvider({ children }) {
             if (unavailableMedia) message += ` ${unavailableMedia} attachment(s) could not be found or copied; reattach those files before publishing.`
           }
         }
+        // Also repair already-existing account workspaces. Earlier account imports could
+        // copy post metadata without moving the actual IndexedDB Blob into cloud storage.
+        for (const post of row.data?.posts || []) {
+          const media = post.media
+          if (!media?.id) continue
+          try {
+            const alreadyRemote = await downloadRemoteFile(media.id)
+            if (alreadyRemote) continue
+            const localFile = await getMediaFile(media.id)
+            if (localFile) await saveMediaFile(media.id, localFile)
+          } catch {
+            // Keep the workspace available; the UI will explain if an attachment is missing.
+          }
+        }
         const { data: next } = normalizeWorkspace(row.data, { now: new Date() })
         if (!next) throw new Error('Unreadable workspace')
         if (cancelled) return
