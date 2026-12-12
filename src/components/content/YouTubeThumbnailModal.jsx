@@ -1,10 +1,12 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { ExternalLink, ImagePlus, Upload } from 'lucide-react'
 import Button from '../ui/Button.jsx'
 import Modal from '../ui/Modal.jsx'
 
 function YouTubeThumbnailModal({ post, busy, onSave, onClose }) {
   const [file, setFile] = useState(null)
+  const [selectedPreview, setSelectedPreview] = useState('')
+  useEffect(() => {\n    if (!file) { setSelectedPreview(''); return undefined }\n    const url = URL.createObjectURL(file)\n    setSelectedPreview(url)\n    return () => URL.revokeObjectURL(url)\n  }, [file])
   const videoId = post.youtube.videoId
   const previewUrl = post.youtube.thumbnailUrl || `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`
   const studioUrl = `https://studio.youtube.com/video/${encodeURIComponent(videoId)}/edit`
@@ -26,7 +28,7 @@ function YouTubeThumbnailModal({ post, busy, onSave, onClose }) {
         <div className="min-w-0">
           <div className="overflow-hidden rounded-xl border border-line bg-surface">
             <img
-              src={previewUrl}
+              src={selectedPreview || previewUrl}
               alt="Current YouTube video thumbnail"
               className="aspect-video w-full object-cover"
               onError={(event) => { event.currentTarget.style.visibility = 'hidden' }}
