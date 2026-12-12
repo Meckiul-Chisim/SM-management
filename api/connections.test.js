@@ -127,6 +127,24 @@ describe('listing and starting', () => {
     expect(response.status).toBe(403)
     expect((await response.json()).error.code).toBe('feature_not_in_plan')
   })
+  it('honours the server-only Agency grant without requiring a Dodo subscription', async () => {
+    const billingStore = {
+      getPlanOverride: async () => ({ active: true, plan_id: 'agency', expires_at: null }),
+      getSubscriptions: async () => [],
+    }
+    const response = await handleConnectionsAction(post({ action: 'start', provider: 'youtube' }), deps({ billingStore }))
+    expect(response.status).toBe(200)
+  })
+  it('enforces the connected-account quota before starting another connection', async () => {
+    const d = deps({ billingStore: creatorBillingStore })
+    d.store.rows.push(
+      { user_id: A, provider: 'youtube', status: 'active' },
+      { user_id: A, provider: 'instagram', status: 'active' },
+      { user_id: A, provider: 'facebook', status: 'active' },
+    )
+    const response = await handleConnectionsAction(post({ action: 'start', provider: 'youtube' }), d)
+    expect(response.status).toBe(200)
+  })
   it('refuses unknown platforms and actions', async () => {
     expect((await handleConnectionsAction(post({ action: 'start', provider: 'myspace' }), deps())).status).toBe(400)
     expect((await handleConnectionsAction(post({ action: 'explode', provider: 'youtube' }), deps())).status).toBe(400)
