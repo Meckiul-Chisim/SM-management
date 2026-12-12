@@ -14,6 +14,7 @@ export const YOUTUBE_SCOPE = 'https://www.googleapis.com/auth/youtube.upload htt
 const GIS_SRC = 'https://accounts.google.com/gsi/client'
 const UPLOAD_URL = 'https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status'
 const VIDEOS_URL = 'https://www.googleapis.com/youtube/v3/videos'
+const THUMBNAILS_URL = 'https://www.googleapis.com/upload/youtube/v3/thumbnails/set'
 
 // YouTube's own limits.
 export const YOUTUBE_LIMITS = { title: 100, description: 5000, maxBytes: 256 * 1024 * 1024 * 1024 }
@@ -141,6 +142,34 @@ export function sendFile({ uploadUrl, file, onProgress, signal, XHR = XMLHttpReq
   })
 }
 
+
+// Uploads or replaces a video's custom thumbnail. YouTube exposes thumbnails.set,
+// but has no API method to clear a custom thumbnail independently.
+export async function setYouTubeThumbnail({ accessToken, videoId, file, fetchImpl = fetch }) {
+  if (!accessToken) throw new Error('YouTube authorization is missing. Reconnect your account and try again.')
+  if (!/^[A-Za-z0-9_-]{6,}$/.test(String(videoId || ''))) throw new Error('This YouTube video ID is invalid.')
+  if (!file || !['image/jpeg', 'image/png'].includes(file.type)) throw new Error('Choose a JPG or PNG image for the thumbnail.')
+  if (file.size < 4) throw new Error('This image file is empty or invalid.')
+  if (file.size > 50 * 1024 * 1024) throw new Error('YouTube thumbnails must be 50 MB or smaller.')
+  const response = await fetchImpl(THUMBNAILS_URL + '?videoId=' + encodeURIComponent(videoId), {
+    method: 'POST',
+    headers: { Authorization: 'Bearer ' + accessToken, 'Content-Type': file.type },
+    body: file,
+  })
+  let body = null
+  try { body = await response.json() } catch { /* no response details */ }
+  if (!response.ok) {
+    const reason = body?.error?.errors?.[0]?.reason || ''
+    if (response.status === 401 || response.status === 403) throw new Error('YouTube could not set this thumbnail. Check channel permissions and reconnect your account if needed.')
+    if (reason === 'invalidImage' || response.status === 400) throw new Error('YouTube rejected this image. Use a valid JPG or PNG thumbnail.')
+    if (response.status === 404) throw new Error('YouTube could not find this video.')
+    if (response.status === 413) throw new Error('This thumbnail is too large for YouTube.')
+    if (response.status === 429) throw new Error('YouTube is limiting thumbnail changes. Please try again later.')
+    throw new Error('Could not update the YouTube thumbnail. Please try again.')
+  }
+  const thumbnails = body?.items?.[0] || {}
+  return { thumbnailUrl: thumbnails.maxres?.url || thumbnails.standard?.url || thumbnails.high?.url || thumbnails.medium?.url || thumbnails.default?.url || '' }
+}
 
 // Permanently deletes a video from the authenticated YouTube channel.
 export async function deleteYouTubeVideo({ accessToken, videoId, fetchImpl = fetch }) {
