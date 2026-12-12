@@ -7,12 +7,14 @@ import { useWorkspace } from '../../hooks/useWorkspace.js'
 
 const pageNames = {
   '/dashboard': 'Dashboard',
-  '/brands': 'Brands & accounts',
-  '/properties': 'Brands & accounts',
+  '/brands': 'Brands & profiles',
+  '/properties': 'Brands & profiles',
   '/content': 'Content studio',
   '/calendar': 'Content calendar',
-  '/engagement': 'Engagement',
-  '/inquiries': 'Engagement',
+  '/engagement': 'Manual follow-ups',
+  '/inquiries': 'Manual follow-ups',
+  '/insights': 'Planning insights',
+  '/roadmap': 'Roadmap',
   '/billing': 'Billing',
   '/settings': 'Settings',
 }
