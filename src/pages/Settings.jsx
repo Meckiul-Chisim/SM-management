@@ -1,11 +1,10 @@
-import { useCallback, useState } from 'react'
+import { useState } from 'react'
 import BackupSection from '../components/settings/BackupSection.jsx'
 import ConnectionsSection from '../components/settings/ConnectionsSection.jsx'
 import Button from '../components/ui/Button.jsx'
 import ButtonLink from '../components/ui/ButtonLink.jsx'
 import Card from '../components/ui/Card.jsx'
 import ConfirmDialog from '../components/ui/ConfirmDialog.jsx'
-import { TextField } from '../components/ui/Field.jsx'
 import Notice from '../components/ui/Notice.jsx'
 import PageHeader from '../components/ui/PageHeader.jsx'
 import { countSampleRecords } from '../data/workspaceReducer.js'
@@ -14,59 +13,8 @@ import { useDocumentTitle } from '../hooks/useDocumentTitle.js'
 import { useToast } from '../hooks/useToast.js'
 import { useWorkspace } from '../hooks/useWorkspace.js'
 import { setAmbientEnabled, useAmbientEnabled } from '../utils/ambientPreference.js'
-import { getBuildGoogleClientId, getSavedGoogleClientId, isValidGoogleClientId, setGoogleClientId } from '../services/connections.js'
 
 const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`
-
-// Where the Google client ID for YouTube uploads is entered. It is a public value (not a
-// secret) and is saved in this browser only. Nothing is uploaded from this form.
-function YouTubeConnection() {
-  const toast = useToast()
-  const fromBuild = getBuildGoogleClientId()
-  const [value, setValue] = useState(() => getSavedGoogleClientId())
-  const [saved, setSaved] = useState(() => getSavedGoogleClientId())
-  const [error, setError] = useState('')
-
-  function submit(event) {
-    event.preventDefault()
-    if (value.trim() && !isValidGoogleClientId(value)) {
-      setError('This does not look like a Google client ID. It ends with .apps.googleusercontent.com')
-      return
-    }
-    setError('')
-    if (setGoogleClientId(value)) {
-      setSaved(value.trim())
-      toast.show(value.trim() ? 'YouTube connection saved.' : 'YouTube connection removed.')
-    } else {
-      setError('This browser could not save it.')
-    }
-  }
-
-  return (
-    <Card className="p-5 sm:p-6 xl:col-span-2">
-      <h2 className="font-semibold text-ink">YouTube uploads</h2>
-      <p className="mt-1 max-w-3xl text-sm leading-6 text-muted">
-        Upload a post’s video to your own channel. You create a Google client ID once (the setup guide in <code>docs/youtube-upload-setup.md</code> has the steps). You sign in with Google each time you upload; no password or token is ever saved.
-      </p>
-      <form onSubmit={submit} noValidate className="mt-4 max-w-2xl">
-        <TextField
-          label="Google client ID"
-          value={value}
-          error={error}
-          onChange={(event) => setValue(event.target.value)}
-          placeholder="1234567890-abc123.apps.googleusercontent.com"
-          hint={saved ? 'Connected (saved in this browser). Open a YouTube post in Content studio and choose Upload to YouTube.' : fromBuild ? 'Connected through the VITE_GOOGLE_CLIENT_ID setting of this build. Enter an ID here only to override it.' : 'Not connected yet. You can also set VITE_GOOGLE_CLIENT_ID in a .env file.'}
-          autoComplete="off"
-          spellCheck="false"
-        />
-        <Button type="submit" className="mt-4">{saved && !value.trim() ? 'Remove connection' : 'Save connection'}</Button>
-      </form>
-      <p className="mt-4 max-w-3xl text-xs leading-5 text-muted">
-        Good to know: until Google verifies your project, videos uploaded this way may be locked as private, and only accounts listed as test users can sign in. Uploaded videos can be made public in YouTube Studio.
-      </p>
-    </Card>
-  )
-}
 
 function Settings() {
   useDocumentTitle('Settings')
@@ -76,10 +24,6 @@ function Settings() {
   const ambient = useAmbientEnabled()
   const [confirm, setConfirm] = useState(null) // 'sample' | 'reset' | 'clear'
   const sampleCount = countSampleRecords(data)
-  // Once the server answers, the browser-only Google client ID form is needed only when the
-  // server cannot connect YouTube itself.
-  const [serverYouTube, setServerYouTube] = useState(null)
-  const onPlatforms = useCallback((list) => setServerYouTube(list ? Boolean(list.find((item) => item.id === 'youtube')?.available) : false), [])
 
   const actions = {
     sample: {
@@ -148,8 +92,7 @@ function Settings() {
 
         <BackupSection />
 
-        {remote && <ConnectionsSection onLoaded={onPlatforms} />}
-        {(!remote || serverYouTube === false) && <YouTubeConnection />}
+        {remote && <ConnectionsSection />}
 
         <Card className="p-5 sm:p-6">
           <h2 className="font-semibold text-ink">Appearance</h2>
@@ -194,7 +137,7 @@ function Settings() {
       </div>
 
       <p className="mt-6 max-w-3xl text-xs leading-5 text-muted">
-        Privacy: nothing you enter is sent to a server of ours. If you upload to YouTube, the video, title and text go directly from your browser to Google. Attached files stay in this browser and are not included in backups. Anyone using this browser profile may be able to read it. Do not store sensitive customer information in this demo.
+        Privacy: when you are signed in, workspace and account data are stored with your MultiPublish account. Attached media may be stored in private account storage or remain on the device where it was added, depending on the upload and recovery flow; backups do not include video bytes. When you upload to YouTube, the video is sent from your browser directly to Google.
       </p>
 
       {confirm && (
