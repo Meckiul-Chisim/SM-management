@@ -39,7 +39,7 @@ export const PLANS = {
   pro: {
     id: 'pro',
     name: 'Pro',
-    tagline: 'For creators publishing across several platforms.',
+    tagline: 'For creators managing a larger content pipeline.',
     paid: true,
     highlighted: true,
     displayPrice: { monthly: '₹899', annual: '' },
@@ -49,11 +49,11 @@ export const PLANS = {
   business: {
     id: 'business',
     name: 'Business',
-    tagline: 'For teams and agencies managing many brands.',
+    tagline: 'For growing businesses organising multiple brands.',
     paid: true,
     displayPrice: { monthly: '₹1,999', annual: '' },
     limits: { brands: null, postsPerMonth: null, connectedAccounts: null },
-    features: { youtubeUpload: true, backups: true, prioritySupport: true },
+    features: { youtubeUpload: true, backups: true, prioritySupport: false },
   },
   agency: {
     id: 'agency',
@@ -70,7 +70,7 @@ export const PLANS = {
 export const LIMIT_LABELS = {
   brands: 'Brands',
   postsPerMonth: 'Posts per month',
-  connectedAccounts: 'Connected accounts',
+  connectedAccounts: 'Connected platform accounts (YouTube today)',
 }
 
 // "1 brand", "5 brands", "Unlimited brands".
@@ -84,7 +84,7 @@ export function limitText(key, limit) {
 export const FEATURE_LABELS = {
   youtubeUpload: 'Upload to YouTube from the studio',
   backups: 'Backup and restore',
-  prioritySupport: 'Priority support',
+  prioritySupport: 'Priority support (contact channel not yet available)',
 }
 
 export const DEFAULT_PLAN_ID = 'free'
