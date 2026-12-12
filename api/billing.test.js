@@ -400,6 +400,7 @@ describe('database queries', () => {
     const seen = []
     const rest = { select: async (table, query) => { seen.push({ table, query }); return [] }, rpc: async () => null }
     const store = createStore(rest)
+    await store.getPlanOverride(USER)
     await store.getSubscriptions(USER)
     await store.getSubscriptionByDodoId('sub_1')
     await store.getPayments(USER)
