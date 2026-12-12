@@ -9,6 +9,7 @@ const GOOGLE_TOKEN = 'https://oauth2.googleapis.com/token'
 const GOOGLE_REVOKE = 'https://oauth2.googleapis.com/revoke'
 const GOOGLE_PROFILE = 'https://openidconnect.googleapis.com/v1/userinfo'
 const YOUTUBE_UPLOAD_SCOPE = 'https://www.googleapis.com/auth/youtube.upload'
+const YOUTUBE_MANAGE_SCOPE = 'https://www.googleapis.com/auth/youtube.force-ssl'
 
 async function postForm(url, fields, fetchImpl) {
   const response = await fetchImpl(url, {
@@ -34,7 +35,7 @@ export const PROVIDERS = {
         client_id: clientId,
         redirect_uri: redirectUri,
         response_type: 'code',
-        scope: `openid email profile ${YOUTUBE_UPLOAD_SCOPE}`,
+        scope: `openid email profile ${YOUTUBE_UPLOAD_SCOPE} ${YOUTUBE_MANAGE_SCOPE}`,
         access_type: 'offline',
         prompt: 'consent',
         include_granted_scopes: 'false',
@@ -49,7 +50,8 @@ export const PROVIDERS = {
       if (!token.ok || !token.body.access_token) return { error: 'exchange_failed' }
       // The person can untick the upload permission on Google's screen. Without it the
       // connection would look fine and then fail at upload time, so refuse it now.
-      if (!String(token.body.scope || '').split(' ').includes(YOUTUBE_UPLOAD_SCOPE)) return { error: 'missing_permission' }
+      const grantedScopes = String(token.body.scope || '').split(' ')
+      if (!grantedScopes.includes(YOUTUBE_UPLOAD_SCOPE) || !grantedScopes.includes(YOUTUBE_MANAGE_SCOPE)) return { error: 'missing_permission' }
       const profileResponse = await fetchImpl(GOOGLE_PROFILE, { headers: { Authorization: `Bearer ${token.body.access_token}` } })
       const profile = profileResponse.ok ? await profileResponse.json().catch(() => ({})) : {}
       return {
