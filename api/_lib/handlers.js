@@ -13,7 +13,13 @@ async function readPlanChoice(request) {
   return { plan, interval }
 }
 
-const currentEntitlement = async (store, userId) => pickEntitlement(await store.getSubscriptions(userId))
+const currentEntitlement = async (store, userId) => {
+  const override = await store.getPlanOverride(userId)
+  if (override?.active && override.plan_id === 'agency' && (!override.expires_at || new Date(override.expires_at) > new Date())) {
+    return { planId: 'agency', status: 'admin_granted', cancelsAt: null, graceEndsAt: null, restricted: false, isManual: true }
+  }
+  return pickEntitlement(await store.getSubscriptions(userId))
+}
 
 // The subscription row that can be changed or cancelled right now.
 const manageable = (rows) => rows.find((row) => row.status === 'active') || rows.find((row) => row.status === 'past_due') || null
@@ -108,7 +114,7 @@ export async function handleSubscriptionRead(request, deps) {
   const payments = await deps.store.getPayments(auth.user.id)
   const current = manageable(rows) || rows[0] || null
   return json(200, {
-    entitlement: pickEntitlement(rows),
+    entitlement: await currentEntitlement(deps.store, auth.user.id),
     subscription: current ? publicSubscription(current) : null,
     payments: payments.map(publicPayment),
   })
