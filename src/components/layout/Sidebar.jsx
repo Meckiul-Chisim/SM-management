@@ -1,3 +1,4 @@
+import { isAuthConfigured } from '../../services/supabase.js'
 import { Plus, Sparkles } from 'lucide-react'
 import { Link, NavLink } from 'react-router-dom'
 import { navigationItems, PRODUCT_NAME } from '../../app/navigation.js'
@@ -42,7 +43,7 @@ function Sidebar() {
           <Link to="/calendar" className="haven-tip-link">View your plan <span aria-hidden="true">→</span></Link>
         </div>
         <Link to="/content?new=1" className="haven-create-button"><Plus size={17} aria-hidden="true" /> Create a post</Link>
-        <div className="haven-local-note"><span className="haven-status-dot" aria-hidden="true" /> Your work is saved in this browser</div>
+        <div className="haven-local-note"><span className="haven-status-dot" aria-hidden="true" /> {isAuthConfigured() ? 'Your work is saved to your account' : 'Your work is saved in this browser'}</div>
       </div>
     </aside>
   )

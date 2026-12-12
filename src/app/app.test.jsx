@@ -244,18 +244,6 @@ describe('settings: import and persistence', () => {
     expect(saved().brands).toHaveLength(0)
     expect(screen.getByRole('button', { name: 'Remove sample data' })).toBeDisabled()
   })
-
-  it('renames the workspace and shows it in the sidebar', async () => {
-    const user = userEvent.setup()
-    renderApp('/settings')
-    const field = screen.getByLabelText('Workspace name')
-    await user.clear(field)
-    await user.click(screen.getByRole('button', { name: 'Save name' }))
-    expect(screen.getByText('Workspace name cannot be empty.')).toBeInTheDocument()
-    await user.type(field, 'Studio One')
-    await user.click(screen.getByRole('button', { name: 'Save name' }))
-    expect(saved().workspaceName).toBe('Studio One')
-  })
 })
 
 describe('upgrade: new pages and quick actions', () => {

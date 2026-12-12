@@ -1,3 +1,4 @@
+import { isAuthConfigured } from '../../services/supabase.js'
 import { useRef, useState } from 'react'
 import { Download, Upload } from 'lucide-react'
 import Button from '../ui/Button.jsx'
@@ -67,7 +68,7 @@ function BackupSection() {
     <Card className="p-5 sm:p-6">
       <h2 className="font-semibold text-ink">Backup and restore</h2>
       <p className="mt-1 text-sm leading-6 text-muted">
-        Your workspace lives only in this browser. Export a file to keep a copy or move it to another browser.
+        {isAuthConfigured() ? 'Your workspace is saved to your account. Export a file to keep an extra copy; attached files are not included.' : 'Your workspace lives only in this browser. Export a file to keep a copy or move it to another browser.'}
       </p>
 
       <div className="mt-4 flex flex-col gap-3 sm:flex-row">

@@ -25,8 +25,8 @@ back from checkout. After paying, the Billing page waits for the webhook and the
 ## 1. Supabase (accounts and billing records)
 
 1. Create a project at supabase.com.
-2. SQL Editor → run `supabase/migrations/0001_billing.sql`, then `supabase/migrations/0002_workspaces.sql`. They only add tables.
-   (0002 stores each account's brands, posts and calendar; with accounts on, the workspace lives there instead of the browser.)
+2. SQL Editor → run `supabase/migrations/0001_billing.sql`, then `supabase/migrations/0002_workspaces.sql`, then `supabase/migrations/0003_media_storage.sql`. They only add tables and a storage bucket.
+   (0002 stores each account's brands, posts and calendar; with accounts on, the workspace lives there instead of the browser. 0003 creates a private `media` bucket: each account can reach only its own folder, up to 50 MB per file, images and videos only.)
 3. Authentication → Providers → Email: keep **Confirm email** on (checkout requires a confirmed email).
 4. Authentication → URL Configuration: set Site URL to your `APP_URL` and add `APP_URL/billing` to redirect URLs.
 5. Project Settings → API: copy the URL, the `anon` key and the `service_role` key.

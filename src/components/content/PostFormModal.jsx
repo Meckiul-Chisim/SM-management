@@ -5,7 +5,7 @@ import { SelectField, TextField, TextareaField } from '../ui/Field.jsx'
 import Modal from '../ui/Modal.jsx'
 import { PLATFORMS, PLATFORM_CAPTION_GUIDE, POST_STATUSES, POST_STATUS_HELP } from '../../data/constants.js'
 import { hasErrors, validatePost } from '../../data/validators.js'
-import { deleteMediaFile, saveMediaFile } from '../../services/mediaStore.js'
+import { deleteMediaFile, isCloudMedia, saveMediaFile } from '../../services/mediaStore.js'
 import { createId } from '../../utils/id.js'
 
 const formatSize = (bytes) => (bytes >= 1048576 ? `${(bytes / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`)
@@ -18,6 +18,8 @@ function PostFormModal({ post, initial, brands, onSave, onClose }) {
   const [form, setForm] = useState(() => ({ ...BLANK, ...(initial || {}), ...(post || {}) }))
   const [errors, setErrors] = useState({})
   const [fileError, setFileError] = useState('')
+  const [uploading, setUploading] = useState(false)
+  const cloud = isCloudMedia()
   const originalMediaId = post?.media?.id || ''
 
   const set = (name) => (event) => setForm((current) => ({ ...current, [name]: event.target.value }))
@@ -34,6 +36,7 @@ function PostFormModal({ post, initial, brands, onSave, onClose }) {
       setFileError('Choose a video or an image file.')
       return
     }
+    setUploading(true)
     try {
       const id = createId()
       await saveMediaFile(id, file)
@@ -41,7 +44,9 @@ function PostFormModal({ post, initial, brands, onSave, onClose }) {
       setFileError('')
       setForm((current) => ({ ...current, media: { id, name: file.name, type: file.type, size: file.size } }))
     } catch (error) {
-      setFileError(error.message || 'This file could not be saved in the browser.')
+      setFileError(error.message || 'This file could not be saved.')
+    } finally {
+      setUploading(false)
     }
   }
 
@@ -68,7 +73,7 @@ function PostFormModal({ post, initial, brands, onSave, onClose }) {
   return (
     <Modal
       title={post ? 'Edit post' : 'New post'}
-      description="Posts and attached files are saved in this browser. Nothing is sent anywhere until you choose to upload."
+      description={cloud ? 'Posts and attached files are saved to your account. Nothing is published until you choose to upload.' : 'Posts and attached files are saved in this browser. Nothing is sent anywhere until you choose to upload.'}
       onClose={close}
       wide
     >
@@ -123,15 +128,15 @@ function PostFormModal({ post, initial, brands, onSave, onClose }) {
               <button type="button" onClick={removeFile} aria-label="Remove attached file" className="flex size-9 items-center justify-center rounded-md text-muted hover:text-danger"><X size={16} aria-hidden="true" /></button>
             </div>
           ) : (
-            <input type="file" accept="video/*,image/*" onChange={chooseFile} className="field" aria-label="Attach a video or image" />
+            <input type="file" accept="video/*,image/*" onChange={chooseFile} disabled={uploading} className="field" aria-label="Attach a video or image" />
           )}
           {fileError
             ? <p className="mt-1.5 text-xs font-medium text-danger">{fileError}</p>
-            : <p className="field-help">Saved in this browser only. A video is needed to upload to YouTube.</p>}
+            : <p className="field-help">{uploading ? 'Uploading… keep this window open.' : cloud ? 'Stored privately in your account, up to 50 MB. A video is needed to upload to YouTube.' : 'Saved in this browser only. A video is needed to upload to YouTube.'}</p>}
         </div>
         <div className="flex flex-col-reverse gap-2 border-t border-line pt-4 sm:flex-row sm:justify-end">
           <Button variant="secondary" onClick={close}>Cancel</Button>
-          <Button type="submit">{post ? 'Save changes' : 'Save post'}</Button>
+          <Button type="submit" disabled={uploading}>{post ? 'Save changes' : 'Save post'}</Button>
         </div>
       </form>
     </Modal>

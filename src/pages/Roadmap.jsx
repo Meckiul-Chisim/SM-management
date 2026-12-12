@@ -16,7 +16,7 @@ const ITEMS = [
   { icon: Users, title: 'Teams, roles and approvals', needs: 'User accounts, permissions and a shared database.' },
   { icon: Cloud, title: 'Accounts and cloud sync', needs: 'Authentication and hosted storage, so a workspace follows you across devices.' },
   { icon: Sparkles, title: 'AI-assisted writing', needs: 'A language model API and a server to keep its key private. The draft helper today is template-based.' },
-  { icon: ImagePlus, title: 'Media library and uploads', needs: 'Shared file storage. Each post can carry one video or image today, kept in this browser only; there is no media library or cloud storage.' },
+  { icon: ImagePlus, title: 'Media library and uploads', needs: 'A browsable media library. Each post can carry one video or image (up to 50 MB), stored privately in your account; there is no library view or team sharing yet.' },
 ]
 
 function Roadmap() {
