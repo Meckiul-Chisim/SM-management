@@ -1,18 +1,30 @@
 # MultiPublish
 
-MultiPublish is a workspace for creators, freelancers and agencies to organise brands, manage social content, plan publishing work and manage connected platform accounts.
+MultiPublish is a social-content workspace for creators, freelancers and agencies. It helps users organise brands and profile references, prepare content, plan publishing dates, track manual engagement follow-ups and upload videos to YouTube.
 
-The application includes account and subscription infrastructure powered by Supabase and Dodo Payments. Plan entitlements are defined centrally in `src/config/plans.js`; subscription access is granted from verified billing records or an explicit server-side admin grant.
+## What works today
 
-## Current platform support
+- **Workspace and accounts:** users can sign in and sync workspace records through Supabase. Backups and restore are available in Settings.
+- **Brands and profiles:** create brand records and save social handles as references. These profile references are not authenticated social-platform connections.
+- **Content studio:** create and edit drafts, attach media, organise posts by platform and status, duplicate or repurpose content, and copy text for manual publishing.
+- **Planning calendar:** organise planned dates and review the posting schedule. A planned date is not sent to a platform and does not trigger automatic publishing.
+- **YouTube:** connect a YouTube channel, upload a prepared video on demand, update its thumbnail and delete an uploaded video. YouTube upload access is plan-gated and checked by the server.
+- **Manual engagement:** log comments or messages, set follow-up dates and track completion. This is not a live inbox and does not import or send messages.
+- **Planning insights:** see counts and patterns calculated from the user's own workspace posts. These are not live platform analytics.
+- **Starter draft helper:** creates editable starter copy from built-in templates. It is not connected to a generative-AI model.
+- **Billing:** subscription and entitlement records are managed through Dodo Payments and verified server-side.
 
-- **YouTube:** connected-account OAuth, direct video upload, published-video deletion and thumbnail management.
-- **Instagram, Facebook, TikTok and LinkedIn:** shown as future integrations; they are not currently connectable or publishable.
-- **Publishing schedule:** planning dates and calendar views are in-app planning tools. They do not automatically publish content at a scheduled time.
-- **Analytics and engagement:** workspace planning information and manual follow-ups, not live platform analytics or inbox data.
-- **AI generation:** do not assume the built-in writing helpers are a connected generative-AI service.
+## Not available yet
 
-YouTube account connections and uploads are protected by server-side plan checks. A user's browser cannot grant itself a paid entitlement by changing client state or sending a different plan ID.
+- Automatic or scheduled publishing.
+- Publishing integrations for Instagram, Facebook, TikTok or LinkedIn.
+- A live social inbox, automatic comment/message import or replies.
+- Live reach, views, likes, clicks or platform analytics.
+- Team seats, roles and approval workflows.
+- AI-powered writing.
+- A searchable shared media library.
+
+The in-app Roadmap lists these gaps. Public pages and feature descriptions should be updated when a capability is actually released.
 
 ## Development
 
@@ -43,8 +55,9 @@ Never expose server-only secrets in browser-prefixed variables. In particular, d
 
 ## Important product limits
 
-- The Supabase media storage path currently enforces a 50 MB per-file limit. This is a storage-path limit, not YouTube's maximum upload size.
-- Only the YouTube integration is active. Other platform labels are not a promise of current functionality.
+- The current Supabase media storage path enforces a 50 MB per-file limit. This is a storage-path limit, not YouTube's maximum upload size.
+- Only YouTube is an active publishing integration. Other platform choices are for planning and manually publishing elsewhere.
+- Brand and post usage limits are currently primarily enforced in the browser. YouTube entitlement and connected-account limits are checked server-side; do not treat browser-only limits as security controls.
 - Desktop packaging is not yet a supported release workflow. The `desktop` and `dist` scripts require the Electron runtime and packaging configuration to be completed before distributing a Windows installer.
 
 ## Plans
