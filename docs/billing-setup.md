@@ -99,8 +99,8 @@ When `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` are set, the workspace req
 ## Known limits (be aware)
 
 - Brand and post usage limits are currently primarily enforced in the browser. They guide normal use but are not tamper-proof server-side quotas.
-- YouTube upload entitlement and connected-account limits are checked by server endpoints using trusted subscription or admin-override records.
-- The connected-account quota refers to authenticated platform connections. Social handles saved under Brands are profile references only; YouTube is currently the only active platform connection for publishing.
+- Social profile references saved under Brands are notes only and are counted as workspace references, not authenticated connections.
+- MultiPublish does not connect to social accounts, check platform access or publish content. Historical connection-related database migrations are retained for compatibility with existing installations; no active product workflow uses them.
 - The media storage path enforces a 50 MB per-file limit.
 - A webhook whose customer cannot be matched to an account is stored as `unmatched` in `webhook_events`
   and grants nothing. Review those rows manually.
