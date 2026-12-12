@@ -138,12 +138,13 @@ describe('listing and starting', () => {
   it('enforces the connected-account quota before starting another connection', async () => {
     const d = deps({ billingStore: creatorBillingStore })
     d.store.rows.push(
-      { user_id: A, provider: 'youtube', status: 'active' },
       { user_id: A, provider: 'instagram', status: 'active' },
       { user_id: A, provider: 'facebook', status: 'active' },
+      { user_id: A, provider: 'tiktok', status: 'active' },
     )
     const response = await handleConnectionsAction(post({ action: 'start', provider: 'youtube' }), d)
-    expect(response.status).toBe(200)
+    expect(response.status).toBe(403)
+    expect((await response.json()).error.code).toBe('plan_limit_reached')
   })
   it('refuses unknown platforms and actions', async () => {
     expect((await handleConnectionsAction(post({ action: 'start', provider: 'myspace' }), deps())).status).toBe(400)
