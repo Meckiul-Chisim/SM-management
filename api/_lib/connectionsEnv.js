@@ -26,7 +26,7 @@ export function readConnectionsEnv(source = process.env) {
   // so YouTube not being set up never hides the rest of the Connections page.
   const providers = {}
   for (const [id, provider] of Object.entries(PROVIDERS)) {
-    const clientId = clean(source[provider.credentialEnv.clientId]) || (id === 'youtube' ? clean(source.VITE_GOOGLE_CLIENT_ID) : '')
+    const clientId = clean(source[provider.credentialEnv.clientId])
     // Variable names are case-sensitive, so a secret saved as "Google_Client_secret" is accepted too.
     const secretName = provider.credentialEnv.clientSecret
     const clientSecret = clean(source[secretName]) || clean(source[Object.keys(source).find((key) => key.toUpperCase() === secretName) || ''])
