@@ -46,8 +46,16 @@ function fakeGoogle({ scope = 'openid email https://www.googleapis.com/auth/yout
   })
 }
 
+const freeBillingStore = {
+  getPlanOverride: async () => null,
+  getSubscriptions: async () => [],
+}
+const creatorBillingStore = {
+  getPlanOverride: async () => null,
+  getSubscriptions: async () => [{ plan_id: 'creator', status: 'active' }],
+}
 const deps = (over = {}) => ({
-  config, now: () => NOW, store: memoryStore(), fetchImpl: fakeGoogle(),
+  config, now: () => NOW, store: memoryStore(), fetchImpl: fakeGoogle(), billingStore: freeBillingStore,
   authenticate: async (request) => (request.headers.get('authorization') === 'Bearer a' ? { id: A } : request.headers.get('authorization') === 'Bearer b' ? { id: B } : null),
   ...over,
 })
@@ -105,7 +113,7 @@ describe('listing and starting', () => {
     expect((await handleConnectionsAction(post({ action: 'start', provider: 'youtube' }), deps({ config: bare }))).status).toBe(503)
   })
   it('builds a Google address that asks for a lasting (offline) login and the upload permission', async () => {
-    const { url } = await (await handleConnectionsAction(post({ action: 'start', provider: 'youtube' }), deps())).json()
+    const { url } = await (await handleConnectionsAction(post({ action: 'start', provider: 'youtube' }), deps({ billingStore: creatorBillingStore }))).json()
     const parsed = new URL(url)
     expect(parsed.origin + parsed.pathname).toBe('https://accounts.google.com/o/oauth2/v2/auth')
     expect(parsed.searchParams.get('access_type')).toBe('offline')
@@ -113,6 +121,11 @@ describe('listing and starting', () => {
     expect(parsed.searchParams.get('scope')).toContain('youtube.force-ssl')
     expect(parsed.searchParams.get('redirect_uri')).toBe('https://app.example.com/api/oauth-callback')
     expect(verifyState(parsed.searchParams.get('state'), KEY, NOW)?.uid).toBe(A)
+  })
+  it('blocks free users from starting a paid YouTube connection', async () => {
+    const response = await handleConnectionsAction(post({ action: 'start', provider: 'youtube' }), deps())
+    expect(response.status).toBe(403)
+    expect((await response.json()).error.code).toBe('feature_not_in_plan')
   })
   it('refuses unknown platforms and actions', async () => {
     expect((await handleConnectionsAction(post({ action: 'start', provider: 'myspace' }), deps())).status).toBe(400)
@@ -169,18 +182,21 @@ describe('using and removing a connection', () => {
     expect(text).not.toContain('refresh')
     expect(JSON.parse(text).platforms.find((p) => p.id === 'youtube')).toMatchObject({ status: 'active', accountName: 'me@example.com' })
   })
-  it('issues a short-lived access token', async () => {
+  it('issues a short-lived access token for an entitled plan', async () => {
     const d = await connected()
+    d.billingStore = creatorBillingStore
     expect(await (await handleConnectionsAction(post({ action: 'token', provider: 'youtube' }), d)).json()).toEqual({ accessToken: 'access-1', expiresIn: 3599 })
   })
   it('does not hand one account’s connection to another account', async () => {
     const d = await connected()
+    d.billingStore = creatorBillingStore
     expect((await handleConnectionsAction(post({ action: 'token', provider: 'youtube' }, 'b'), d)).status).toBe(404)
     await handleConnectionsAction(post({ action: 'disconnect', provider: 'youtube' }, 'b'), d)
     expect(d.store.rows).toHaveLength(1)
   })
   it('flags the connection when the person removed access at Google', async () => {
     const d = await connected()
+    d.billingStore = creatorBillingStore
     d.fetchImpl = fakeGoogle({ refreshError: 'invalid_grant' })
     const response = await handleConnectionsAction(post({ action: 'token', provider: 'youtube' }), d)
     expect(response.status).toBe(409)
