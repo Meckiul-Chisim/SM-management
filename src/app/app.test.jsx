@@ -38,10 +38,10 @@ describe('navigation', () => {
     renderApp()
     const nav = screen.getByRole('navigation', { name: 'Main navigation' })
     for (const [name, heading] of [
-      ['Brands & accounts', 'Brands & accounts'],
+      ['Brands & profiles', 'Brands & social profiles'],
       ['Content studio', 'Content studio'],
-      ['Content calendar', 'Content calendar'],
-      ['Engagement', 'Engagement'],
+      ['Planning calendar', 'Planning calendar'],
+      ['Manual follow-ups', 'Manual follow-ups'],
       ['Settings', 'Settings'],
       ['Dashboard', 'Dashboard'],
     ]) {
@@ -55,7 +55,7 @@ describe('navigation', () => {
     const router = renderApp('/nope')
     expect(await screen.findByRole('heading', { name: 'Page not found' })).toBeInTheDocument()
     await router.navigate('/inquiries')
-    expect(await screen.findByRole('heading', { level: 1, name: 'Engagement' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Manual follow-ups' })).toBeInTheDocument()
   })
 })
 
@@ -251,13 +251,13 @@ describe('upgrade: new pages and quick actions', () => {
     const user = userEvent.setup()
     renderApp()
     const nav = screen.getByRole('navigation', { name: 'Main navigation' })
-    await user.click(within(nav).getByRole('link', { name: 'Insights' }))
-    expect(await screen.findByRole('heading', { level: 1, name: 'Insights' })).toBeInTheDocument()
-    expect(screen.getByText(/not social platform analytics/i)).toBeInTheDocument()
+    await user.click(within(nav).getByRole('link', { name: 'Planning insights' }))
+    expect(await screen.findByRole('heading', { level: 1, name: 'Planning insights' })).toBeInTheDocument()
+    expect(screen.getByText(/not include live reach/i)).toBeInTheDocument()
     await user.click(within(nav).getByRole('link', { name: 'Roadmap' }))
     expect(await screen.findByRole('heading', { level: 1, name: 'Roadmap' })).toBeInTheDocument()
     // Honest: every roadmap item says it is not built, and none offers a fake button.
-    expect(screen.getAllByText('Not built yet')).toHaveLength(8)
+    expect(screen.getAllByText('Not available yet')).toHaveLength(7)
     expect(within(screen.getByRole('main')).queryByRole('button')).toBeNull()
   })
 
@@ -267,9 +267,9 @@ describe('upgrade: new pages and quick actions', () => {
     await user.keyboard('{Control>}k{/Control}')
     const box = await screen.findByRole('combobox', { name: /search actions/i })
     expect(box).toHaveFocus()
-    await user.type(box, 'engage')
+    await user.type(box, 'follow')
     await user.keyboard('{Enter}')
-    expect(await screen.findByRole('heading', { level: 1, name: 'Engagement' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Manual follow-ups' })).toBeInTheDocument()
     expect(screen.queryByRole('dialog')).toBeNull()
   })
 
