@@ -19,6 +19,7 @@ beforeAll(() => {
 })
 
 function renderApp(path = '/dashboard') {
+  if (!window.localStorage.getItem(STORAGE_KEY)) window.localStorage.setItem(STORAGE_KEY, JSON.stringify(createSampleWorkspace()))
   const router = createMemoryRouter(routes, { initialEntries: [path] })
   render(
     <WorkspaceProvider>
@@ -257,7 +258,7 @@ describe('upgrade: new pages and quick actions', () => {
     await user.click(within(nav).getByRole('link', { name: 'Roadmap' }))
     expect(await screen.findByRole('heading', { level: 1, name: 'Roadmap' })).toBeInTheDocument()
     // Honest: every roadmap item says it is not built, and none offers a fake button.
-    expect(screen.getAllByText('Not available yet')).toHaveLength(7)
+    expect(screen.getAllByText('Planned')).toHaveLength(4)
     expect(within(screen.getByRole('main')).queryByRole('button')).toBeNull()
   })
 

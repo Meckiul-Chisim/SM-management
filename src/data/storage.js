@@ -71,7 +71,7 @@ export function loadWorkspace(storage = getBrowserStorage(), now = new Date()) {
       data: createEmptyWorkspace(),
       notice: {
         tone: 'warning',
-        message: `Your saved workspace is not in a format this version understands, so sample data was loaded.${kept ? ' A copy of the original was kept in this browser.' : ''}`,
+        message: `Your saved workspace is not in a format this version understands, so an empty workspace was opened.${kept ? ' A copy of the original was kept in this browser.' : ''}`,
       },
     }
   }

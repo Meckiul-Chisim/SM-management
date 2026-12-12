@@ -26,8 +26,8 @@ describe('public pages (accounts not configured)', () => {
 
   it('explains the current publishing scope without implying automatic or multi-platform publishing', () => {
     renderAt('/')
-    expect(screen.getByRole('heading', { name: /plan every post\. publish to youtube/i })).toBeInTheDocument()
-    expect(screen.getByText(/youtube is the only active publishing integration/i)).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: /plan your content\. publish on your own terms/i })).toBeInTheDocument()
+    expect(screen.getByText(/does not connect to social accounts, check access or publish content/i)).toBeInTheDocument()
     expect(screen.getByText(/automatic or scheduled publishing/i)).toBeInTheDocument()
   })
 
@@ -35,7 +35,7 @@ describe('public pages (accounts not configured)', () => {
     renderAt('/pricing')
     for (const name of ['Free', 'Creator', 'Pro', 'Business', 'Agency']) expect(screen.getByRole('heading', { name })).toBeInTheDocument()
     expect(screen.queryByText('Shown at checkout')).not.toBeInTheDocument()
-    expect(screen.getByText(/no plan includes automatic scheduled publishing or live social analytics/i)).toBeInTheDocument()
+    expect(screen.getByText(/no plan includes social account connections, access checks, publishing/i)).toBeInTheDocument()
     for (const price of ['₹399', '₹899', '₹1,999', '₹4,999']) expect(screen.getByText(price)).toBeInTheDocument()
     expect(screen.getAllByRole('button', { name: 'Not available yet' })).toHaveLength(4)
   })
