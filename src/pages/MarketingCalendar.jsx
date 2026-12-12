@@ -17,7 +17,7 @@ import { formatTime, fromDateKey, isPast, toDateKey } from '../utils/dates.js'
 const monthKey = ({ year, month }) => `${year}-${String(month + 1).padStart(2, '0')}`
 
 function MarketingCalendar() {
-  useDocumentTitle('Content calendar')
+  useDocumentTitle('Planning calendar')
   const { data } = useWorkspace()
   const weekStart = useMemo(() => getWeekStart(), [])
   const today = toDateKey(new Date())
