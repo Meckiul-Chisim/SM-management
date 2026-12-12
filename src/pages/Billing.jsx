@@ -48,7 +48,7 @@ function Billing() {
   const [connectionsUnavailable, setConnectionsUnavailable] = useState(false)
   const returning = params.get('checkout') === 'return'
 
-  // The plan quota counts authenticated platform connections, not profile handles saved under Brands.
+  // The plan quota counts saved platform connections, including connections that need reconnecting—not profile handles saved under Brands.
   useEffect(() => {
     let current = true
     if (!user) return () => { current = false }
@@ -56,7 +56,7 @@ function Billing() {
       .then((token) => fetchPlatforms(token))
       .then((result) => {
         if (!current) return
-        setConnectedAccountCount((result.platforms || []).filter((platform) => platform.status === 'active').length)
+        setConnectedAccountCount((result.platforms || []).filter((platform) => !['not_connected', 'unavailable'].includes(platform.status)).length)
         setConnectionsUnavailable(false)
       })
       .catch(() => {
@@ -226,7 +226,7 @@ function Billing() {
 
         <Card className="p-5 sm:p-6">
           <h2 className="text-base font-semibold">Usage</h2>
-          <p className="mt-1 text-xs leading-5 text-muted">Connected accounts counts authorised platform connections, not the social handles saved as profile references under Brands. YouTube is currently the only active connection.</p>
+          <p className="mt-1 text-xs leading-5 text-muted">Connected accounts counts saved platform connections (including ones that need reconnecting), not social handles saved as profile references under Brands. YouTube is currently the only available connection.</p>
           <dl className="mt-3 grid gap-4 sm:grid-cols-3">
             {Object.entries(LIMIT_LABELS).map(([key, label]) => {
               const limit = getLimit(entitlement.planId, key)
