@@ -15,7 +15,7 @@ MultiPublish can upload a post's video to **your own** YouTube channel straight 
 ## 3. Set up the consent screen
 1. Go to **APIs & Services → OAuth consent screen** (also called "Google Auth Platform").
 2. Choose **External** and fill in the app name (for example "MultiPublish") and your email.
-3. Add the scope `https://www.googleapis.com/auth/youtube.upload`.
+3. Add both scopes: `https://www.googleapis.com/auth/youtube.upload` and `https://www.googleapis.com/auth/youtube.force-ssl`. The second permission is required to delete videos published through MultiPublish.
 4. While the app is in **Testing** mode, add your own Google account under **Test users**. Only test users can sign in.
 
 ## 4. Create the client ID
