@@ -48,7 +48,7 @@ const eq = (value) => `eq.${encodeURIComponent(value)}`
 export function createStore(rest) {
   return {
     async getPlanOverride(userId) {
-      const rows = await rest.select('admin_plan_overrides', `user_id=${eq(userId)}&select=plan_id,active,expires_at&limit=1`)
+      const rows = await rest.select('admin_plan_overrides', `user_id=${eq(userId)}&limit=1`)
       return rows?.[0] || null
     },
     async getSubscriptions(userId) {
