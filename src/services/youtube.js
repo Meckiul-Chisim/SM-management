@@ -13,6 +13,7 @@
 export const YOUTUBE_SCOPE = 'https://www.googleapis.com/auth/youtube.upload'
 const GIS_SRC = 'https://accounts.google.com/gsi/client'
 const UPLOAD_URL = 'https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status'
+const VIDEOS_URL = 'https://www.googleapis.com/youtube/v3/videos'
 
 // YouTube's own limits.
 export const YOUTUBE_LIMITS = { title: 100, description: 5000, maxBytes: 256 * 1024 * 1024 * 1024 }
@@ -138,6 +139,20 @@ export function sendFile({ uploadUrl, file, onProgress, signal, XHR = XMLHttpReq
     }
     xhr.send(file)
   })
+}
+
+
+// Permanently deletes a video from the authenticated YouTube channel.
+export async function deleteYouTubeVideo({ accessToken, videoId, fetchImpl = fetch }) {
+  if (!accessToken) throw new Error('YouTube authorization is missing. Reconnect your account and try again.')
+  if (!/^[A-Za-z0-9_-]{6,}$/.test(String(videoId || ''))) throw new Error('This YouTube video ID is invalid.')
+  const response = await fetchImpl(VIDEOS_URL + '?id=' + encodeURIComponent(videoId), { method: 'DELETE', headers: { Authorization: 'Bearer ' + accessToken } })
+  if (response.status === 204 || response.ok) return true
+  let body = null
+  try { body = await response.json() } catch { /* no response details */ }
+  if (response.status === 401 || response.status === 403) throw new Error('YouTube did not authorize deletion. Reconnect your YouTube account and approve the requested permissions.')
+  if (response.status === 404) throw new Error('YouTube could not find this video. It may already have been deleted.')
+  throw new Error(explainFailure(response.status, body))
 }
 
 // The whole upload. Resolves with { videoId, url }. Rejects with an Error whose
