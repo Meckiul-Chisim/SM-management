@@ -130,7 +130,7 @@ function Billing() {
               {entitlement.isManual ? <p className="mt-1 text-sm text-muted">Agency access granted by MultiPublish administration. No payment is required for this access.</p> : paid && subscription?.currentPeriodEnd && !entitlement.cancelsAt && <p className="mt-1 text-sm text-muted">Renews on {date(subscription.currentPeriodEnd)}.</p>}
             </div>
             <div className="flex flex-wrap gap-2">
-              <ButtonLink to="/pricing" variant={paid ? 'secondary' : 'primary'}>{paid ? 'Change plan' : 'See paid plans'}</ButtonLink>
+              {!entitlement.isManual && <ButtonLink to="/pricing" variant={paid ? 'secondary' : 'primary'}>{paid ? 'Change plan' : 'See paid plans'}</ButtonLink>}
               {subscription && <Button variant="secondary" disabled={Boolean(busy)} onClick={() => run('portal', openPortal)}>{busy === 'portal' ? 'Opening…' : 'Payment method & invoices'}</Button>}
               {paid && !entitlement.cancelsAt && <Button variant="ghost" onClick={() => setConfirmCancel(true)}>Cancel subscription</Button>}
               {paid && entitlement.cancelsAt && <Button variant="secondary" disabled={Boolean(busy)} onClick={() => run('resume', (token) => changeCancellation(token, 'resume'), 'Resume requested. It will update here shortly.')}>Keep my subscription</Button>}
