@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import BackupSection from '../components/settings/BackupSection.jsx'
+import ConnectionsSection from '../components/settings/ConnectionsSection.jsx'
 import Button from '../components/ui/Button.jsx'
 import ButtonLink from '../components/ui/ButtonLink.jsx'
 import Card from '../components/ui/Card.jsx'
@@ -47,7 +48,7 @@ function Settings() {
 
   return (
     <div className="haven-route haven-route--settings">
-      <PageHeader title="Settings" description="Manage your account, workspace backups and app preferences." />
+      <PageHeader title="Settings" description="Manage your account, workspace backups, YouTube connection and app preferences." />
 
       {remote ? (
         <Notice tone="info" className="mb-6">
@@ -55,7 +56,7 @@ function Settings() {
         </Notice>
       ) : (
       <Notice tone="warning" className="mb-6">
-        <strong>Browser-only workspace.</strong> Account sync is not active in this setup, so workspace changes stay in this browser. Configure account services to enable sign-in and cloud sync.
+        <strong>Browser-only workspace.</strong> Account sync is not active in this setup, so workspace changes stay in this browser. Configure account services to enable sign-in, cloud sync and YouTube connections.
       </Notice>
       )}
 
@@ -90,6 +91,8 @@ function Settings() {
         </Card>
 
         <BackupSection />
+
+        {remote && <ConnectionsSection />}
 
         <Card className="p-5 sm:p-6">
           <h2 className="font-semibold text-ink">Appearance</h2>
@@ -134,7 +137,7 @@ function Settings() {
       </div>
 
       <p className="mt-6 max-w-3xl text-xs leading-5 text-muted">
-        Privacy: when you are signed in, workspace and account data are stored with your MultiPublish account. Attached media may be stored in private account storage or remain on the device where it was added, depending on the upload and recovery flow; backups do not include video bytes. MultiPublish does not send your content to social platforms.
+        Privacy: when you are signed in, workspace and account data are stored with your MultiPublish account. Attached media may be stored in private account storage or remain on the device where it was added, depending on the upload and recovery flow; backups do not include video bytes. When you upload to YouTube, the video is sent from your browser directly to Google.
       </p>
 
       {confirm && (
