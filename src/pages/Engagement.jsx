@@ -29,7 +29,7 @@ function daysBetween(fromKey, toKey) {
 }
 
 function Engagement() {
-  useDocumentTitle('Engagement')
+  useDocumentTitle('Manual follow-ups')
   const { data, addInteraction, updateInteraction, deleteInteraction } = useWorkspace()
   const toast = useToast()
   const [params, setParams] = useSearchParams()
