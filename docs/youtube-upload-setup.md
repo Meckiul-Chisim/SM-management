@@ -15,7 +15,7 @@ MultiPublish can upload a post's video to **your own** YouTube channel straight 
 ## 3. Set up the consent screen
 1. Go to **APIs & Services → OAuth consent screen** (also called "Google Auth Platform").
 2. Choose **External** and fill in the app name (for example "MultiPublish") and your email.
-3. Add both scopes: `https://www.googleapis.com/auth/youtube.upload` and `https://www.googleapis.com/auth/youtube.force-ssl`. The second permission is required to delete videos published through MultiPublish.
+3. Add both scopes: `https://www.googleapis.com/auth/youtube.upload` and `https://www.googleapis.com/auth/youtube.force-ssl`. The second permission is required to manage thumbnails and delete videos published through MultiPublish.
 4. While the app is in **Testing** mode, add your own Google account under **Test users**. Only test users can sign in.
 
 ## 4. Create the client ID
@@ -52,6 +52,11 @@ Then:
 | Sign-in window shows an origin error | The address in your browser is listed under Authorized JavaScript origins. |
 | No YouTube channel | Create a channel at youtube.com with this Google account. |
 | Daily limit used up | Wait until tomorrow (Pacific Time) or ask Google for more quota. |
+
+## YouTube thumbnails
+- Open **Content studio** on a published YouTube post and choose **Thumbnail** to upload a JPG or PNG custom thumbnail. Uploading another image replaces the current custom thumbnail.
+- YouTube's Data API supports setting/replacing a thumbnail, but does not expose a delete/clear-thumbnail method. To switch back to one of YouTube's automatically generated choices, open the video's edit page in YouTube Studio and choose a generated thumbnail there.
+- YouTube accepts JPG/PNG files up to 50 MB (some video categories have a smaller limit); the channel must be eligible to use custom thumbnails.
 
 ## What is not built yet
 Instagram publishing. It needs a small server (Instagram only publishes from a public link, and its token must be kept secret). That is the planned next step.
