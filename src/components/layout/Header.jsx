@@ -10,7 +10,7 @@ const pageNames = {
   '/brands': 'Brands & profiles',
   '/properties': 'Brands & profiles',
   '/content': 'Content studio',
-  '/calendar': 'Content calendar',
+  '/calendar': 'Planning calendar',
   '/engagement': 'Manual follow-ups',
   '/inquiries': 'Manual follow-ups',
   '/insights': 'Planning insights',
