@@ -182,6 +182,13 @@ describe('using and removing a connection', () => {
     expect(text).not.toContain('refresh')
     expect(JSON.parse(text).platforms.find((p) => p.id === 'youtube')).toMatchObject({ status: 'active', accountName: 'me@example.com' })
   })
+  it('blocks free users from obtaining a YouTube access token through the API', async () => {
+    const d = await connected()
+    const response = await handleConnectionsAction(post({ action: 'token', provider: 'youtube' }), d)
+    expect(response.status).toBe(403)
+    expect((await response.json()).error.code).toBe('feature_not_in_plan')
+    expect(d.fetchImpl.mock.calls.some(([url, init]) => String(url).includes('/token') && new URLSearchParams(init?.body || '').get('grant_type') === 'refresh_token')).toBe(false)
+  })
   it('issues a short-lived access token for an entitled plan', async () => {
     const d = await connected()
     d.billingStore = creatorBillingStore
