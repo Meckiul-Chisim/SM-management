@@ -2,18 +2,20 @@
 
 import { readConnectionsEnv } from './connectionsEnv.js'
 import { createConnectionStore } from './connectionsStore.js'
-import { createRest, getUserFromToken } from './supabase.js'
+import { createRest, createStore, getUserFromToken } from './supabase.js'
 import { fail } from './runtime.js'
 
 export function createConnectionDeps(source = process.env) {
   const env = readConnectionsEnv(source)
   if (!env.ok) return { error: [...env.missing.map((name) => `${name} is missing`), ...env.problems].join('; ') }
   const { config } = env
+  const rest = createRest({ url: config.supabaseUrl, serviceKey: config.supabaseServiceKey })
   return {
     config,
     fetchImpl: fetch,
     now: () => Date.now(),
-    store: createConnectionStore(createRest({ url: config.supabaseUrl, serviceKey: config.supabaseServiceKey })),
+    store: createConnectionStore(rest),
+    billingStore: createStore(rest),
     authenticate: (request) => {
       const header = request.headers.get('authorization') || ''
       const token = header.toLowerCase().startsWith('bearer ') ? header.slice(7).trim() : ''
