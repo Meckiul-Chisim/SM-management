@@ -17,7 +17,7 @@ import { useWorkspace } from '../hooks/useWorkspace.js'
 import { DEFAULT_BRAND_COLOUR, readableTextColour } from '../utils/colour.js'
 
 function Brands() {
-  useDocumentTitle('Brands & accounts')
+  useDocumentTitle('Brands & profiles')
   const { data, addBrand, updateBrand, deleteBrand } = useWorkspace()
   const toast = useToast()
   const { canAdd, limitFor } = useBilling()
@@ -72,13 +72,13 @@ function Brands() {
   return (
     <div className="haven-route haven-route--brands">
       <PageHeader
-        title="Brands & accounts"
-        description="Keep brand identities and social profile references organised in one place."
+        title="Brands & profiles"
+        description="Organise each brand and keep its social profile details alongside your content."
         actions={<Button onClick={openNew}><Plus size={17} aria-hidden="true" /> Add brand</Button>}
       />
 
       <Notice tone="info" className="mb-5">
-        Social handles are saved as notes only. Connecting accounts, checking access and publishing through social platforms are not part of this app.
+        These are profile references for planning—not connected social accounts. Add handles here for reference. To authorise a real platform connection, use Settings; YouTube is currently the only active connection for uploads.
       </Notice>
 
       {data.brands.length ? (
@@ -157,7 +157,7 @@ function Brands() {
                         ))}
                       </ul>
                     ) : (
-                      <p className="px-1 py-2 text-sm text-muted">No social profile references yet. Edit this brand to add some.</p>
+                      <p className="px-1 py-2 text-sm text-muted">No profile references yet. Edit this brand to add social handles for your own reference.</p>
                     )}
                   </div>
                 </Card>
@@ -169,7 +169,7 @@ function Brands() {
         <EmptyState
           icon={UsersRound}
           title="No brands yet"
-          description="Create a brand to organise its content and keep profile references together. Posts can also be created without one."
+          description="Create a brand to organise its content and keep social profile references together. You can also create posts without a brand."
           action={<Button onClick={openNew}><Plus size={17} aria-hidden="true" /> Add your first brand</Button>}
         />
       )}

@@ -64,7 +64,8 @@ function Pricing() {
       <div className="mx-auto max-w-2xl text-center">
         <p className="haven-page-eyebrow mb-3">PRICING</p>
         <h1 className="text-4xl font-semibold tracking-[-0.035em] sm:text-5xl">Plans that grow with your content</h1>
-        <p className="mt-4 text-muted">Start free. Upgrade when you need more brands, posts or accounts.</p>
+        <p className="mt-4 text-muted">Start free. Upgrade for higher workspace limits and YouTube upload access.</p>
+        <p className="mt-2 text-xs leading-5 text-muted">All plans support content planning. YouTube video uploads start on Creator plans. Other social platforms are not connected for publishing yet, and no plan includes automatic scheduled publishing or live social analytics. Social handles saved under Brands are references, not authenticated connections.</p>
       </div>
 
       {params.get('checkout') === 'cancelled' && <Notice tone="info" className="mx-auto mt-6 max-w-xl">Checkout was cancelled. You have not been charged.</Notice>}

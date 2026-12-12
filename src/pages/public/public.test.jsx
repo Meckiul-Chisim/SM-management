@@ -21,13 +21,21 @@ function renderAt(path) {
 describe('public pages (accounts not configured)', () => {
   it('shows the landing page at the root', () => {
     renderAt('/')
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/plan and publish/i)
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/plan every post/i)
+  })
+
+  it('explains the current publishing scope without implying automatic or multi-platform publishing', () => {
+    renderAt('/')
+    expect(screen.getByRole('heading', { name: /plan every post\. publish to youtube/i })).toBeInTheDocument()
+    expect(screen.getByText(/youtube is the only active publishing integration/i)).toBeInTheDocument()
+    expect(screen.getByText(/automatic or scheduled publishing/i)).toBeInTheDocument()
   })
 
   it('lists every plan and shows the configured prices', () => {
     renderAt('/pricing')
     for (const name of ['Free', 'Creator', 'Pro', 'Business', 'Agency']) expect(screen.getByRole('heading', { name })).toBeInTheDocument()
     expect(screen.queryByText('Shown at checkout')).not.toBeInTheDocument()
+    expect(screen.getByText(/no plan includes automatic scheduled publishing or live social analytics/i)).toBeInTheDocument()
     for (const price of ['₹399', '₹899', '₹1,999', '₹4,999']) expect(screen.getByText(price)).toBeInTheDocument()
     expect(screen.getAllByRole('button', { name: 'Not available yet' })).toHaveLength(4)
   })

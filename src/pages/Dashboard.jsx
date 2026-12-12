@@ -65,7 +65,7 @@ function Dashboard() {
     { label: 'Planned this week', value: counts.plannedThisWeek, to: '/calendar', icon: CalendarDays },
     { label: 'Drafts', value: counts.drafts, to: '/content?status=Draft', icon: ClipboardPenLine },
     { label: 'Ready for review', value: counts.ready, to: '/content?status=Ready', icon: FileCheck2 },
-    { label: 'Marked published', value: counts.published, to: '/content?status=Published', icon: Send },
+    { label: 'Marked as published', value: counts.published, to: '/content?status=Published', icon: Send },
   ]
 
   return (
@@ -73,7 +73,7 @@ function Dashboard() {
       <PageHeader
         eyebrow={`${greeting(now)} · ${data.workspaceName}`}
         title="Dashboard"
-        description="A plan of your own content. Nothing here is published automatically."
+        description="A live view of your drafts, planned dates and manual follow-ups. Counts reflect your MultiPublish workspace—not social-platform performance."
         actions={<ButtonLink to="/content?new=1"><Plus size={16} aria-hidden="true" /> New post</ButtonLink>}
       />
 

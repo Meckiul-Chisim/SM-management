@@ -23,7 +23,7 @@ export const PLANS = {
     tagline: 'Plan and organise your content for one brand.',
     paid: false,
     displayPrice: { monthly: '0', annual: '0' },
-    limits: { brands: 1, postsPerMonth: 20, connectedAccounts: 1 },
+    limits: { brands: 1, postsPerMonth: 20, connectedAccounts: 0 },
     features: { youtubeUpload: false, backups: true, prioritySupport: false },
   },
   // The limits of Creator and Agency are starting points. Change them to what you want to sell.
@@ -39,7 +39,7 @@ export const PLANS = {
   pro: {
     id: 'pro',
     name: 'Pro',
-    tagline: 'For creators publishing across several platforms.',
+    tagline: 'For creators managing a larger content pipeline.',
     paid: true,
     highlighted: true,
     displayPrice: { monthly: '₹899', annual: '' },
@@ -49,11 +49,11 @@ export const PLANS = {
   business: {
     id: 'business',
     name: 'Business',
-    tagline: 'For teams and agencies managing many brands.',
+    tagline: 'For growing businesses organising multiple brands.',
     paid: true,
     displayPrice: { monthly: '₹1,999', annual: '' },
     limits: { brands: null, postsPerMonth: null, connectedAccounts: null },
-    features: { youtubeUpload: true, backups: true, prioritySupport: true },
+    features: { youtubeUpload: true, backups: true, prioritySupport: false },
   },
   agency: {
     id: 'agency',
@@ -62,7 +62,7 @@ export const PLANS = {
     paid: true,
     displayPrice: { monthly: '₹4,999', annual: '' },
     limits: { brands: null, postsPerMonth: null, connectedAccounts: null },
-    features: { youtubeUpload: true, backups: true, prioritySupport: true },
+    features: { youtubeUpload: true, backups: true, prioritySupport: false },
   },
 }
 
@@ -70,7 +70,7 @@ export const PLANS = {
 export const LIMIT_LABELS = {
   brands: 'Brands',
   postsPerMonth: 'Posts per month',
-  connectedAccounts: 'Connected accounts',
+  connectedAccounts: 'Connected accounts (YouTube only today)',
 }
 
 // "1 brand", "5 brands", "Unlimited brands".
@@ -78,13 +78,14 @@ const SINGULAR = { brands: 'brand', postsPerMonth: 'post per month', connectedAc
 export function limitText(key, limit) {
   const label = LIMIT_LABELS[key].toLowerCase()
   if (limit === null) return `Unlimited ${label}`
+  if (limit === 0) return `No ${label}`
   return `${limit} ${limit === 1 ? SINGULAR[key] : label}`
 }
 
 export const FEATURE_LABELS = {
   youtubeUpload: 'Upload to YouTube from the studio',
   backups: 'Backup and restore',
-  prioritySupport: 'Priority support',
+  prioritySupport: 'Priority support (contact channel not yet available)',
 }
 
 export const DEFAULT_PLAN_ID = 'free'

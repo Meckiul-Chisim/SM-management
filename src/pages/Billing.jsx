@@ -15,6 +15,7 @@ import { useToast } from '../hooks/useToast.js'
 import { countUsage } from '../utils/usage.js'
 import { useWorkspace } from '../hooks/useWorkspace.js'
 import { changeCancellation, openPortal, requestPlanChange, startCheckout } from '../services/billingApi.js'
+import { fetchPlatforms } from '../services/connectionsApi.js'
 
 const date = (value) => (value ? new Date(value).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' }) : '')
 
@@ -43,7 +44,27 @@ function Billing() {
   const [busy, setBusy] = useState('')
   const [interval, setInterval] = useState('monthly')
   const [confirmCancel, setConfirmCancel] = useState(false)
+  const [connectedAccountCount, setConnectedAccountCount] = useState(null)
+  const [connectionsUnavailable, setConnectionsUnavailable] = useState(false)
   const returning = params.get('checkout') === 'return'
+
+  // The plan quota counts saved platform connections, including connections that need reconnecting—not profile handles saved under Brands.
+  useEffect(() => {
+    let current = true
+    if (!user) return () => { current = false }
+    getToken()
+      .then((token) => fetchPlatforms(token))
+      .then((result) => {
+        if (!current) return
+        setConnectedAccountCount((result.platforms || []).filter((platform) => !['not_connected', 'unavailable'].includes(platform.status)).length)
+        setConnectionsUnavailable(false)
+      })
+      .catch(() => {
+        if (!current) return
+        setConnectionsUnavailable(true)
+      })
+    return () => { current = false }
+  }, [user, getToken])
   const polls = useRef(0)
 
   // Back from checkout: the plan only changes once Dodo's confirmation reaches the server,
@@ -106,7 +127,7 @@ function Billing() {
   }
 
   const plan = getPlan(entitlement.planId)
-  const usage = countUsage(data)
+  const usage = { ...countUsage(data), connectedAccounts: connectedAccountCount }
   const paid = isPaidPlan(entitlement.planId)
   const confirming = returning && !paid && polls.current < 10
 
@@ -205,13 +226,14 @@ function Billing() {
 
         <Card className="p-5 sm:p-6">
           <h2 className="text-base font-semibold">Usage</h2>
+          <p className="mt-1 text-xs leading-5 text-muted">Connected accounts counts saved platform connections (including ones that need reconnecting), not social handles saved as profile references under Brands. YouTube is currently the only available connection.</p>
           <dl className="mt-3 grid gap-4 sm:grid-cols-3">
             {Object.entries(LIMIT_LABELS).map(([key, label]) => {
               const limit = getLimit(entitlement.planId, key)
               return (
                 <div key={key}>
                   <dt className="text-sm text-muted">{label}</dt>
-                  <dd className="mt-0.5 text-lg font-semibold">{usage[key]} <span className="text-sm font-normal text-muted">of {describeLimit(limit).toLowerCase()}</span></dd>
+                  <dd className="mt-0.5 text-lg font-semibold">{key === 'connectedAccounts' ? (connectionsUnavailable ? 'Unavailable' : connectedAccountCount === null ? 'Loading…' : connectedAccountCount) : usage[key]} <span className="text-sm font-normal text-muted">of {describeLimit(limit).toLowerCase()}</span></dd>
                 </div>
               )
             })}

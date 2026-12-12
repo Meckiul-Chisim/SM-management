@@ -29,7 +29,7 @@ function daysBetween(fromKey, toKey) {
 }
 
 function Engagement() {
-  useDocumentTitle('Engagement')
+  useDocumentTitle('Manual follow-ups')
   const { data, addInteraction, updateInteraction, deleteInteraction } = useWorkspace()
   const toast = useToast()
   const [params, setParams] = useSearchParams()
@@ -103,13 +103,13 @@ function Engagement() {
   return (
     <div className="haven-route haven-route--engagement">
       <PageHeader
-        title="Engagement"
-        description="Keep comments, messages and follow-ups from slipping through the cracks."
+        title="Manual follow-ups"
+        description="Keep a personal log of comments or messages that need a reply, and track the next step."
         actions={<Button onClick={() => setDialog('new')}><Plus size={17} aria-hidden="true" /> Log interaction</Button>}
       />
 
       <Notice tone="info" className="mb-5">
-        A manual follow-up list, not a live inbox. You enter the messages yourself; nothing is imported from social platforms.
+        This is a manual tracker, not a connected inbox. Add comments or messages yourself; MultiPublish does not import, send or reply to social messages.
       </Notice>
 
       {counts.overdue > 0 && view !== 'Overdue' && (

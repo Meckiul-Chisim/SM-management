@@ -200,14 +200,14 @@ function ContentStudio() {
     <div className="haven-route haven-route--content">
       <PageHeader
         title="Content studio"
-        description="Write, organise and prepare posts for each brand."
+        description="Create drafts, organise content by brand and platform, and upload finished videos to YouTube."
         actions={<Button onClick={newPost}><Plus size={17} aria-hidden="true" /> New post</Button>}
       />
 
       <DraftHelper brands={data.brands} onUseDraft={(initial) => setDialog({ initial })} />
 
       <Notice tone="info" className="mb-5">
-        Posts are stored in this browser. YouTube videos can be uploaded from here once you connect Google in Settings. For every other platform, copy the text and post it yourself, then mark the post as Published.
+        Prepare and track content for any listed platform. YouTube is the only active publishing integration: connect your channel in Settings, then upload a video from its post. For other platforms, copy the content and publish it yourself. Planned dates are reminders—not automatic publishing. The starter draft helper uses templates, not AI.
       </Notice>
 
       <form role="search" onSubmit={(event) => event.preventDefault()} className="mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_11rem_10rem_10rem]">
@@ -305,7 +305,7 @@ function ContentStudio() {
                 onDeleteYoutube={() => setDeletingYoutube(post)}
                 onManageThumbnail={() => setManagingThumbnail(post)}
                 onStatusChange={(status) => changeStatus(post, status)}
-                onUpload={() => (canUse('youtubeUpload') ? setUploading(post) : toast.show('YouTube upload is included from the Creator plan. See Pricing to upgrade.', 'info'))}
+                onUpload={() => (canUse('youtubeUpload') ? setUploading(post) : toast.show('YouTube video uploads are available from the Creator plan. See Pricing to compare plans.', 'info'))}
               />
             </li>
           ))}

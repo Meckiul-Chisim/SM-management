@@ -73,7 +73,7 @@ function ConnectionsSection({ onLoaded }) {
     <Card className="p-5 sm:p-6 xl:col-span-2">
       <h2 className="font-semibold text-ink">Connected accounts</h2>
       <p className="mt-1 max-w-3xl text-sm leading-6 text-muted">
-        Connect a platform once and upload from MultiPublish without signing in again. You approve access on the platform’s own page; your password is never shared with us, and you can disconnect at any time.
+        YouTube is currently the only available connection for publishing. Connect your channel here, then upload videos from the Content studio. Other providers may be listed for visibility, but they are not connectable yet. You approve access on the platform’s own page; your password is never shared with us, and you can disconnect at any time.
       </p>
       {error && <Notice tone="danger" className="mt-4">{error}</Notice>}
       {!platforms && !error && <p className="mt-4 text-sm text-muted" role="status">Loading…</p>}

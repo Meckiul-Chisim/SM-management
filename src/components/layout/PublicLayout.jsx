@@ -31,7 +31,7 @@ function PublicLayout() {
           <Outlet />
         </main>
         <footer className="mx-auto w-full max-w-6xl px-4 py-8 text-sm text-muted sm:px-6">
-          MultiPublish · A workspace for planning and publishing content.
+          MultiPublish · Plan content, organise brands, track follow-ups and upload videos to YouTube.
         </footer>
       </div>
       <ScrollRestoration />
