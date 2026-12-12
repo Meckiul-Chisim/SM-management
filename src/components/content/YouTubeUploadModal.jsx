@@ -9,7 +9,7 @@ import { getMediaFile, saveMediaFile } from '../../services/mediaStore.js'
 import { fetchAccessToken, fetchPlatforms } from '../../services/connectionsApi.js'
 import { isAuthConfigured } from '../../services/supabase.js'
 import { useAuth } from '../../hooks/useAuth.js'
-import { PRIVACY_OPTIONS, buildMetadata, checkVideoFile, uploadVideo }
+import { PRIVACY_OPTIONS, buildMetadata, checkVideoFile, uploadVideo } from '../../services/youtube.js'
 
 // Confirms and runs a real upload of the post's video to the person's own YouTube channel.
 // Nothing starts until the person ticks the confirmation and presses Upload.
