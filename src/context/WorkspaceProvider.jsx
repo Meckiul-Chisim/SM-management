@@ -7,6 +7,8 @@ import { workspaceReducer } from '../data/workspaceReducer.js'
 import { createEmptyWorkspace, normalizeWorkspace } from '../data/workspaceSchema.js'
 import { useAuth } from '../hooks/useAuth.js'
 import { getSupabase } from '../services/supabase.js'
+import { getMediaFile, saveMediaFile } from '../services/mediaStore.js'
+import { downloadRemoteFile } from '../services/remoteMedia.js'
 import { createId } from '../utils/id.js'
 import { WorkspaceContext } from './workspaceContext.js'
 
@@ -62,9 +64,35 @@ export function WorkspaceProvider({ children }) {
           const local = workspaceReducer(loadWorkspace().data, { type: 'workspace/removeSample' })
           const hasOwnWork = local.brands.length + local.posts.length + local.interactions.length > 0
           const start = hasOwnWork ? local : createEmptyWorkspace()
+          // Workspace records can be copied from this browser, but attached Blobs live
+          // separately in IndexedDB. Move those files into this account's private bucket
+          // before creating the remote workspace, otherwise posts show a filename while
+          // YouTube upload cannot retrieve the actual video.
+          let migratedMedia = 0
+          let unavailableMedia = 0
+          if (hasOwnWork) {
+            for (const post of start.posts) {
+              const media = post.media
+              if (!media?.id) continue
+              try {
+                const alreadyRemote = await downloadRemoteFile(media.id)
+                if (alreadyRemote) continue
+                const localFile = await getMediaFile(media.id)
+                if (!localFile) { unavailableMedia += 1; continue }
+                await saveMediaFile(media.id, localFile)
+                migratedMedia += 1
+              } catch {
+                unavailableMedia += 1
+              }
+            }
+          }
           const created = await createRemoteWorkspace(client, userId, start)
           row = created.conflict ? await fetchRemoteWorkspace(client, userId) : { data: start, revision: 1 }
-          if (hasOwnWork && !created.conflict) message = 'We copied the workspace from this browser into your account.'
+          if (hasOwnWork && !created.conflict) {
+            message = 'We copied the workspace from this browser into your account.'
+            if (migratedMedia) message += ` ${migratedMedia} attached file(s) were moved to private account storage.`
+            if (unavailableMedia) message += ` ${unavailableMedia} attachment(s) could not be found or copied; reattach those files before publishing.`
+          }
         }
         const { data: next } = normalizeWorkspace(row.data, { now: new Date() })
         if (!next) throw new Error('Unreadable workspace')
