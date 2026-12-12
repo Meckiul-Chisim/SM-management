@@ -70,7 +70,7 @@ export const PLANS = {
 export const LIMIT_LABELS = {
   brands: 'Brands',
   postsPerMonth: 'Posts per month',
-  connectedAccounts: 'Connected platform accounts (YouTube today)',
+  connectedAccounts: 'Connected accounts (YouTube only today)',
 }
 
 // "1 brand", "5 brands", "Unlimited brands".
