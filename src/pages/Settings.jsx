@@ -1,5 +1,6 @@
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import BackupSection from '../components/settings/BackupSection.jsx'
+import ConnectionsSection from '../components/settings/ConnectionsSection.jsx'
 import Button from '../components/ui/Button.jsx'
 import ButtonLink from '../components/ui/ButtonLink.jsx'
 import Card from '../components/ui/Card.jsx'
@@ -75,6 +76,10 @@ function Settings() {
   const ambient = useAmbientEnabled()
   const [confirm, setConfirm] = useState(null) // 'sample' | 'reset' | 'clear'
   const sampleCount = countSampleRecords(data)
+  // Once the server answers, the browser-only Google client ID form is needed only when the
+  // server cannot connect YouTube itself.
+  const [serverYouTube, setServerYouTube] = useState(null)
+  const onPlatforms = useCallback((list) => setServerYouTube(list ? Boolean(list.find((item) => item.id === 'youtube')?.available) : false), [])
 
   const actions = {
     sample: {
@@ -143,7 +148,8 @@ function Settings() {
 
         <BackupSection />
 
-        <YouTubeConnection />
+        {remote && <ConnectionsSection onLoaded={onPlatforms} />}
+        {(!remote || serverYouTube === false) && <YouTubeConnection />}
 
         <Card className="p-5 sm:p-6">
           <h2 className="font-semibold text-ink">Appearance</h2>

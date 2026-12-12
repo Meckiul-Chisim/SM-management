@@ -36,6 +36,7 @@ export function createRest({ url, serviceKey, fetchImpl = fetch }) {
       }),
     patch: (table, query, values) =>
       call(`${table}?${query}`, { method: 'PATCH', headers: headers({ Prefer: 'return=representation' }), body: JSON.stringify(values) }),
+    remove: (table, query) => call(`${table}?${query}`, { method: 'DELETE', headers: headers() }),
     rpc: (name, args) => call(`rpc/${name}`, { method: 'POST', headers: headers(), body: JSON.stringify(args) }),
   }
 }

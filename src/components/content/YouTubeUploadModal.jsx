@@ -7,6 +7,9 @@ import Modal from '../ui/Modal.jsx'
 import Notice from '../ui/Notice.jsx'
 import { getGoogleClientId } from '../../services/connections.js'
 import { getMediaFile } from '../../services/mediaStore.js'
+import { fetchAccessToken, fetchPlatforms } from '../../services/connectionsApi.js'
+import { isAuthConfigured } from '../../services/supabase.js'
+import { useAuth } from '../../hooks/useAuth.js'
 import { PRIVACY_OPTIONS, buildMetadata, checkVideoFile, requestAccessToken, uploadVideo } from '../../services/youtube.js'
 
 // Confirms and runs a real upload of the post's video to the person's own YouTube channel.
@@ -20,11 +23,25 @@ function YouTubeUploadModal({ post, onUploaded, onClose }) {
   const [error, setError] = useState('')
   const [result, setResult] = useState(null)
   const controller = useRef(null)
+  const { getToken } = useAuth()
   const clientId = getGoogleClientId()
+  // 'checking' until the server says whether a YouTube account is connected to this login.
+  const [connection, setConnection] = useState(isAuthConfigured() ? 'checking' : 'none')
+  const connected = connection === 'active'
   const busy = phase === 'signin' || phase === 'uploading'
 
   // Closing the dialog during an upload cancels it.
   useEffect(() => () => controller.current?.abort(), [])
+
+  useEffect(() => {
+    if (!isAuthConfigured()) return undefined
+    let cancelled = false
+    getToken()
+      .then(fetchPlatforms)
+      .then((data) => { if (!cancelled) setConnection(data.platforms.find((item) => item.id === 'youtube')?.status === 'active' ? 'active' : 'none') })
+      .catch(() => { if (!cancelled) setConnection('none') })
+    return () => { cancelled = true }
+  }, [getToken])
 
   async function start() {
     setError('')
@@ -36,7 +53,8 @@ function YouTubeUploadModal({ post, onUploaded, onClose }) {
 
       controller.current = new AbortController()
       setPhase('signin')
-      const accessToken = await requestAccessToken(clientId)
+      // A connected account needs no Google window: the server provides a short-lived token.
+      const accessToken = connected ? (await fetchAccessToken(await getToken(), 'youtube')).accessToken : await requestAccessToken(clientId)
       setPhase('uploading')
       setProgress(0)
       const uploaded = await uploadVideo({
@@ -71,9 +89,11 @@ function YouTubeUploadModal({ post, onUploaded, onClose }) {
           {privacy === 'private' && <p className="text-sm text-muted">It is private. Open YouTube Studio to change who can watch it.</p>}
           <div className="flex justify-end"><Button onClick={onClose}>Done</Button></div>
         </div>
-      ) : !clientId ? (
+      ) : connection === 'checking' ? (
+        <p role="status" className="text-sm text-muted">Checking your YouTube connection…</p>
+      ) : !connected && !clientId ? (
         <div className="space-y-4">
-          <Notice tone="warning">YouTube is not connected yet. Add your Google client ID in <Link to="/settings" className="font-semibold underline">Settings</Link> first. The setup guide explains how to get one.</Notice>
+          <Notice tone="warning">YouTube is not connected yet. Connect your account in <Link to="/settings" className="font-semibold underline">Settings</Link> first, then come back to upload.</Notice>
           <div className="flex justify-end"><Button variant="secondary" onClick={onClose}>Close</Button></div>
         </div>
       ) : (
@@ -95,7 +115,7 @@ function YouTubeUploadModal({ post, onUploaded, onClose }) {
           </fieldset>
           <label className="flex items-start gap-2 text-sm">
             <input type="checkbox" className="mt-1" checked={confirmed} onChange={(event) => setConfirmed(event.target.checked)} disabled={busy} />
-            <span>I understand this uploads the video to my YouTube channel using my Google account.</span>
+            <span>I understand this uploads the video to my YouTube channel using my connected Google account.</span>
           </label>
           {phase === 'uploading' && (
             <div role="status" aria-live="polite">

@@ -1,31 +1,8 @@
-// Calls to this app's own billing endpoints (the files in /api). Every call sends the
-// signed-in person's token; the server checks it and decides what that person may do.
+// Calls to the billing endpoints (the files in /api). See apiCall.js for how a call works.
 
-export class BillingError extends Error {
-  constructor(message, code, status) {
-    super(message)
-    this.code = code
-    this.status = status
-  }
-}
+import { ApiError, call } from './apiCall.js'
 
-async function call(path, token, { method = 'GET', body } = {}) {
-  let response
-  try {
-    response = await fetch(path, {
-      method,
-      headers: { Authorization: `Bearer ${token}`, ...(body ? { 'Content-Type': 'application/json' } : {}) },
-      body: body ? JSON.stringify(body) : undefined,
-    })
-  } catch {
-    throw new BillingError('Could not reach the server. Check your connection and try again.', 'network', 0)
-  }
-  const data = await response.json().catch(() => null)
-  if (!response.ok) {
-    throw new BillingError(data?.error?.message || 'Something went wrong. Please try again.', data?.error?.code || 'error', response.status)
-  }
-  return data
-}
+export { ApiError as BillingError }
 
 export const fetchSubscription = (token) => call('/api/subscription', token)
 export const startCheckout = (token, plan, interval) => call('/api/checkout', token, { method: 'POST', body: { plan, interval } })
