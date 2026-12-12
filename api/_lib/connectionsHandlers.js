@@ -3,10 +3,25 @@
 
 import { decrypt, encrypt, signState, verifyState } from './crypto.js'
 import { PROVIDERS, UNAVAILABLE } from './providers.js'
+import { getPlan, pickEntitlement } from '../../src/config/plans.js'
 import { fail, json, readJson, requireUser } from './runtime.js'
 
 const STATE_LIFETIME_MS = 10 * 60 * 1000
 const redirectUri = (config) => `${config.appUrl}/api/oauth-callback`
+
+// Read the same verified subscription/manual-grant state used by the billing page.
+// Never accept a plan supplied by the browser as proof of entitlement.
+async function currentPlanId(deps, userId) {
+  const override = await deps.billingStore.getPlanOverride(userId)
+  if (override?.active && override.plan_id === 'agency' && (!override.expires_at || new Date(override.expires_at) > new Date(deps.now()))) {
+    return 'agency'
+  }
+  return pickEntitlement(await deps.billingStore.getSubscriptions(userId), new Date(deps.now())).planId
+}
+
+function featureDenied() {
+  return fail(403, 'feature_not_in_plan', 'YouTube uploads are not included in your current plan. Upgrade your plan to use this feature.')
+}
 
 // GET /api/connections -> every platform with its state for this person.
 export async function handleConnectionsRead(request, deps) {
@@ -43,6 +58,14 @@ export async function handleConnectionsAction(request, deps) {
 
   if (body.action === 'start') {
     if (!creds?.configured) return fail(503, 'platform_not_configured', `${provider.label} is not set up on this server yet.`)
+    const planId = await currentPlanId(deps, user.id)
+    if (!getPlan(planId).features.youtubeUpload) return featureDenied()
+    const saved = await deps.store.list(user.id)
+    const existing = saved.some((item) => item.provider === body.provider)
+    const limit = getPlan(planId).limits.connectedAccounts
+    if (!existing && limit !== null && saved.length >= limit) {
+      return fail(403, 'plan_limit_reached', `Your current plan allows ${limit} connected account(s). Upgrade to connect another account.`)
+    }
     const state = signState({ uid: user.id, provider: body.provider, exp: deps.now() + STATE_LIFETIME_MS }, deps.config.encryptionKey)
     return json(200, { url: provider.authUrl({ clientId: creds.clientId, redirectUri: redirectUri(deps.config), state }) })
   }
@@ -50,6 +73,8 @@ export async function handleConnectionsAction(request, deps) {
   const row = await deps.store.get(user.id, body.provider)
 
   if (body.action === 'token') {
+    const planId = await currentPlanId(deps, user.id)
+    if (!getPlan(planId).features.youtubeUpload) return featureDenied()
     if (!row) return fail(404, 'not_connected', `${provider.label} is not connected.`)
     if (!creds?.configured) return fail(503, 'platform_not_configured', `${provider.label} is not set up on this server yet.`)
     const refreshToken = decrypt(row.refresh_token_enc, deps.config.encryptionKey)
