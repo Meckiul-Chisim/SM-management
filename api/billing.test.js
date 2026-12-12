@@ -26,10 +26,11 @@ const ENV = {
 const { config } = readEnv(ENV)
 
 // An in-memory copy of the database, answering the same questions as the real store.
-function memoryStore({ emails = {} } = {}) {
+function memoryStore({ emails = {}, overrides = {} } = {}) {
   const state = { subscriptions: [], payments: [], customers: {}, events: {}, writes: 0 }
   return {
     state,
+    getPlanOverride: async (id) => overrides[id] || null,
     getSubscriptions: async (id) => state.subscriptions.filter((r) => r.user_id === id),
     getSubscriptionByDodoId: async (id) => state.subscriptions.find((r) => r.dodo_subscription_id === id) || null,
     getPayments: async (id) => state.payments.filter((r) => r.user_id === id),
@@ -181,6 +182,18 @@ describe('entitlements', () => {
     expect(pickEntitlement([sub({ status: 'cancelled' }), sub({ plan_id: 'business' })], now).planId).toBe('business')
     expect(pickEntitlement([], now).planId).toBe('free')
   })
+  it('uses an active server-side Agency override without creating a paid subscription', async () => {
+    const store = memoryStore({ overrides: { [USER]: { plan_id: 'agency', active: true, expires_at: null } } })
+    const deps = makeDeps({ store })
+    const read = await bodyOf(await handleSubscriptionRead(new Request('https://x/api/subscription'), deps))
+    expect(read.entitlement).toMatchObject({ planId: 'agency', status: 'admin_granted', isManual: true })
+    expect(read.subscription).toBeNull()
+    expect(read.payments).toEqual([])
+    expect((await handleCheckout(jsonRequest({ plan: 'pro', interval: 'monthly' }), deps)).status).toBe(409)
+    expect(store.state.subscriptions).toHaveLength(0)
+    expect(store.state.writes).toBe(0)
+  })
+
 })
 
 describe('webhook verification', () => {
