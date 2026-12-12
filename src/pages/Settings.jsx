@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import BackupSection from '../components/settings/BackupSection.jsx'
+import ConnectionsSection from '../components/settings/ConnectionsSection.jsx'
 import Button from '../components/ui/Button.jsx'
 import ButtonLink from '../components/ui/ButtonLink.jsx'
 import Card from '../components/ui/Card.jsx'
@@ -32,10 +33,10 @@ function Settings() {
       run: () => { removeSampleData(); toast.show('Sample data removed.') },
     },
     reset: {
-      title: 'Load demo workspace?',
-      description: 'Your current workspace will be replaced by an example workspace. Export a backup first if you may need your existing content.',
-      label: 'Load demo workspace',
-      run: () => { resetToSample(); toast.show('Demo workspace loaded.') },
+      title: 'Reset to sample data?',
+      description: 'Everything you have added in this browser will be replaced by the sample workspace. Export a backup first if you may need it.',
+      label: 'Reset workspace',
+      run: () => { resetToSample(); toast.show('Workspace reset to sample data.') },
     },
     clear: {
       title: 'Delete all workspace data?',
@@ -47,7 +48,7 @@ function Settings() {
 
   return (
     <div className="haven-route haven-route--settings">
-      <PageHeader title="Settings" description="Manage your account, workspace backups, app preferences." />
+      <PageHeader title="Settings" description="Manage your account, workspace backups, YouTube connection and app preferences." />
 
       {remote ? (
         <Notice tone="info" className="mb-6">
@@ -55,7 +56,7 @@ function Settings() {
         </Notice>
       ) : (
       <Notice tone="warning" className="mb-6">
-        <strong>Browser-only workspace.</strong> Account sync is not active in this setup, so workspace changes stay in this browser. Configure account services to enable sign-in, cloud sync.
+        <strong>Browser-only workspace.</strong> Account sync is not active in this setup, so workspace changes stay in this browser. Configure account services to enable sign-in, cloud sync and YouTube connections.
       </Notice>
       )}
 
@@ -91,6 +92,7 @@ function Settings() {
 
         <BackupSection />
 
+        {remote && <ConnectionsSection />}
 
         <Card className="p-5 sm:p-6">
           <h2 className="font-semibold text-ink">Appearance</h2>
@@ -118,7 +120,7 @@ function Settings() {
           </p>
           <div className="mt-4 flex flex-col gap-3 sm:flex-row">
             <Button variant="secondary" disabled={sampleCount === 0} onClick={() => setConfirm('sample')}>Remove sample data</Button>
-            <Button variant="secondary" onClick={() => setConfirm('reset')}>Load demo workspace</Button>
+            <Button variant="secondary" onClick={() => setConfirm('reset')}>Reset to sample data</Button>
           </div>
         </Card>
         )}
@@ -135,7 +137,7 @@ function Settings() {
       </div>
 
       <p className="mt-6 max-w-3xl text-xs leading-5 text-muted">
-        Privacy: when you are signed in, workspace and account data are stored with your MultiPublish account. Attached media may be stored in private account storage or remain on the device where it was added, depending on the upload and recovery flow; backups do not include attached media bytes. Social profile handles are notes only; MultiPublish does not connect to social accounts or publish content.
+        Privacy: when you are signed in, workspace and account data are stored with your MultiPublish account. Attached media may be stored in private account storage or remain on the device where it was added, depending on the upload and recovery flow; backups do not include video bytes. When you upload to YouTube, the video is sent from your browser directly to Google.
       </p>
 
       {confirm && (

@@ -19,10 +19,12 @@ function memoryStorage(initial = {}) {
 }
 
 describe('persistence', () => {
-  it('loads sample data on first visit', () => {
+  it('starts with an empty workspace on first visit', () => {
     const { data, notice } = loadWorkspace(memoryStorage(), NOW)
     expect(notice).toBeNull()
-    expect(data.brands.every((brand) => brand.isSample)).toBe(true)
+    expect(data.brands).toHaveLength(0)
+    expect(data.posts).toHaveLength(0)
+    expect(data.interactions).toHaveLength(0)
   })
 
   it('saves and reloads the same workspace', () => {
@@ -35,7 +37,7 @@ describe('persistence', () => {
   it('keeps a recovery copy when saved data is corrupt', () => {
     const storage = memoryStorage({ [STORAGE_KEY]: '{not json' })
     const { data, notice } = loadWorkspace(storage, NOW)
-    expect(data.brands.length).toBeGreaterThan(0)
+    expect(data.brands).toHaveLength(0)
     expect(notice.tone).toBe('warning')
     expect(storage.map.get(RECOVERY_KEY)).toBe('{not json')
   })
