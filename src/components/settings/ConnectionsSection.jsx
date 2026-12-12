@@ -90,6 +90,9 @@ function ConnectionsSection({ onLoaded }) {
                   {platform.status === 'unavailable' && `Not available yet. ${platform.note}`}
                 </p>
               </div>
+              {platform.status === 'active' && platform.id === 'youtube' && (
+                <Button variant="secondary" size="sm" onClick={() => connect(platform.id)} disabled={busy === platform.id}><Link2 size={15} aria-hidden="true" /> Update permissions</Button>
+              )}
               {platform.status === 'active' && (
                 <Button variant="secondary" size="sm" onClick={() => disconnect(platform.id)} disabled={busy === platform.id}><Link2Off size={15} aria-hidden="true" /> Disconnect</Button>
               )}
