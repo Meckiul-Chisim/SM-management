@@ -1,8 +1,6 @@
 # Billing setup (Dodo Payments + accounts)
 
-MultiPublish works without any of this as a local workspace. Follow these steps to turn on
-accounts and paid plans. Nothing here is live until you complete it, and **payments should be
-tested in test mode first** (see "Testing").
+MultiPublish can run as a browser-only workspace when account services are not configured. Supabase enables sign-in and cloud workspace sync; Dodo Payments enables paid subscriptions. **Test billing in test mode first** (see "Testing").
 
 ## How it fits together
 
@@ -26,7 +24,7 @@ back from checkout. After paying, the Billing page waits for the webhook and the
 
 1. Create a project at supabase.com.
 2. SQL Editor → run `supabase/migrations/0001_billing.sql`, then `supabase/migrations/0002_workspaces.sql`, then `supabase/migrations/0003_media_storage.sql`. They only add tables and a storage bucket.
-   (0002 stores each account's brands, posts and calendar; with accounts on, the workspace lives there instead of the browser. 0003 creates a private `media` bucket: each account can reach only its own folder, up to 50 MB per file, images and videos only.)
+   (0002 stores each account's brands, posts and calendar; with accounts on, the workspace records live there and sync across devices. 0003 creates a private `media` bucket: each account can reach only its own folder, up to 50 MB per file, images and videos only.)
 3. Authentication → Providers → Email: keep **Confirm email** on (checkout requires a confirmed email).
 4. Authentication → URL Configuration: set Site URL to your `APP_URL` and add `APP_URL/billing` to redirect URLs.
 5. Project Settings → API: copy the URL, the `anon` key and the `service_role` key.
@@ -74,9 +72,7 @@ the primary domain and a secondary Vercel alias.
 
 ## 5. Plans and prices
 
-Edit `src/config/plans.js`: names, limits, features and the price **text** shown on the pricing page
-(`displayPrice`). It is empty on purpose, so the page says "Shown at checkout" until you choose.
-Keep it equal to the price on the Dodo product, since Dodo is what actually charges.
+Edit `src/config/plans.js` to change plan names, limits, feature flags and the price **text** shown on the pricing page (`displayPrice`). Keep displayed prices aligned with the corresponding Dodo product; Dodo is the source of the actual charge. A paid plan without a configured Dodo product ID cannot be purchased.
 
 ## Local development
 
@@ -98,13 +94,14 @@ real end-to-end test payment is still needed before going live.
 
 ## Accounts and workspace data
 
-When `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` are set, the workspace requires sign-in and each account's data is saved in the `workspaces` table (row-level security: a person can only read and write their own row). New accounts start empty. On a person's first sign-in, work already created in that browser is copied into the account; sample data is not. Attached files (images and videos) stay in the browser where they were added. Password reset uses Supabase's email link and the `/reset-password` page.
+When `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` are set, the workspace requires sign-in and each account's workspace records are saved in the `workspaces` table (row-level security: a person can only read and write their own row). New accounts start empty. On a person's first sign-in, work already created in that browser is copied into the account; sample data is not. Attached media may be stored in private account storage or remain on the device where it was added, depending on the upload and recovery flow. Password reset uses Supabase's email link and the `/reset-password` page.
 
 ## Known limits (be aware)
 
-- Plan limits (brands, posts, accounts, YouTube upload) are enforced **in the browser**, because workspace
-  data is stored locally in the browser. They guide honest users; they are not tamper-proof. Billing records
-  themselves are server-side and private to each person.
+- Brand and post usage limits are currently primarily enforced in the browser. They guide normal use but are not tamper-proof server-side quotas.
+- YouTube upload entitlement and connected-account limits are checked by server endpoints using trusted subscription or admin-override records.
+- The connected-account quota refers to authenticated platform connections. Social handles saved under Brands are profile references only; YouTube is currently the only active platform connection for publishing.
+- The media storage path enforces a 50 MB per-file limit.
 - A webhook whose customer cannot be matched to an account is stored as `unmatched` in `webhook_events`
   and grants nothing. Review those rows manually.
 - If `APP_URL` or the webhook endpoint is wrong, payments can succeed at Dodo while the plan never appears.
