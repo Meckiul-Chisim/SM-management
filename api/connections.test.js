@@ -32,7 +32,7 @@ function memoryStore() {
 }
 
 // A stand-in for Google's token, profile and revoke addresses.
-function fakeGoogle({ scope = 'openid email https://www.googleapis.com/auth/youtube.upload', refresh = 'refresh-1', refreshError = null } = {}) {
+function fakeGoogle({ scope = 'openid email https://www.googleapis.com/auth/youtube.upload https://www.googleapis.com/auth/youtube.force-ssl', refresh = 'refresh-1', refreshError = null } = {}) {
   return vi.fn(async (url, init) => {
     const u = String(url)
     const reply = (body, ok = true, status = 200) => ({ ok, status, json: async () => body })
@@ -110,6 +110,7 @@ describe('listing and starting', () => {
     expect(parsed.origin + parsed.pathname).toBe('https://accounts.google.com/o/oauth2/v2/auth')
     expect(parsed.searchParams.get('access_type')).toBe('offline')
     expect(parsed.searchParams.get('scope')).toContain('youtube.upload')
+    expect(parsed.searchParams.get('scope')).toContain('youtube.force-ssl')
     expect(parsed.searchParams.get('redirect_uri')).toBe('https://app.example.com/api/oauth-callback')
     expect(verifyState(parsed.searchParams.get('state'), KEY, NOW)?.uid).toBe(A)
   })
@@ -139,7 +140,7 @@ describe('oauth callback', () => {
     expect((await handleOauthCallback(callback(`error=access_denied&state=${goodState()}`), d)).headers.get('location')).toContain('connect_error=denied')
     expect(d.store.rows).toHaveLength(0)
   })
-  it('refuses a connection where the upload permission was unticked', async () => {
+  it('refuses a connection where a required YouTube permission was unticked', async () => {
     const d = deps({ fetchImpl: fakeGoogle({ scope: 'openid email' }) })
     expect((await handleOauthCallback(callback(`code=c&state=${goodState()}`), d)).headers.get('location')).toContain('missing_permission')
     expect(d.store.rows).toHaveLength(0)
