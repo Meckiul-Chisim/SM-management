@@ -8,7 +8,7 @@ import { formatDateTime } from '../../utils/dates.js'
 
 // One post. The status can be changed right here; moving to Planned without a date
 // opens the editor so a date can be chosen (a plan always needs a date).
-function PostCard({ post, brand, copied, highlighted, onCopy, onEdit, onRepurpose, onDuplicate, onDelete, onStatusChange, onUpload }) {
+function PostCard({ post, brand, copied, highlighted, onCopy, onEdit, onRepurpose, onDuplicate, onDelete, onDeleteYoutube, onStatusChange, onUpload }) {
   const canUploadToYouTube = post.platform === 'YouTube' && post.media?.type?.startsWith('video/') && !post.youtube
   return (
     <Card
@@ -74,6 +74,9 @@ function PostCard({ post, brand, copied, highlighted, onCopy, onEdit, onRepurpos
           </Button>
           {canUploadToYouTube && (
             <Button variant="ghost" size="sm" onClick={onUpload}><Upload size={15} aria-hidden="true" /> Upload to YouTube</Button>
+          )}
+          {post.youtube && (
+            <Button variant="ghost" size="sm" onClick={onDeleteYoutube}><Trash2 size={15} aria-hidden="true" /> Delete from YouTube</Button>
           )}
           {post.youtube && (
             <a href={post.youtube.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-3 text-sm font-medium text-brand-700 hover:underline sm:min-h-9">
