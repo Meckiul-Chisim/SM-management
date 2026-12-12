@@ -48,15 +48,15 @@ function Settings() {
 
   return (
     <div className="haven-route haven-route--settings">
-      <PageHeader title="Settings" description="Manage your account, back up your data and configure connections." />
+      <PageHeader title="Settings" description="Manage your account, workspace backups, YouTube connection and app preferences." />
 
       {remote ? (
         <Notice tone="info" className="mb-6">
-          Your workspace is saved to your account and follows you to any device. Attached files stay on the device where you added them.
+          Your workspace records are saved to your account and sync across devices. Attached media may be stored in private account storage or remain on the device where it was added, depending on the upload and recovery flow.
         </Notice>
       ) : (
       <Notice tone="warning" className="mb-6">
-        <strong>Local workspace.</strong> This workspace is saved in this browser and is not currently synced to your account. Sign in to use account sync and supported connected-platform features.
+        <strong>Browser-only workspace.</strong> Account sync is not active in this setup, so workspace changes stay in this browser. Configure account services to enable sign-in, cloud sync and YouTube connections.
       </Notice>
       )}
 
