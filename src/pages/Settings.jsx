@@ -56,7 +56,7 @@ function Settings() {
         </Notice>
       ) : (
       <Notice tone="warning" className="mb-6">
-        <strong>Local-only demo.</strong> Your data is saved in this browser only. There is no sign-in, cloud sync or team sharing. The only optional connection is YouTube uploads, which you set up below; every other platform is copy-and-post.
+        <strong>Local workspace.</strong> This workspace is saved in this browser and is not currently synced to your account. Sign in to use account sync and supported connected-platform features.
       </Notice>
       )}
 
