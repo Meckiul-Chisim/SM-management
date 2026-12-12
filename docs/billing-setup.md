@@ -52,7 +52,27 @@ node --env-file=.env scripts/check-billing.mjs
 It prints which names are set or missing, never the values. A plan with no product ID shows as
 "not available yet" and cannot be bought.
 
-## 4. Plans and prices
+## 4. Environment separation (important)
+
+Configure Vercel environment variables by deployment target. Do not attach live credentials to
+Preview deployments:
+
+- **Production:** live Dodo API key, live webhook secret, live product IDs, and the production
+  Supabase URL/service-role key.
+- **Preview:** Dodo test-mode key, test product IDs and test webhook secret, plus a separate
+  non-production Supabase project and its service-role key.
+- **Development:** use test credentials and a non-production database.
+
+Keep server-only credentials scoped to the environment that owns them; avoid selecting
+"All Environments" for live Dodo or production Supabase secrets. A preview deployment should
+never be able to create a live charge or mutate production customer/workspace data.
+
+Set `APP_URL` separately for each environment and make it match the canonical host used by
+that environment. Keep the Google OAuth redirect URI and Dodo webhook/return URLs aligned with
+the same host. For production, use the canonical public domain consistently rather than mixing
+the primary domain and a secondary Vercel alias.
+
+## 5. Plans and prices
 
 Edit `src/config/plans.js`: names, limits, features and the price **text** shown on the pricing page
 (`displayPrice`). It is empty on purpose, so the page says "Shown at checkout" until you choose.

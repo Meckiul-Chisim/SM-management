@@ -1,62 +1,75 @@
 # YouTube upload: one-time setup
 
-MultiPublish can upload a post's video to **your own** YouTube channel straight from your browser. There is no server and no secret to hide: you create a free Google "client ID" once, paste it into Settings, and sign in with Google when you upload.
+MultiPublish uploads a selected post's video to the signed-in user's own YouTube channel.
+OAuth is handled by the MultiPublish server: the server stores the refresh token encrypted
+and issues short-lived access tokens only after checking the user's plan entitlement.
 
-> These steps follow Google's console as it is described at the time of writing. Google moves buttons around from time to time, so names may differ slightly.
+**YouTube upload requires a signed-in account on the Creator plan or higher and an active
+YouTube connection.** There is no browser-side Google sign-in fallback.
 
 ## 1. Create a Google Cloud project
-1. Open <https://console.cloud.google.com/> and sign in with the Google account that owns your YouTube channel.
-2. Create a new project (for example "MultiPublish uploads").
 
-## 2. Turn on the YouTube API
-1. Go to **APIs & Services → Library**.
-2. Search for **YouTube Data API v3** and press **Enable**.
+1. Open <https://console.cloud.google.com/> and create a project for MultiPublish.
+2. In **APIs & Services → Library**, enable **YouTube Data API v3**.
+3. Configure the OAuth consent screen (also called Google Auth Platform).
+4. Add these scopes:
+   - `https://www.googleapis.com/auth/youtube.upload`
+   - `https://www.googleapis.com/auth/youtube.force-ssl`
+5. While the app is in Testing mode, add the Google accounts you will use under **Test users**.
 
-## 3. Set up the consent screen
-1. Go to **APIs & Services → OAuth consent screen** (also called "Google Auth Platform").
-2. Choose **External** and fill in the app name (for example "MultiPublish") and your email.
-3. Add both scopes: `https://www.googleapis.com/auth/youtube.upload` and `https://www.googleapis.com/auth/youtube.force-ssl`. The second permission is required to manage thumbnails and delete videos published through MultiPublish.
-4. While the app is in **Testing** mode, add your own Google account under **Test users**. Only test users can sign in.
+## 2. Create a server-side OAuth client
 
-## 4. Create the client ID
 1. Go to **APIs & Services → Credentials → Create credentials → OAuth client ID**.
-2. Application type: **Web application**.
-3. Under **Authorized JavaScript origins**, add every address you open MultiPublish from, with no path and no trailing slash, for example:
-   - `http://localhost:5173` (local development)
-   - `https://your-multipublish-site.vercel.app` (your deployed site)
-4. Create it and copy the **Client ID** (it ends with `.apps.googleusercontent.com`). You do **not** need the client secret; never paste it anywhere.
+2. Choose **Web application**.
+3. Under **Authorized redirect URIs**, add the exact callback URL:
+   `https://<your-canonical-domain>/api/oauth-callback`
+4. Copy both the **Client ID** and **Client secret**. The secret must remain server-side.
 
-## 5. Connect it in MultiPublish
-Choose one of these two ways (the second one wins if you use both):
+Do not put the client secret in a `VITE_` variable or browser code. A JavaScript origin entry is
+not a substitute for the server callback URI.
 
-- **In the project (recommended for your own deployment):** copy `.env.example` to `.env`, set `VITE_GOOGLE_CLIENT_ID=your-id`, and restart `npm run dev`. On Vercel add the same name under **Project Settings → Environment Variables** and redeploy. It then works on every address with no per-browser setup. Only put public values in it: anything starting with `VITE_` is visible to anyone who opens your site.
-- **In the app:** open **Settings → YouTube uploads**, paste the client ID and press **Save connection**. It is saved in that browser only.
+## 3. Configure the server
 
-Then:
+Set these environment variables in the intended Vercel environment:
 
-1. Check **Settings → YouTube uploads** says Connected.
-2. In **Content studio**, create a post with platform **YouTube** and attach a video file.
-3. Press **Upload to YouTube**, choose who can watch it (the default is private), answer the "made for kids" question, tick the confirmation and upload. A Google sign-in window opens the first time.
+- `GOOGLE_CLIENT_ID`
+- `GOOGLE_CLIENT_SECRET`
+- `CONNECTIONS_ENCRYPTION_KEY` — generate 32 random bytes encoded as base64, for example:
+  `openssl rand -base64 32`
+
+The connections API also needs the server-side Supabase URL and service-role credential.
+See [billing setup](billing-setup.md) for the shared Supabase environment configuration.
+
+After changing environment variables, redeploy the matching Vercel environment. Add the
+same callback URI to the Google OAuth client used by that environment.
+
+## 4. Connect and upload
+
+1. Sign in to MultiPublish and choose a plan that includes YouTube uploads.
+2. Open **Settings → Connected accounts** and connect YouTube.
+3. In **Content studio**, open a post with a video attachment and choose **Upload to YouTube**.
+4. Choose the privacy setting, answer the "made for kids" question, confirm, and start the upload.
+
+The browser requests a short-lived access token from the server. The server verifies the
+current entitlement before returning it. The video itself is uploaded directly from the
+browser to YouTube, and the token remains in memory for the upload.
 
 ## Things to know
-- **Videos may be locked private.** Google restricts uploads from API projects that have not passed its compliance audit: they can be locked as private. You can still change the video to public in YouTube Studio, or apply for the audit with Google.
-- **Daily limit.** Every Google project has a daily quota (10,000 units by default). An upload costs a large share of it, so expect only a handful of uploads per day. Check the Quotas page in the console for the current numbers.
-- **Test users.** Until you publish and verify the consent screen, only the accounts you list as test users can sign in.
-- **Privacy.** The video, title and text go directly from your browser to Google. MultiPublish stores only the public client ID (in the build or this browser) and your attached files (in this browser). No token is saved: Google signs you in for each upload.
-- **Large files.** Keep the tab open until the upload finishes. If the connection drops, start the upload again.
 
-## If something goes wrong
-| Message in MultiPublish | What to check |
-| --- | --- |
-| Google refused the upload | The YouTube Data API is enabled, and your account is a test user. |
-| Sign-in window shows an origin error | The address in your browser is listed under Authorized JavaScript origins. |
-| No YouTube channel | Create a channel at youtube.com with this Google account. |
-| Daily limit used up | Wait until tomorrow (Pacific Time) or ask Google for more quota. |
+- **Testing users:** while the Google consent screen is in Testing mode, only listed test users can connect.
+- **Private videos:** Google may restrict uploads from API projects that have not passed its compliance audit, including keeping uploads private.
+- **Daily quota:** YouTube Data API uploads consume project quota. Check the Google Cloud Quotas page for current limits.
+- **Media storage:** the current MultiPublish Supabase media bucket limit is 50 MB per file. This is separate from YouTube's much larger upload limit.
+- **Disconnect:** users can disconnect a YouTube account in Settings even if their plan no longer includes uploads.
+- **Encryption key:** if `CONNECTIONS_ENCRYPTION_KEY` is lost or changed, saved refresh tokens cannot be decrypted and users will need to connect again.
 
 ## YouTube thumbnails
-- Open **Content studio** on a published YouTube post and choose **Thumbnail** to upload a JPG or PNG custom thumbnail. Uploading another image replaces the current custom thumbnail.
-- YouTube's Data API supports setting/replacing a thumbnail, but does not expose a delete/clear-thumbnail method. To switch back to one of YouTube's automatically generated choices, open the video's edit page in YouTube Studio and choose a generated thumbnail there.
-- YouTube accepts JPG/PNG files up to 50 MB (some video categories have a smaller limit); the channel must be eligible to use custom thumbnails.
 
-## What is not built yet
-Instagram publishing. It needs a small server (Instagram only publishes from a public link, and its token must be kept secret). That is the planned next step.
+- On a published YouTube post, use **Thumbnail** to upload a JPG or PNG custom thumbnail.
+- Uploading another image replaces the current custom thumbnail.
+- The YouTube Data API does not provide a standalone operation to clear a custom thumbnail. To return to a generated thumbnail, open the video's edit page in YouTube Studio and choose one there.
+- YouTube thumbnail eligibility and file-size restrictions still apply.
+
+## Other platforms
+
+Instagram, Facebook, TikTok and LinkedIn are not yet available as connected publishing integrations.

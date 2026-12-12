@@ -5,12 +5,11 @@ import Button from '../ui/Button.jsx'
 import { SelectField } from '../ui/Field.jsx'
 import Modal from '../ui/Modal.jsx'
 import Notice from '../ui/Notice.jsx'
-import { getGoogleClientId } from '../../services/connections.js'
 import { getMediaFile, saveMediaFile } from '../../services/mediaStore.js'
 import { fetchAccessToken, fetchPlatforms } from '../../services/connectionsApi.js'
 import { isAuthConfigured } from '../../services/supabase.js'
 import { useAuth } from '../../hooks/useAuth.js'
-import { PRIVACY_OPTIONS, buildMetadata, checkVideoFile, requestAccessToken, uploadVideo } from '../../services/youtube.js'
+import { PRIVACY_OPTIONS, buildMetadata, checkVideoFile, uploadVideo } from '../../services/youtube.js'
 
 // Confirms and runs a real upload of the post's video to the person's own YouTube channel.
 // Nothing starts until the person ticks the confirmation and presses Upload.
@@ -18,7 +17,7 @@ function YouTubeUploadModal({ post, onUploaded, onClose }) {
   const [privacy, setPrivacy] = useState('private')
   const [madeForKids, setMadeForKids] = useState('') // '' until chosen: YouTube requires an answer
   const [confirmed, setConfirmed] = useState(false)
-  const [phase, setPhase] = useState('idle') // idle | signin | uploading | done
+  const [phase, setPhase] = useState('idle') // idle | authorizing | uploading | done
   const [progress, setProgress] = useState(0)
   const [error, setError] = useState('')
   const [needsReattach, setNeedsReattach] = useState(false)
@@ -27,11 +26,10 @@ function YouTubeUploadModal({ post, onUploaded, onClose }) {
   const [result, setResult] = useState(null)
   const controller = useRef(null)
   const { getToken } = useAuth()
-  const clientId = getGoogleClientId()
   // 'checking' until the server says whether a YouTube account is connected to this login.
   const [connection, setConnection] = useState(isAuthConfigured() ? 'checking' : 'none')
   const connected = connection === 'active'
-  const busy = phase === 'signin' || phase === 'uploading'
+  const busy = phase === 'authorizing' || phase === 'uploading'
 
   // Closing the dialog during an upload cancels it.
   useEffect(() => () => controller.current?.abort(), [])
@@ -59,9 +57,9 @@ function YouTubeUploadModal({ post, onUploaded, onClose }) {
       }
 
       controller.current = new AbortController()
-      setPhase('signin')
-      // A connected account needs no Google window: the server provides a short-lived token.
-      const accessToken = connected ? (await fetchAccessToken(await getToken(), 'youtube')).accessToken : await requestAccessToken(clientId)
+      setPhase('authorizing')
+      // Every upload must obtain its short-lived token through the server, which checks plan entitlement.
+      const accessToken = (await fetchAccessToken(await getToken(), 'youtube')).accessToken
       setPhase('uploading')
       setProgress(0)
       const uploaded = await uploadVideo({
@@ -126,7 +124,7 @@ function YouTubeUploadModal({ post, onUploaded, onClose }) {
         </div>
       ) : connection === 'checking' ? (
         <p role="status" className="text-sm text-muted">Checking your YouTube connection…</p>
-      ) : !connected && !clientId ? (
+      ) : !connected ? (
         <div className="space-y-4">
           <Notice tone="warning">YouTube is not connected yet. Connect your account in <Link to="/settings" className="font-semibold underline">Settings</Link> first, then come back to upload.</Notice>
           <div className="flex justify-end"><Button variant="secondary" onClick={onClose}>Close</Button></div>
@@ -158,7 +156,7 @@ function YouTubeUploadModal({ post, onUploaded, onClose }) {
               <p className="mt-1.5 text-xs text-muted">Uploading… {Math.round(progress * 100)}%. Keep this page open.</p>
             </div>
           )}
-          {phase === 'signin' && <p role="status" className="text-sm text-muted">Waiting for Google sign-in…</p>}
+          {phase === 'authorizing' && <p role="status" className="text-sm text-muted">Preparing secure YouTube authorization…</p>}
           {needsReattach && (
             <div className="space-y-2 rounded-lg border border-line bg-surface p-3">
               <p className="text-sm font-semibold text-ink">Restore the missing video</p>

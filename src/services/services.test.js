@@ -1,5 +1,4 @@
 import { describe, expect, it, vi } from 'vitest'
-import { getBuildGoogleClientId, getGoogleClientId, getSavedGoogleClientId, isValidGoogleClientId, setGoogleClientId } from './connections.js'
 import { buildMetadata, checkVideoFile, explainFailure, sendFile, startUpload, uploadVideo } from './youtube.js'
 import { normalizeWorkspace } from '../data/workspaceSchema.js'
 
@@ -106,19 +105,6 @@ describe('YouTube upload flow (mocked network)', () => {
   })
 })
 
-describe('Google client ID setting', () => {
-  it('accepts real-looking IDs only and saves them locally', () => {
-    expect(isValidGoogleClientId('123456-abc_def.apps.googleusercontent.com')).toBe(true)
-    expect(isValidGoogleClientId('GOCSPX-secret')).toBe(false)
-    window.localStorage.clear()
-    expect(setGoogleClientId('nonsense')).toBe(false)
-    expect(setGoogleClientId('123456-abc.apps.googleusercontent.com')).toBe(true)
-    expect(getGoogleClientId()).toBe('123456-abc.apps.googleusercontent.com')
-    expect(setGoogleClientId('')).toBe(true)
-    expect(getGoogleClientId()).toBe('')
-  })
-})
-
 describe('post attachments in saved data', () => {
   const post = { id: 'p1', title: 'Clip', caption: 'x', platform: 'YouTube', status: 'Draft', scheduledAt: '' }
 
@@ -140,26 +126,5 @@ describe('post attachments in saved data', () => {
     expect(errors).toEqual([])
     expect(data.posts[0].media).toBeUndefined()
     expect(data.posts[0].youtube).toBeUndefined()
-  })
-})
-
-describe('client ID from the build (.env)', () => {
-  it('uses VITE_GOOGLE_CLIENT_ID when nothing is saved, and Settings wins over it', () => {
-    vi.stubEnv('VITE_GOOGLE_CLIENT_ID', '999-env.apps.googleusercontent.com')
-    window.localStorage.clear()
-    expect(getBuildGoogleClientId()).toBe('999-env.apps.googleusercontent.com')
-    expect(getGoogleClientId()).toBe('999-env.apps.googleusercontent.com')
-    expect(getSavedGoogleClientId()).toBe('')
-    setGoogleClientId('123-saved.apps.googleusercontent.com')
-    expect(getGoogleClientId()).toBe('123-saved.apps.googleusercontent.com')
-    window.localStorage.clear()
-    vi.unstubAllEnvs()
-  })
-
-  it('ignores a build value that does not look like a client ID', () => {
-    vi.stubEnv('VITE_GOOGLE_CLIENT_ID', 'GOCSPX-this-is-a-secret')
-    window.localStorage.clear()
-    expect(getBuildGoogleClientId()).toBe('')
-    vi.unstubAllEnvs()
   })
 })

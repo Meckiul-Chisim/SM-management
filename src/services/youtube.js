@@ -1,17 +1,8 @@
-// Uploading a video to YouTube straight from the browser. No server is involved.
+// Uploading a video to YouTube directly from the browser after the server has
+// authorized the connected account and issued a short-lived access token.
 //
-// How it works (three steps):
-//   1. Sign in with Google (Google Identity Services) and get a short-lived access
-//      token for the "youtube.upload" permission. The token stays in memory.
-//   2. Start a "resumable upload": send the title, description and privacy and
-//      receive an upload address.
-//   3. Send the video file to that address and report progress.
-//
-// This code cannot be tried against the real YouTube here, so the parts that talk
-// to Google are kept small and the logic around them is covered by unit tests.
-
-export const YOUTUBE_SCOPE = 'https://www.googleapis.com/auth/youtube.upload https://www.googleapis.com/auth/youtube.force-ssl'
-const GIS_SRC = 'https://accounts.google.com/gsi/client'
+// The server owns OAuth refresh tokens and plan checks. This module only handles
+// the resumable upload, metadata, progress and YouTube API operations.
 const UPLOAD_URL = 'https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status'
 const VIDEOS_URL = 'https://www.googleapis.com/youtube/v3/videos'
 const THUMBNAILS_URL = 'https://www.googleapis.com/upload/youtube/v3/thumbnails/set'
@@ -60,38 +51,6 @@ export function explainFailure(status, body) {
   if (status === 400) return 'YouTube rejected the video details. Check the title and description.'
   if (status >= 500) return 'YouTube had a temporary problem. Try again in a few minutes.'
   return `The upload failed (error ${status || 'network'}).`
-}
-
-function loadGoogleScript() {
-  if (window.google?.accounts?.oauth2) return Promise.resolve()
-  return new Promise((resolve, reject) => {
-    const existing = document.querySelector(`script[src="${GIS_SRC}"]`)
-    const script = existing || document.createElement('script')
-    script.addEventListener('load', () => resolve(), { once: true })
-    script.addEventListener('error', () => reject(new Error('Could not load Google sign-in. Check your connection or ad blocker.')), { once: true })
-    if (!existing) {
-      script.src = GIS_SRC
-      script.async = true
-      document.head.appendChild(script)
-    }
-  })
-}
-
-// Opens the Google sign-in popup and resolves with an access token (kept in memory only).
-export async function requestAccessToken(clientId) {
-  await loadGoogleScript()
-  return new Promise((resolve, reject) => {
-    const client = window.google.accounts.oauth2.initTokenClient({
-      client_id: clientId,
-      scope: YOUTUBE_SCOPE,
-      callback: (response) => {
-        if (response?.access_token) resolve(response.access_token)
-        else reject(new Error(response?.error === 'access_denied' ? 'Sign-in was cancelled.' : 'Google sign-in did not complete.'))
-      },
-      error_callback: (error) => reject(new Error(error?.type === 'popup_closed' ? 'Sign-in was cancelled.' : 'Google sign-in did not complete.')),
-    })
-    client.requestAccessToken({ prompt: '' })
-  })
 }
 
 // Step 2: asks YouTube for an upload address.
