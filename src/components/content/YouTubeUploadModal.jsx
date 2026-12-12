@@ -6,7 +6,7 @@ import { SelectField } from '../ui/Field.jsx'
 import Modal from '../ui/Modal.jsx'
 import Notice from '../ui/Notice.jsx'
 import { getGoogleClientId } from '../../services/connections.js'
-import { getMediaFile } from '../../services/mediaStore.js'
+import { getMediaFile, saveMediaFile } from '../../services/mediaStore.js'
 import { fetchAccessToken, fetchPlatforms } from '../../services/connectionsApi.js'
 import { isAuthConfigured } from '../../services/supabase.js'
 import { useAuth } from '../../hooks/useAuth.js'
@@ -21,6 +21,9 @@ function YouTubeUploadModal({ post, onUploaded, onClose }) {
   const [phase, setPhase] = useState('idle') // idle | signin | uploading | done
   const [progress, setProgress] = useState(0)
   const [error, setError] = useState('')
+  const [needsReattach, setNeedsReattach] = useState(false)
+  const [restoringFile, setRestoringFile] = useState(false)
+  const [recoveredFile, setRecoveredFile] = useState(null)
   const [result, setResult] = useState(null)
   const controller = useRef(null)
   const { getToken } = useAuth()
@@ -47,9 +50,13 @@ function YouTubeUploadModal({ post, onUploaded, onClose }) {
     setError('')
     if (!madeForKids) { setError('Answer the “made for kids” question. YouTube requires it.'); return }
     try {
-      const file = await getMediaFile(post.media.id)
+      const file = recoveredFile || await getMediaFile(post.media?.id)
       const problem = checkVideoFile(file)
-      if (problem) { setError(problem); return }
+      if (problem) {
+        setNeedsReattach(true)
+        setError('The attachment details are saved, but the actual video file is missing from this browser and your account storage. Select the original video file again below.')
+        return
+      }
 
       controller.current = new AbortController()
       setPhase('signin')
@@ -70,6 +77,34 @@ function YouTubeUploadModal({ post, onUploaded, onClose }) {
     } catch (caught) {
       setPhase('idle')
       setError(caught?.name === 'AbortError' ? 'Upload cancelled.' : caught?.message || 'The upload failed.')
+    }
+  }
+
+  async function restoreAttachment(event) {
+    const file = event.target.files?.[0]
+    event.target.value = ''
+    if (!file) return
+    if (!file.type.startsWith('video/')) {
+      setError('Choose the original video file (MP4, MOV or another supported video format).')
+      return
+    }
+    if (!post.media?.id) {
+      setError('This post no longer has an attachment record. Edit the post and attach the video again.')
+      return
+    }
+    setRestoringFile(true)
+    setError('')
+    try {
+      // Reuse the post's existing media ID so the attachment remains linked to this post.
+      // In account mode this stores the actual bytes in the signed-in user's private bucket.
+      await saveMediaFile(post.media.id, file)
+      setRecoveredFile(file)
+      setNeedsReattach(false)
+      setError('Video restored to this post. You can now upload it to YouTube.')
+    } catch (caught) {
+      setError(caught?.message || 'Could not restore this video to account storage.')
+    } finally {
+      setRestoringFile(false)
     }
   }
 
@@ -124,7 +159,22 @@ function YouTubeUploadModal({ post, onUploaded, onClose }) {
             </div>
           )}
           {phase === 'signin' && <p role="status" className="text-sm text-muted">Waiting for Google sign-in…</p>}
-          {error && <Notice tone="danger">{error}</Notice>}
+          {needsReattach && (
+            <div className="space-y-2 rounded-lg border border-line bg-surface p-3">
+              <p className="text-sm font-semibold text-ink">Restore the missing video</p>
+              <p className="text-xs text-muted">Choose the original video from your computer. It will be saved privately to this post's account storage; it will not be published until you press Upload to YouTube.</p>
+              <input
+                type="file"
+                accept="video/*"
+                aria-label="Choose the original video file"
+                onChange={restoreAttachment}
+                disabled={restoringFile || busy}
+                className="field"
+              />
+              {restoringFile && <p role="status" className="text-xs text-muted">Saving video to your account…</p>}
+            </div>
+          )}
+          {error && <Notice tone={needsReattach ? 'warning' : recoveredFile ? 'success' : 'danger'}>{error}</Notice>}
           <div className="flex flex-col-reverse gap-2 border-t border-line pt-4 sm:flex-row sm:justify-end">
             <Button variant="secondary" onClick={cancel}>{busy ? 'Cancel upload' : 'Close'}</Button>
             <Button type="submit" disabled={!confirmed || busy}>Upload to YouTube</Button>
