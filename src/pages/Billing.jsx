@@ -117,6 +117,7 @@ function Billing() {
         {confirming && <Notice tone="info"><span role="status">Confirming your payment… your plan will update here as soon as it is verified.</span></Notice>}
         {returning && !paid && !confirming && <Notice tone="warning">We have not received confirmation yet. If you completed payment, refresh in a minute; your plan updates automatically.</Notice>}
         {status === 'error' && <Notice tone="danger">{error}</Notice>}
+        {entitlement.isManual && <Notice tone="info">Your Agency plan is manually enabled for this account. Billing controls are disabled for this entitlement.</Notice>}
         {entitlement.restricted && <Notice tone="warning">There is a problem with your last payment, so you are on the Free plan for now. Update your payment method to restore access.</Notice>}
         {entitlement.graceEndsAt && <Notice tone="warning">Your last renewal failed. You keep your plan until {date(entitlement.graceEndsAt)}. Update your payment method to avoid losing access.</Notice>}
         {entitlement.cancelsAt && <Notice tone="info">Your subscription is set to end on {date(entitlement.cancelsAt)}. You keep {plan.name} until then.</Notice>}
@@ -126,7 +127,7 @@ function Billing() {
             <div>
               <p className="haven-page-eyebrow mb-1">CURRENT PLAN</p>
               <h2 className="text-2xl font-semibold tracking-[-0.02em]">{plan.name}</h2>
-              {paid && subscription?.currentPeriodEnd && !entitlement.cancelsAt && <p className="mt-1 text-sm text-muted">Renews on {date(subscription.currentPeriodEnd)}.</p>}
+              {entitlement.isManual ? <p className="mt-1 text-sm text-muted">Agency access granted by MultiPublish administration. No payment is required for this access.</p> : paid && subscription?.currentPeriodEnd && !entitlement.cancelsAt && <p className="mt-1 text-sm text-muted">Renews on {date(subscription.currentPeriodEnd)}.</p>}
             </div>
             <div className="flex flex-wrap gap-2">
               <ButtonLink to="/pricing" variant={paid ? 'secondary' : 'primary'}>{paid ? 'Change plan' : 'See paid plans'}</ButtonLink>
@@ -185,6 +186,8 @@ function Billing() {
                       <Button className="w-full" variant="secondary" disabled={current} onClick={() => navigate('/dashboard')}>{current ? 'Your current plan' : 'Open workspace'}</Button>
                     ) : !configured ? (
                       <Button className="w-full" disabled>Not available yet</Button>
+                    ) : entitlement.isManual ? (
+                      <Button className="w-full" variant="secondary" disabled>Included in Agency access</Button>
                     ) : current ? (
                       <Button className="w-full" variant="secondary" disabled>Your current plan</Button>
                     ) : (
@@ -197,7 +200,7 @@ function Billing() {
               )
             })}
           </div>
-          <p className="mt-3 text-xs text-muted">Plan access is updated only after the payment provider confirms the change. Displayed prices are the configured plan prices; final charges are confirmed at checkout.</p>
+          <p className="mt-3 text-xs text-muted">{entitlement.isManual ? 'Your Agency access is managed separately from paid subscriptions.' : 'Plan access is updated only after the payment provider confirms the change. Displayed prices are the configured plan prices; final charges are confirmed at checkout.'}</p>
         </section>
 
         <Card className="p-5 sm:p-6">
