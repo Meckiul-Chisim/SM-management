@@ -6,7 +6,12 @@ import Modal from '../ui/Modal.jsx'
 function YouTubeThumbnailModal({ post, busy, onSave, onClose }) {
   const [file, setFile] = useState(null)
   const [selectedPreview, setSelectedPreview] = useState('')
-  useEffect(() => {\n    if (!file) { setSelectedPreview(''); return undefined }\n    const url = URL.createObjectURL(file)\n    setSelectedPreview(url)\n    return () => URL.revokeObjectURL(url)\n  }, [file])
+  useEffect(() => {
+    if (!file) { setSelectedPreview(''); return undefined }
+    const url = URL.createObjectURL(file)
+    setSelectedPreview(url)
+    return () => URL.revokeObjectURL(url)
+  }, [file])
   const videoId = post.youtube.videoId
   const previewUrl = post.youtube.thumbnailUrl || `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`
   const studioUrl = `https://studio.youtube.com/video/${encodeURIComponent(videoId)}/edit`
