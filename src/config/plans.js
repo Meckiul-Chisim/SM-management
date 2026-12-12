@@ -23,7 +23,7 @@ export const PLANS = {
     tagline: 'Plan and organise your content for one brand.',
     paid: false,
     displayPrice: { monthly: '0', annual: '0' },
-    limits: { brands: 1, postsPerMonth: 20, connectedAccounts: 1 },
+    limits: { brands: 1, postsPerMonth: 20, connectedAccounts: 0 },
     features: { youtubeUpload: false, backups: true, prioritySupport: false },
   },
   // The limits of Creator and Agency are starting points. Change them to what you want to sell.
@@ -78,6 +78,7 @@ const SINGULAR = { brands: 'brand', postsPerMonth: 'post per month', connectedAc
 export function limitText(key, limit) {
   const label = LIMIT_LABELS[key].toLowerCase()
   if (limit === null) return `Unlimited ${label}`
+  if (limit === 0) return `No ${label}`
   return `${limit} ${limit === 1 ? SINGULAR[key] : label}`
 }
 
