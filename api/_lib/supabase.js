@@ -47,6 +47,10 @@ const eq = (value) => `eq.${encodeURIComponent(value)}`
 // in-memory version that answers the same questions.
 export function createStore(rest) {
   return {
+    async getPlanOverride(userId) {
+      const rows = await rest.select('admin_plan_overrides', `user_id=${eq(userId)}&select=plan_id,active,expires_at&limit=1`)
+      return rows?.[0] || null
+    },
     async getSubscriptions(userId) {
       return (await rest.select('subscriptions', `user_id=${eq(userId)}&order=updated_at.desc`)) || []
     },
