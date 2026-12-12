@@ -52,20 +52,20 @@ function MarketingCalendar() {
   return (
     <div className="haven-route haven-route--calendar">
       <PageHeader
-        title="Content calendar"
-        description="See what you have planned and keep your posting rhythm visible."
+        title="Planning calendar"
+        description="Organise planned dates and keep your posting rhythm visible. MultiPublish will not publish a post when its date arrives."
         actions={<ButtonLink to={`/content?new=1&date=${selected}`}><Plus size={17} aria-hidden="true" /> Plan a post</ButtonLink>}
       />
 
       <Notice tone="info" className="mb-5">
-        The calendar shows plans saved in this app. A platform has not accepted or scheduled these posts: copy the text and post it yourself.
+        This is your MultiPublish planning calendar, not a platform scheduler. Planned dates are reminders only; posts are not sent automatically. Upload videos to YouTube from the Content studio when you are ready.
       </Notice>
 
       <Card className="overflow-hidden">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-3 sm:px-5">
           <div>
             <h2 className="font-semibold text-ink" aria-live="polite">{monthTitle}</h2>
-            <p className="text-xs text-muted">{monthPosts.length} {monthPosts.length === 1 ? 'post' : 'posts'} with a date this month</p>
+            <p className="text-xs text-muted">{monthPosts.length} {monthPosts.length === 1 ? 'planned post' : 'planned posts'} with a date this month</p>
           </div>
           <div className="flex items-center gap-2">
             <Button variant="secondary" size="sm" aria-label="Previous month" onClick={() => goToMonth(shiftMonth(view, -1))}><ChevronLeft size={17} aria-hidden="true" /></Button>
