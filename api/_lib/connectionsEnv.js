@@ -27,7 +27,9 @@ export function readConnectionsEnv(source = process.env) {
   const providers = {}
   for (const [id, provider] of Object.entries(PROVIDERS)) {
     const clientId = clean(source[provider.credentialEnv.clientId]) || (id === 'youtube' ? clean(source.VITE_GOOGLE_CLIENT_ID) : '')
-    const clientSecret = clean(source[provider.credentialEnv.clientSecret])
+    // Variable names are case-sensitive, so a secret saved as "Google_Client_secret" is accepted too.
+    const secretName = provider.credentialEnv.clientSecret
+    const clientSecret = clean(source[secretName]) || clean(source[Object.keys(source).find((key) => key.toUpperCase() === secretName) || ''])
     providers[id] = { configured: Boolean(clientId && clientSecret), clientId, clientSecret }
   }
 

@@ -80,6 +80,14 @@ describe('stored-login protection', () => {
   })
 })
 
+describe('setting names', () => {
+  it('finds the client secret even if its name was typed in a different case', () => {
+    const { GOOGLE_CLIENT_SECRET, ...rest } = ENV
+    expect(readConnectionsEnv({ ...rest, Google_Client_secret: GOOGLE_CLIENT_SECRET }).config.providers.youtube.configured).toBe(true)
+    expect(readConnectionsEnv(rest).config.providers.youtube.configured).toBe(false)
+  })
+})
+
 describe('listing and starting', () => {
   it('needs sign-in', async () => {
     expect((await handleConnectionsRead(get(null), deps())).status).toBe(401)
