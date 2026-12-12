@@ -17,8 +17,8 @@ Browser (React)  ──sign in──▶  Supabase Auth
 subscriptions / payments tables  ─▶  /api/subscription  ─▶  plan shown in the app
 ```
 
-The key rule: **a plan is granted only by a verified webhook**, never because the browser came
-back from checkout. After paying, the Billing page waits for the webhook and then shows the plan.
+The key rule: **a paid subscription is granted only by a verified webhook**, never because the browser came
+back from checkout. A separate server-only administrator override can grant access without a payment; it is not a Dodo subscription. After paying, the Billing page waits for the webhook and then shows the plan.
 
 ## 1. Supabase (accounts and billing records)
 
