@@ -117,6 +117,22 @@ describe('account workspace', () => {
   })
 
 
+
+  it('repairs missing cloud files for an already-existing account workspace', async () => {
+    const workspace = {
+      ...createEmptyWorkspace(),
+      posts: [{ id: 'existing-post', title: 'Video', platform: 'YouTube', status: 'Ready', media: { id: 'legacy-video', name: 'clip.mp4', type: 'video/mp4', size: 3 } }],
+    }
+    table.set('existing-user', { user_id: 'existing-user', data: workspace, revision: 2 })
+    const video = new Blob(['mp4'], { type: 'video/mp4' })
+    mediaMocks.getMediaFile.mockResolvedValue(video)
+    renderFor('existing-user')
+    await waitFor(() => expect(screen.getByTestId('status')).toHaveTextContent('ready'))
+    expect(mediaMocks.downloadRemoteFile).toHaveBeenCalledWith('legacy-video')
+    expect(mediaMocks.getMediaFile).toHaveBeenCalledWith('legacy-video')
+    expect(mediaMocks.saveMediaFile).toHaveBeenCalledWith('legacy-video', video)
+  })
+
   it('migrates attached local video files into private account storage on first sign-in', async () => {
     const sample = createSampleWorkspace()
     const mine = {
