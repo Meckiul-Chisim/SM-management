@@ -5,8 +5,6 @@ import DraftHelper from '../components/content/DraftHelper.jsx'
 import BoardCard from '../components/content/BoardCard.jsx'
 import PostCard from '../components/content/PostCard.jsx'
 import PostFormModal from '../components/content/PostFormModal.jsx'
-import YouTubeUploadModal from '../components/content/YouTubeUploadModal.jsx'
-import YouTubeThumbnailModal from '../components/content/YouTubeThumbnailModal.jsx'
 import Button from '../components/ui/Button.jsx'
 import ConfirmDialog from '../components/ui/ConfirmDialog.jsx'
 import EmptyState from '../components/ui/EmptyState.jsx'
@@ -20,29 +18,20 @@ import { countUsage } from '../utils/usage.js'
 import { useToast } from '../hooks/useToast.js'
 import { useWorkspace } from '../hooks/useWorkspace.js'
 import { copyText } from '../utils/clipboard.js'
-import { isValidDateKey, toDateTimeValue } from '../utils/dates.js'
+import { isValidDateKey } from '../utils/dates.js'
 import { ALL, NO_BRAND, filterPosts, sortPosts } from '../utils/filters.js'
-import { deleteYouTubeVideo, setYouTubeThumbnail } from '../services/youtube.js'
-import { fetchAccessToken } from '../services/connectionsApi.js'
-import { useAuth } from '../hooks/useAuth.js'
 
 // Filters live in the address (?search=&brand=&platform=&status=) so a filtered view
 // can be bookmarked, and links from other pages (dashboard, brands) land on it.
 function ContentStudio() {
   useDocumentTitle('Content studio')
   const { data, addPost, updatePost, deletePost, restorePost, duplicatePost } = useWorkspace()
-  const { getToken } = useAuth()
   const toast = useToast()
-  const { canAdd, canUse, limitFor } = useBilling()
+  const { canAdd, limitFor } = useBilling()
   const [params, setParams] = useSearchParams()
   // null = closed. { post } edits a post; { initial } starts a new one with some fields filled in.
   const [dialog, setDialog] = useState(null)
   const [deleting, setDeleting] = useState(null)
-  const [deletingYoutube, setDeletingYoutube] = useState(null)
-  const [managingThumbnail, setManagingThumbnail] = useState(null)
-  const [thumbnailBusy, setThumbnailBusy] = useState(false)
-  const [youtubeDeleteBusy, setYoutubeDeleteBusy] = useState(false)
-  const [uploading, setUploading] = useState(null) // the post being uploaded to YouTube
   const [copiedId, setCopiedId] = useState('')
 
   const filters = {
@@ -136,50 +125,12 @@ function ContentStudio() {
     }
   }
 
-  async function saveYoutubeThumbnail(file) {
-    if (!managingThumbnail?.youtube?.videoId || thumbnailBusy) return
-    setThumbnailBusy(true)
-    try {
-      const { accessToken } = await fetchAccessToken(await getToken(), 'youtube')
-      const result = await setYouTubeThumbnail({ accessToken, videoId: managingThumbnail.youtube.videoId, file })
-      updatePost(managingThumbnail.id, { youtube: { ...managingThumbnail.youtube, thumbnailUrl: result.thumbnailUrl || managingThumbnail.youtube.thumbnailUrl || '' } })
-      toast.show('YouTube thumbnail updated.')
-      setManagingThumbnail(null)
-    } catch (error) {
-      toast.show(error?.message || 'Could not update the YouTube thumbnail.', 'error')
-    } finally { setThumbnailBusy(false) }
-  }
-
-  async function confirmDeleteYoutube() {
-    if (!deletingYoutube?.youtube?.videoId || youtubeDeleteBusy) return
-    setYoutubeDeleteBusy(true)
-    try {
-      const { accessToken } = await fetchAccessToken(await getToken(), 'youtube')
-      await deleteYouTubeVideo({ accessToken, videoId: deletingYoutube.youtube.videoId })
-      updatePost(deletingYoutube.id, { youtube: null })
-      toast.show('Video permanently deleted from YouTube. The workspace post was kept.')
-      setDeletingYoutube(null)
-    } catch (error) {
-      toast.show(error?.message || 'Could not delete the YouTube video.', 'error')
-    } finally { setYoutubeDeleteBusy(false) }
-  }
-
   function confirmDelete() {
     const removed = deleting
     deletePost(removed.id)
     // Undo puts the post back exactly as it was.
     toast.show(`“${removed.title}” deleted.`, 'success', { label: 'Undo', onAction: () => { restorePost(removed); toast.show('Post restored.') } })
     setDeleting(null)
-  }
-
-  // Called after a real YouTube upload finished: the post becomes Published and keeps the video link.
-  function markUploaded(post, { videoId, privacy }) {
-    updatePost(post.id, {
-      status: 'Published',
-      scheduledAt: toDateTimeValue(new Date()),
-      youtube: { videoId, url: `https://www.youtube.com/watch?v=${videoId}`, privacy, uploadedAt: new Date().toISOString() },
-    })
-    toast.show('Uploaded to YouTube.')
   }
 
   function duplicate(post) {
@@ -200,14 +151,14 @@ function ContentStudio() {
     <div className="haven-route haven-route--content">
       <PageHeader
         title="Content studio"
-        description="Create drafts, organise content by brand and platform, and upload finished videos to YouTube."
+        description="Create, organise and prepare content for the platforms you publish to yourself."
         actions={<Button onClick={newPost}><Plus size={17} aria-hidden="true" /> New post</Button>}
       />
 
       <DraftHelper brands={data.brands} onUseDraft={(initial) => setDialog({ initial })} />
 
       <Notice tone="info" className="mb-5">
-        Prepare and track content for any listed platform. YouTube is the only active publishing integration: connect your channel in Settings, then upload a video from its post. For other platforms, copy the content and publish it yourself. Planned dates are reminders—not automatic publishing. The starter draft helper uses templates, not AI.
+        Prepare content here, then copy it to the social platform yourself. MultiPublish does not connect to social accounts, verify access or publish content. Planned dates are reminders only. The starter draft helper uses templates, not AI.
       </Notice>
 
       <form role="search" onSubmit={(event) => event.preventDefault()} className="mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_11rem_10rem_10rem]">
@@ -302,10 +253,7 @@ function ContentStudio() {
                 onRepurpose={() => repurpose(post)}
                 onDuplicate={() => duplicate(post)}
                 onDelete={() => setDeleting(post)}
-                onDeleteYoutube={() => setDeletingYoutube(post)}
-                onManageThumbnail={() => setManagingThumbnail(post)}
                 onStatusChange={(status) => changeStatus(post, status)}
-                onUpload={() => (canUse('youtubeUpload') ? setUploading(post) : toast.show('YouTube video uploads are available from the Creator plan. See Pricing to compare plans.', 'info'))}
               />
             </li>
           ))}
@@ -331,30 +279,6 @@ function ContentStudio() {
           brands={data.brands}
           onSave={save}
           onClose={() => setDialog(null)}
-        />
-      )}
-      {uploading && (
-        <YouTubeUploadModal
-          post={uploading}
-          onUploaded={(info) => markUploaded(uploading, info)}
-          onClose={() => setUploading(null)}
-        />
-      )}
-      {managingThumbnail && (
-        <YouTubeThumbnailModal
-          post={managingThumbnail}
-          busy={thumbnailBusy}
-          onSave={saveYoutubeThumbnail}
-          onClose={() => { if (!thumbnailBusy) setManagingThumbnail(null) }}
-        />
-      )}
-      {deletingYoutube && (
-        <ConfirmDialog
-          title="Permanently delete this YouTube video?"
-          description="This deletes the actual video from your connected YouTube channel. This cannot be undone. The post and its text will remain in MultiPublish, but its YouTube link will be removed."
-          confirmLabel={youtubeDeleteBusy ? 'Deleting…' : 'Permanently delete video'}
-          onConfirm={confirmDeleteYoutube}
-          onCancel={() => { if (!youtubeDeleteBusy) setDeletingYoutube(null) }}
         />
       )}
       {deleting && (

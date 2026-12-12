@@ -78,7 +78,7 @@ function Brands() {
       />
 
       <Notice tone="info" className="mb-5">
-        These are profile references for planning—not connected social accounts. Add handles here for reference. To authorise a real platform connection, use Settings; YouTube is currently the only active connection for uploads.
+        Social handles are saved as notes only. Connecting accounts, checking access and publishing through social platforms are not part of this app.
       </Notice>
 
       {data.brands.length ? (

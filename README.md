@@ -1,30 +1,25 @@
 # MultiPublish
 
-MultiPublish is a social-content workspace for creators, freelancers and agencies. It helps users organise brands and profile references, prepare content, plan publishing dates, track manual engagement follow-ups and upload videos to YouTube.
+MultiPublish is a content planning and organisation workspace for creators, freelancers and businesses. It helps users organise brands and social profile notes, prepare content, plan dates, track manual follow-ups and review activity recorded in their own workspace.
 
 ## What works today
 
 - **Workspace and accounts:** users can sign in and sync workspace records through Supabase. Backups and restore are available in Settings.
-- **Brands and profiles:** create brand records and save social handles as references. These profile references are not authenticated social-platform connections.
+- **Brands and profiles:** create brand records and save social handles as notes for reference only.
 - **Content studio:** create and edit drafts, attach media, organise posts by platform and status, duplicate or repurpose content, and copy text for manual publishing.
-- **Planning calendar:** organise planned dates and review the posting schedule. A planned date is not sent to a platform and does not trigger automatic publishing.
-- **YouTube:** connect a YouTube channel, upload a prepared video on demand, update its thumbnail and delete an uploaded video. YouTube upload access is plan-gated and checked by the server.
-- **Manual engagement:** log comments or messages, set follow-up dates and track completion. This is not a live inbox and does not import or send messages.
-- **Planning insights:** see counts and patterns calculated from the user's own workspace posts. These are not live platform analytics.
+- **Planning calendar:** organise planned dates and review the posting schedule. A planned date is a reminder in MultiPublish; it is not sent to a social platform.
+- **Manual follow-ups:** log comments or messages yourself, set follow-up dates and track completion. This is not a live inbox and does not import or send messages.
+- **Planning insights:** see counts and patterns calculated from your own workspace posts. These are not live platform analytics.
 - **Starter draft helper:** creates editable starter copy from built-in templates. It is not connected to a generative-AI model.
 - **Billing:** subscription and entitlement records are managed through Dodo Payments and verified server-side.
 
-## Not available yet
+## Product boundaries
 
-- Automatic or scheduled publishing.
-- Publishing integrations for Instagram, Facebook, TikTok or LinkedIn.
-- A live social inbox, automatic comment/message import or replies.
-- Live reach, views, likes, clicks or platform analytics.
-- Team seats, roles and approval workflows.
-- AI-powered writing.
-- A searchable shared media library.
+Social handles are saved as notes only. Connecting social accounts, checking account access or permissions, importing platform activity, and publishing or scheduling posts through social platforms are not part of MultiPublish. Users prepare content in the app, then copy it and publish it themselves.
 
-The in-app Roadmap lists these gaps. Public pages and feature descriptions should be updated when a capability is actually released.
+## Future improvements
+
+Potential future work includes team seats and approvals, a shared media library, AI-assisted writing and additional workspace reporting. These are not currently available.
 
 ## Development
 
@@ -47,17 +42,16 @@ npm run check:billing
 ## Configuration and deployment
 
 - `docs/billing-setup.md` — Supabase and Dodo Payments billing setup.
-- `docs/connections-setup.md` — YouTube OAuth and encrypted connected-account setup.
-- `supabase/migrations/` — SQL schema changes. Apply migrations in the documented order to the intended Supabase environment and verify the resulting schema before deploying code that depends on them.
+- `supabase/migrations/` — SQL schema changes. Historical connection-related migrations are retained for existing installations; this product does not use social account connections.
 - `vercel.json` — Vercel routing and response headers.
 
-Never expose server-only secrets in browser-prefixed variables. In particular, do not use a `VITE_` prefix for Supabase service-role keys, Dodo API credentials, webhook secrets, OAuth client secrets or the connected-account encryption key. Use separate test credentials and a separate database for preview environments; production credentials belong only in production deployments.
+Never expose server-only secrets in browser-prefixed variables. Use separate test credentials and a separate database for preview environments; production credentials belong only in production deployments.
 
 ## Important product limits
 
-- The current Supabase media storage path enforces a 50 MB per-file limit. This is a storage-path limit, not YouTube's maximum upload size.
-- Only YouTube is an active publishing integration. Other platform choices are for planning and manually publishing elsewhere.
-- Brand and post usage limits are currently primarily enforced in the browser. YouTube entitlement and connected-account limits are checked server-side; do not treat browser-only limits as security controls.
+- The current Supabase media storage path enforces a 50 MB per-file limit.
+- Social platform choices are used to organise content only. MultiPublish does not connect to platforms, check access, import platform activity or publish content.
+- Brand and post usage limits are currently primarily enforced in the browser. Do not treat browser-only limits as security controls.
 - Desktop packaging is not yet a supported release workflow. The `desktop` and `dist` scripts require the Electron runtime and packaging configuration to be completed before distributing a Windows installer.
 
 ## Plans

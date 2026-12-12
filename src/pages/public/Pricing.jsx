@@ -15,7 +15,7 @@ import { requestPlanChange, startCheckout } from '../../services/billingApi.js'
 const hasAnnual = PLAN_ORDER.some((id) => PLANS[id].paid && PLANS[id].displayPrice.annual)
 
 function Pricing() {
-  useDocumentTitle('MultiPublish Pricing & Plans', 'Compare MultiPublish Free, Creator, Pro, Business and Agency plans for organising brands, planning social media content and managing publishing workflows.', { indexable: true })
+  useDocumentTitle('MultiPublish Pricing & Plans', 'Compare MultiPublish Free, Creator, Pro, Business and Agency plans for organising brands, preparing content and planning social media.', { indexable: true })
   const { configured, user, getToken } = useAuth()
   const { planId, subscription, refresh } = useBilling()
   const toast = useToast()
@@ -64,8 +64,8 @@ function Pricing() {
       <div className="mx-auto max-w-2xl text-center">
         <p className="haven-page-eyebrow mb-3">PRICING</p>
         <h1 className="text-4xl font-semibold tracking-[-0.035em] sm:text-5xl">Plans that grow with your content</h1>
-        <p className="mt-4 text-muted">Start free. Upgrade for higher workspace limits and YouTube upload access.</p>
-        <p className="mt-2 text-xs leading-5 text-muted">All plans support content planning. YouTube video uploads start on Creator plans. Other social platforms are not connected for publishing yet, and no plan includes automatic scheduled publishing or live social analytics. Social handles saved under Brands are references, not authenticated connections.</p>
+        <p className="mt-4 text-muted">Start free. Upgrade for higher workspace limits as your content workspace grows.</p>
+        <p className="mt-2 text-xs leading-5 text-muted">Every plan supports content preparation and planning. Social handles are saved as notes only. No plan includes social account connections, access checks, publishing, inbox syncing or live platform analytics.</p>
       </div>
 
       {params.get('checkout') === 'cancelled' && <Notice tone="info" className="mx-auto mt-6 max-w-xl">Checkout was cancelled. You have not been charged.</Notice>}

@@ -3,13 +3,13 @@
 // Things that can go wrong, and what happens:
 //   storage blocked or full      the app keeps working for this visit and warns that
 //                                changes are not being saved.
-//   saved data is not valid JSON a copy is kept under RECOVERY_KEY, then sample data loads.
+//   saved data is not valid JSON a copy is kept under RECOVERY_KEY, then an empty workspace loads.
 //   some saved records are bad   those records are left out; a copy of the original is
 //                                kept under RECOVERY_KEY first.
 // Saved data is never overwritten before a recovery copy has been attempted.
 
 import { RECOVERY_KEY, SCHEMA_VERSION, STORAGE_KEY } from './constants.js'
-import { createSampleWorkspace } from './sampleData.js'
+import { createEmptyWorkspace } from './workspaceSchema.js'
 import { normalizeWorkspace } from './workspaceSchema.js'
 
 // Accessing localStorage can throw (private mode, blocked cookies), so it is wrapped.
@@ -37,17 +37,17 @@ const UNAVAILABLE_NOTICE = {
 
 // Returns { data, notice }. `notice` is null, or { tone, message } to show the person.
 export function loadWorkspace(storage = getBrowserStorage(), now = new Date()) {
-  if (!storage) return { data: createSampleWorkspace(now), notice: UNAVAILABLE_NOTICE }
+  if (!storage) return { data: createEmptyWorkspace(), notice: UNAVAILABLE_NOTICE }
 
   let raw
   try {
     raw = storage.getItem(STORAGE_KEY)
   } catch {
-    return { data: createSampleWorkspace(now), notice: UNAVAILABLE_NOTICE }
+    return { data: createEmptyWorkspace(), notice: UNAVAILABLE_NOTICE }
   }
 
-  // First visit: start with the sample workspace.
-  if (raw === null) return { data: createSampleWorkspace(now), notice: null }
+  // First visit: start with an empty workspace.
+  if (raw === null) return { data: createEmptyWorkspace(), notice: null }
 
   let parsed
   try {
@@ -55,10 +55,10 @@ export function loadWorkspace(storage = getBrowserStorage(), now = new Date()) {
   } catch {
     const kept = keepRecoveryCopy(storage, raw)
     return {
-      data: createSampleWorkspace(now),
+      data: createEmptyWorkspace(),
       notice: {
         tone: 'warning',
-        message: `Your saved workspace could not be read, so sample data was loaded.${kept ? ' A copy of the unreadable data was kept in this browser.' : ''}`,
+        message: `Your saved workspace could not be read, so an empty workspace was opened.${kept ? ' A copy of the unreadable data was kept in this browser.' : ''}`,
       },
     }
   }
@@ -68,10 +68,10 @@ export function loadWorkspace(storage = getBrowserStorage(), now = new Date()) {
   if (!data) {
     const kept = keepRecoveryCopy(storage, raw)
     return {
-      data: createSampleWorkspace(now),
+      data: createEmptyWorkspace(),
       notice: {
         tone: 'warning',
-        message: `Your saved workspace is not in a format this version understands, so sample data was loaded.${kept ? ' A copy of the original was kept in this browser.' : ''}`,
+        message: `Your saved workspace is not in a format this version understands, so an empty workspace was opened.${kept ? ' A copy of the original was kept in this browser.' : ''}`,
       },
     }
   }
