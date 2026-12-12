@@ -21,7 +21,7 @@ function renderAt(path) {
 describe('public pages (accounts not configured)', () => {
   it('shows the landing page at the root', () => {
     renderAt('/')
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/plan and publish/i)
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/plan every post/i)
   })
 
   it('explains the current publishing scope without implying automatic or multi-platform publishing', () => {
