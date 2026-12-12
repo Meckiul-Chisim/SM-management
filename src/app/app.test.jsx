@@ -38,7 +38,7 @@ describe('navigation', () => {
     renderApp()
     const nav = screen.getByRole('navigation', { name: 'Main navigation' })
     for (const [name, heading] of [
-      ['Brands & profiles', 'Brands & social profiles'],
+      ['Brands & profiles', 'Brands & profiles'],
       ['Content studio', 'Content studio'],
       ['Planning calendar', 'Planning calendar'],
       ['Manual follow-ups', 'Manual follow-ups'],
