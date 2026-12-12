@@ -8,6 +8,19 @@ import { STORAGE_KEY } from './constants.js'
 import { createSampleWorkspace } from './sampleData.js'
 import { createEmptyWorkspace } from './workspaceSchema.js'
 
+const mediaMocks = vi.hoisted(() => ({
+  getMediaFile: vi.fn(),
+  saveMediaFile: vi.fn(),
+  downloadRemoteFile: vi.fn(),
+}))
+vi.mock('../services/mediaStore.js', () => ({
+  getMediaFile: mediaMocks.getMediaFile,
+  saveMediaFile: mediaMocks.saveMediaFile,
+}))
+vi.mock('../services/remoteMedia.js', () => ({
+  downloadRemoteFile: mediaMocks.downloadRemoteFile,
+}))
+
 // A tiny in-memory stand-in for the Supabase "workspaces" table, with the revision rule.
 const table = new Map()
 function fakeClient() {
@@ -43,7 +56,7 @@ function fakeClient() {
 
 vi.mock('../services/supabase.js', () => ({ getSupabase: async () => fakeClient(), isAuthConfigured: () => true }))
 
-beforeEach(() => { table.clear(); window.localStorage.clear() })
+beforeEach(() => { table.clear(); window.localStorage.clear(); vi.clearAllMocks(); mediaMocks.downloadRemoteFile.mockResolvedValue(null); mediaMocks.getMediaFile.mockResolvedValue(null); mediaMocks.saveMediaFile.mockResolvedValue(undefined) })
 
 describe('remote workspace functions', () => {
   it('creates once, then saves only from the latest revision', async () => {
@@ -101,6 +114,25 @@ describe('account workspace', () => {
     renderFor('sam')
     await waitFor(() => expect(screen.getByTestId('status')).toHaveTextContent('ready'))
     expect(screen.getByTestId('brands')).toHaveTextContent('0')
+  })
+
+
+  it('migrates attached local video files into private account storage on first sign-in', async () => {
+    const sample = createSampleWorkspace()
+    const mine = {
+      ...sample,
+      brands: [{ id: 'mine', name: 'Mine', isSample: false }],
+      posts: [{ ...sample.posts[0], id: 'post-1', media: { id: 'video-1', name: 'clip.mp4', type: 'video/mp4', size: 3 } }],
+    }
+    const video = new Blob(['mp4'], { type: 'video/mp4' })
+    mediaMocks.getMediaFile.mockResolvedValue(video)
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(mine))
+    renderFor('video-user')
+    await waitFor(() => expect(screen.getByTestId('status')).toHaveTextContent('ready'))
+    expect(mediaMocks.downloadRemoteFile).toHaveBeenCalledWith('video-1')
+    expect(mediaMocks.getMediaFile).toHaveBeenCalledWith('video-1')
+    expect(mediaMocks.saveMediaFile).toHaveBeenCalledWith('video-1', video)
+    expect(table.get('video-user').data.posts[0].media.name).toBe('clip.mp4')
   })
 
   it('brings over work from this browser on first sign-in but leaves sample data behind', async () => {
