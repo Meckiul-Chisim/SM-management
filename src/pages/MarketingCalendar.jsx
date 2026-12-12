@@ -58,7 +58,7 @@ function MarketingCalendar() {
       />
 
       <Notice tone="info" className="mb-5">
-        This is your MultiPublish planning calendar, not a platform scheduler. Planned dates are reminders only; posts are not sent automatically. Upload videos to YouTube from the Content studio when you are ready.
+        This is your MultiPublish planning calendar, not a platform scheduler. Planned dates are reminders only. Copy your prepared content to the social platform and publish it yourself.
       </Notice>
 
       <Card className="overflow-hidden">

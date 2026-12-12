@@ -1,4 +1,4 @@
-import { Check, Copy, CopyPlus, ExternalLink, Image, Layers, Paperclip, Pencil, Trash2, Upload } from 'lucide-react'
+import { Check, Copy, CopyPlus, Layers, Paperclip, Pencil, Trash2 } from 'lucide-react'
 import Button from '../ui/Button.jsx'
 import Card from '../ui/Card.jsx'
 import Badge from '../ui/Badge.jsx'
@@ -8,8 +8,7 @@ import { formatDateTime } from '../../utils/dates.js'
 
 // One post. The status can be changed right here; moving to Planned without a date
 // opens the editor so a date can be chosen (a plan always needs a date).
-function PostCard({ post, brand, copied, highlighted, onCopy, onEdit, onRepurpose, onDuplicate, onDelete, onDeleteYoutube, onManageThumbnail, onStatusChange, onUpload }) {
-  const canUploadToYouTube = post.platform === 'YouTube' && post.media?.type?.startsWith('video/') && !post.youtube
+function PostCard({ post, brand, copied, highlighted, onCopy, onEdit, onRepurpose, onDuplicate, onDelete, onStatusChange }) {
   return (
     <Card
       as="article"
@@ -49,15 +48,8 @@ function PostCard({ post, brand, copied, highlighted, onCopy, onEdit, onRepurpos
         </p>
       )}
 
-      {/* Says why there is no Upload button, so it never just looks missing. */}
-      {!canUploadToYouTube && !post.youtube && (
-        <p className="mt-2 text-xs leading-5 text-muted">
-          {post.platform !== 'YouTube'
-            ? `Direct upload to ${post.platform} is not available yet. Copy the text and post it there.`
-            : !post.media
-              ? 'Edit this post and attach a video to upload it to YouTube.'
-              : 'Only videos can be uploaded to YouTube.'}
-        </p>
+      {post.media && (
+        <p className="mt-2 text-xs leading-5 text-muted">Attachment saved with this post for your own use.</p>
       )}
 
       <div className="mt-auto pt-5">
@@ -72,20 +64,6 @@ function PostCard({ post, brand, copied, highlighted, onCopy, onEdit, onRepurpos
             {copied ? <Check size={15} aria-hidden="true" /> : <Copy size={15} aria-hidden="true" />}
             {copied ? 'Copied' : 'Copy text'}
           </Button>
-          {canUploadToYouTube && (
-            <Button variant="ghost" size="sm" onClick={onUpload}><Upload size={15} aria-hidden="true" /> Upload to YouTube</Button>
-          )}
-          {post.youtube && (
-            <Button variant="ghost" size="sm" onClick={onManageThumbnail}><Image size={15} aria-hidden="true" /> Thumbnail</Button>
-          )}
-          {post.youtube && (
-            <Button variant="ghost" size="sm" onClick={onDeleteYoutube}><Trash2 size={15} aria-hidden="true" /> Delete from YouTube</Button>
-          )}
-          {post.youtube && (
-            <a href={post.youtube.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-3 text-sm font-medium text-brand-700 hover:underline sm:min-h-9">
-              <ExternalLink size={15} aria-hidden="true" /> Watch on YouTube
-            </a>
-          )}
           <Button variant="ghost" size="sm" onClick={onEdit}><Pencil size={15} aria-hidden="true" /> Edit</Button>
           <Button variant="ghost" size="sm" onClick={onRepurpose}><Layers size={15} aria-hidden="true" /> Repurpose</Button>
           <Button variant="ghost" size="sm" onClick={onDuplicate}><CopyPlus size={15} aria-hidden="true" /> Duplicate</Button>

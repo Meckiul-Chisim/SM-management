@@ -33,10 +33,10 @@ function Settings() {
       run: () => { removeSampleData(); toast.show('Sample data removed.') },
     },
     reset: {
-      title: 'Reset to sample data?',
-      description: 'Everything you have added in this browser will be replaced by the sample workspace. Export a backup first if you may need it.',
-      label: 'Reset workspace',
-      run: () => { resetToSample(); toast.show('Workspace reset to sample data.') },
+      title: 'Load demo workspace?',
+      description: 'Your current workspace will be replaced by an example workspace. Export a backup first if you may need your existing content.',
+      label: 'Load demo workspace',
+      run: () => { resetToSample(); toast.show('Demo workspace loaded.') },
     },
     clear: {
       title: 'Delete all workspace data?',
@@ -48,7 +48,7 @@ function Settings() {
 
   return (
     <div className="haven-route haven-route--settings">
-      <PageHeader title="Settings" description="Manage your account, workspace backups, YouTube connection and app preferences." />
+      <PageHeader title="Settings" description="Manage your account, workspace backups, app preferences." />
 
       {remote ? (
         <Notice tone="info" className="mb-6">
@@ -120,7 +120,7 @@ function Settings() {
           </p>
           <div className="mt-4 flex flex-col gap-3 sm:flex-row">
             <Button variant="secondary" disabled={sampleCount === 0} onClick={() => setConfirm('sample')}>Remove sample data</Button>
-            <Button variant="secondary" onClick={() => setConfirm('reset')}>Reset to sample data</Button>
+            <Button variant="secondary" onClick={() => setConfirm('reset')}>Load demo workspace</Button>
           </div>
         </Card>
         )}

@@ -1,4 +1,4 @@
-import { CalendarDays, Cloud, MessageSquareText, PanelsTopLeft, ShieldCheck, Youtube } from 'lucide-react'
+import { CalendarDays, Cloud, MessageSquareText, PanelsTopLeft, ShieldCheck, ClipboardList } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import ButtonLink from '../../components/ui/ButtonLink.jsx'
 import Card from '../../components/ui/Card.jsx'
@@ -7,16 +7,16 @@ import { useDocumentTitle } from '../../hooks/useDocumentTitle.js'
 const features = [
   { icon: PanelsTopLeft, title: 'Organise brands and content', text: 'Keep brand details, profile references, drafts and publishing work together in one workspace.' },
   { icon: CalendarDays, title: 'Plan your content calendar', text: 'Choose dates, organise a posting rhythm and see what is coming up. A planned date is a reminder, not an automatic platform booking.' },
-  { icon: Youtube, title: 'Upload to YouTube', text: 'Connect your YouTube channel and upload a prepared video from the content studio on supported paid plans.' },
+  { icon: ClipboardList, title: 'Plan without publishing confusion', text: 'Prepare content and keep a clear record of what you intend to publish yourself.' },
   { icon: MessageSquareText, title: 'Track follow-ups', text: 'Log comments or messages yourself, add a due date and keep track of what still needs a reply.' },
   { icon: Cloud, title: 'Keep your workspace in sync', text: 'Sign in to save your workspace to your account and access it across devices. Media may have separate device or storage requirements.' },
-  { icon: ShieldCheck, title: 'Know what is really connected', text: 'See the difference between saved social profile details and an authenticated platform connection.' },
+  { icon: ShieldCheck, title: 'Keep profile notes organised', text: 'Save social handles as notes alongside each brand. No account connection is required.' },
 ]
 
 function Landing() {
   useDocumentTitle(
-    'Social Media Content Planner & YouTube Publishing Workspace',
-    'Organise brands, draft social content, plan a calendar, track manual engagement follow-ups and upload videos to YouTube with MultiPublish.',
+    'Social Media Content Planning & Organisation Workspace',
+    'Organise brands, prepare social content, plan a calendar and track manual follow-ups with MultiPublish.',
     { indexable: true },
   )
 
@@ -25,24 +25,24 @@ function Landing() {
       <section className="py-14 text-center sm:py-24">
         <p className="haven-page-eyebrow mb-4">YOUR CONTENT WORKSPACE</p>
         <h1 className="mx-auto max-w-3xl text-4xl font-semibold leading-[1.08] tracking-[-0.035em] sm:text-6xl">
-          Plan every post. Publish to YouTube when it is ready.
+          Plan your content. Publish on your own terms.
         </h1>
         <p className="mx-auto mt-5 max-w-2xl text-base leading-7 text-muted sm:text-lg">
-          MultiPublish brings your brands, content drafts, calendar and follow-ups into one organised workspace—with a real YouTube connection and video upload workflow.
+          MultiPublish brings your brands, content drafts, calendar and follow-ups into one organised workspace. Prepare everything here, then publish manually on the platforms you use.
         </p>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
           <ButtonLink to="/dashboard">Open workspace</ButtonLink>
           <ButtonLink to="/pricing" variant="secondary">Compare plans</ButtonLink>
         </div>
         <p className="mx-auto mt-5 max-w-2xl text-xs leading-5 text-muted">
-          Clear about the current scope: YouTube is the only active publishing integration. Other platforms can be used for planning and profile notes, but are not connected for publishing yet.
+          Social handles are saved as notes only. MultiPublish does not connect to social accounts, check access or publish content.
         </p>
       </section>
 
       <section aria-labelledby="features-heading" className="mb-14">
         <div className="mb-6 text-center">
           <p className="haven-page-eyebrow mb-2">WHAT YOU CAN DO TODAY</p>
-          <h2 id="features-heading" className="text-2xl font-semibold tracking-tight">A clearer workflow, from idea to upload</h2>
+          <h2 id="features-heading" className="text-2xl font-semibold tracking-tight">A clearer workflow, from idea to plan</h2>
         </div>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {features.map(({ icon: Icon, title, text }) => (
@@ -64,7 +64,7 @@ function Landing() {
             <ul className="mt-2 space-y-2 text-sm leading-6 text-muted">
               <li>• Brand and social-profile organisation</li>
               <li>• Drafts, post statuses and calendar planning</li>
-              <li>• On-demand YouTube upload, video deletion and thumbnail updates</li>
+              <li>• Copy your prepared content and publish it yourself</li>
               <li>• Manually logged engagement and follow-ups</li>
               <li>• Workspace account sync, backups and billing</li>
             </ul>
@@ -73,7 +73,7 @@ function Landing() {
             <h3 className="text-sm font-semibold text-ink">Not available yet</h3>
             <ul className="mt-2 space-y-2 text-sm leading-6 text-muted">
               <li>• Automatic or scheduled publishing</li>
-              <li>• Instagram, Facebook, TikTok or LinkedIn publishing connections</li>
+              <li>• Social account connections, access checks or platform publishing</li>
               <li>• A live social inbox or live platform performance analytics</li>
               <li>• AI-powered writing—the draft helper uses local templates</li>
               <li>• Team seats, roles and approval workflows</li>
