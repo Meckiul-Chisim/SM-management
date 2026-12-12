@@ -72,7 +72,7 @@ function Brands() {
   return (
     <div className="haven-route haven-route--brands">
       <PageHeader
-        title="Brands & social profiles"
+        title="Brands & profiles"
         description="Organise each brand and keep its social profile details alongside your content."
         actions={<Button onClick={openNew}><Plus size={17} aria-hidden="true" /> Add brand</Button>}
       />
