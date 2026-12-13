@@ -104,7 +104,7 @@
 }
 html, body, #root, .haven-app { min-height: 100%; background: var(--mp-bg); }
 html, body, #root, .haven-app { overflow-x: hidden; }
-html, body, #root, .haven-app, .haven-nav, .haven-sidebar { scrollbar-width: thin; scrollbar-color: var(--mp-line) transparent; }
+html, body, #root, .haven-app, .haven-nav, .haven-sidebar { scrollbar-width: none; }
 body {
   color: var(--mp-text);
   background:
@@ -141,7 +141,6 @@ h3 { font-weight: 650; }
   border-right: 1px solid var(--mp-line);
   box-shadow: 8px 0 32px -30px rgba(18,18,40,.28);
 }
-.haven-sidebar::-webkit-scrollbar { width: 4px; }
 .haven-brand { padding: .45rem .65rem 1.1rem; margin-bottom: 1.15rem !important; border-radius: 12px; }
 .haven-logo { width: 38px; height: 38px; flex: 0 0 38px; transition: transform 220ms var(--mp-ease); }
 .haven-brand:hover .haven-logo { transform: translateY(-2px) rotate(-4deg); }
@@ -328,5 +327,5 @@ button:disabled, [aria-disabled="true"], select:disabled, input:disabled { curso
 
 /* Hidden scrollbars everywhere. Pages and panels still scroll with the wheel, trackpad,
    touch and keyboard; only the visible bar is removed. */
-* { scrollbar-width: none; -ms-overflow-style: none; }
-*::-webkit-scrollbar { display: none; width: 0; height: 0; }
+*, html, body, .haven-sidebar, .haven-nav { scrollbar-width: none !important; -ms-overflow-style: none; }
+*::-webkit-scrollbar { display: none !important; width: 0 !important; height: 0 !important; }
