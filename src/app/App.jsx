@@ -1,9 +1,11 @@
+import { Fragment } from 'react'
 import { RouterProvider } from 'react-router-dom'
 import { router } from './router.jsx'
 import { ToastProvider } from '../context/ToastProvider.jsx'
 import { AuthProvider } from '../context/AuthProvider.jsx'
 import { BillingProvider } from '../context/BillingProvider.jsx'
 import { WorkspaceProvider } from '../context/WorkspaceProvider.jsx'
+import PWAInstallPrompt from '../components/ui/PWAInstallPrompt.jsx'
 
 function App() {
   return (
@@ -11,7 +13,10 @@ function App() {
       <BillingProvider>
         <WorkspaceProvider>
           <ToastProvider>
-            <RouterProvider router={router} />
+            <Fragment>
+              <RouterProvider router={router} />
+              <PWAInstallPrompt />
+            </Fragment>
           </ToastProvider>
         </WorkspaceProvider>
       </BillingProvider>
