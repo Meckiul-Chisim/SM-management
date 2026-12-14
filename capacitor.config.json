@@ -1,0 +1,8 @@
+{
+  "appId": "com.multipublish.app",
+  "appName": "MultiPublish",
+  "webDir": "dist",
+  "android": {
+    "allowMixedContent": false
+  }
+}
