@@ -1,40 +1,82 @@
-import { NavLink } from 'react-router-dom'
+import { NavLink, useLocation } from 'react-router-dom'
+import { BarChart3, CalendarDays, Grid2X2, Home, MessageSquareText, Plus, Sparkles, X } from 'lucide-react'
 import { navigationItems } from '../../app/navigation.js'
 
-// Slide-down menu for screens below md. The layout closes it with Escape or when a link is chosen.
-function MobileNavigation({ open, onNavigate }) {
+const primaryItems = [
+  { label: 'Home', to: '/dashboard', icon: Home },
+  { label: 'Create', to: '/content?new=1', icon: Plus, action: true },
+  { label: 'Calendar', to: '/calendar', icon: CalendarDays },
+  { label: 'Follow-ups', to: '/engagement', icon: MessageSquareText },
+]
+
+const moreItems = navigationItems.filter(({ to }) => !['/dashboard', '/calendar', '/engagement'].includes(to))
+
+function MobileNavigation({ open, onToggle, onNavigate }) {
+  const location = useLocation()
+  const moreActive = moreItems.some(({ to }) => location.pathname === to || (to === '/content' && location.pathname === '/content'))
+
   return (
     <>
       {open && (
-        <button
-          type="button"
-          tabIndex={-1}
-          aria-label="Close navigation menu"
-          onClick={onNavigate}
-          className="fixed inset-0 top-[4.1rem] z-20 bg-scrim md:hidden"
-        />
+        <>
+          <button
+            type="button"
+            tabIndex={-1}
+            aria-label="Close navigation menu"
+            onClick={onNavigate}
+            className="fixed inset-0 z-40 bg-scrim md:hidden"
+          />
+          <nav
+            id="mobile-navigation"
+            aria-label="More navigation"
+            className="mp-mobile-more fixed inset-x-3 z-50 rounded-2xl border border-line bg-panel p-3 shadow-2xl md:hidden"
+          >
+            <div className="mb-2 flex items-center justify-between px-2 py-1">
+              <span className="text-xs font-bold uppercase tracking-[.12em] text-muted">Workspace</span>
+              <button type="button" onClick={onNavigate} aria-label="Close menu" className="grid size-9 place-items-center rounded-lg text-muted hover:bg-surface">
+                <X size={18} />
+              </button>
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              {moreItems.map(({ label, to, icon: Icon }) => (
+                <NavLink
+                  key={to}
+                  to={to}
+                  onClick={onNavigate}
+                  className={({ isActive }) => `flex min-h-12 items-center gap-2 rounded-xl px-3 text-sm font-medium transition-colors ${isActive ? 'bg-brand-50 text-brand-800' : 'text-muted hover:bg-surface hover:text-ink'}`}
+                >
+                  <Icon size={17} aria-hidden="true" />
+                  <span className="min-w-0 truncate">{label}</span>
+                </NavLink>
+              ))}
+            </div>
+          </nav>
+        </>
       )}
-      <nav
-        id="mobile-navigation"
-        aria-label="Mobile navigation"
-        hidden={!open}
-        className="fixed inset-x-0 top-[4.1rem] z-30 max-h-[calc(100dvh-4.1rem)] overflow-y-auto border-b border-line bg-canvas px-4 py-3 shadow-xl md:hidden"
-      >
-        {navigationItems.map(({ label, to, icon: Icon }) => (
+
+      <nav aria-label="Primary navigation" className="mp-mobile-tabbar fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 md:hidden">
+        {primaryItems.map(({ label, to, icon: Icon, action }) => (
           <NavLink
-            key={to}
+            key={label}
             to={to}
             onClick={onNavigate}
-            className={({ isActive }) =>
-              `haven-mobile-nav-link mb-1 flex min-h-12 items-center gap-3 rounded-xl px-3 text-sm transition-colors ${
-                isActive ? 'is-active bg-brand-50 font-semibold text-ink' : 'font-medium text-muted hover:bg-surface hover:text-ink'
-              }`
-            }
+            aria-label={label === 'Create' ? 'Create a post' : label}
+            className={({ isActive }) => `mp-mobile-tab ${isActive && !action ? 'is-active' : ''} ${action ? 'mp-mobile-tab--create' : ''}`}
           >
-            <Icon size={18} strokeWidth={1.75} aria-hidden="true" />
-            <span className="flex-1">{label}</span>
+            <span className="mp-mobile-tab__icon"><Icon size={19} strokeWidth={1.9} aria-hidden="true" /></span>
+            <span>{label}</span>
           </NavLink>
         ))}
+        <button
+          type="button"
+          onClick={onToggle}
+          aria-expanded={open}
+          aria-controls="mobile-navigation"
+          className={`mp-mobile-tab ${moreActive ? 'is-active' : ''} ${open ? 'is-open' : ''}`}
+        >
+          <span className="mp-mobile-tab__icon"><Grid2X2 size={19} strokeWidth={1.9} aria-hidden="true" /></span>
+          <span>More</span>
+        </button>
       </nav>
     </>
   )
