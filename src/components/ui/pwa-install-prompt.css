@@ -1,89 +1,120 @@
-.pwa-install-prompt {
+.pwa-install-backdrop {
   position: fixed;
   z-index: 1000;
-  right: 24px;
-  bottom: 24px;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(20, 22, 32, 0.42);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+}
+
+.pwa-install-modal {
+  position: relative;
   display: flex;
+  width: min(360px, 100%);
+  flex-direction: column;
   align-items: center;
-  gap: 16px;
-  width: min(420px, calc(100vw - 32px));
-  padding: 18px;
+  padding: 30px 28px 26px;
   border: 1px solid var(--border, rgba(30, 30, 28, 0.12));
-  border-radius: 16px;
+  border-radius: 18px;
   background: var(--surface, #fff);
   color: var(--text, #171715);
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.14);
+  text-align: center;
+  box-shadow: 0 22px 70px rgba(0, 0, 0, 0.2);
+  animation: pwa-modal-enter 160ms ease-out;
 }
 
-.pwa-install-prompt__copy {
-  display: grid;
-  flex: 1;
-  gap: 4px;
-  min-width: 0;
-}
-
-.pwa-install-prompt__eyebrow {
-  color: var(--muted, #77746d);
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-}
-
-.pwa-install-prompt__copy strong {
-  font-size: 14px;
-  font-weight: 650;
-}
-
-.pwa-install-prompt__copy > span:last-child {
-  color: var(--muted, #77746d);
-  font-size: 12px;
-  line-height: 1.4;
-}
-
-.pwa-install-prompt__action {
-  display: inline-flex;
-  flex: 0 0 auto;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  min-height: 38px;
-  padding: 0 13px;
-  border: 0;
-  border-radius: 9px;
-  background: var(--text, #171715);
-  color: var(--surface, #fff);
-  font: inherit;
-  font-size: 12px;
-  font-weight: 650;
-  cursor: pointer;
-}
-
-.pwa-install-prompt__close {
+.pwa-install-modal__close {
   position: absolute;
-  top: 7px;
-  right: 7px;
+  top: 11px;
+  right: 11px;
   display: grid;
-  width: 25px;
-  height: 25px;
+  width: 30px;
+  height: 30px;
   place-items: center;
   border: 0;
-  border-radius: 7px;
+  border-radius: 8px;
   background: transparent;
   color: var(--muted, #77746d);
   cursor: pointer;
 }
 
-.pwa-install-prompt__action:focus-visible,
-.pwa-install-prompt__close:focus-visible {
-  outline: 2px solid var(--accent, #a88a5b);
-  outline-offset: 2px;
+.pwa-install-modal__icon {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  margin-bottom: 17px;
+  place-items: center;
+  border-radius: 14px;
+  background: var(--brand-50, #f0edff);
+  color: var(--brand-700, #7052e8);
 }
 
-@media (max-width: 520px) {
-  .pwa-install-prompt {
-    right: 16px;
-    bottom: max(16px, env(safe-area-inset-bottom));
-    width: calc(100vw - 32px);
-    padding: 16px;
-  }
+.pwa-install-modal__eyebrow {
+  color: var(--muted, #77746d);
+  font-size: 9px;
+  font-weight: 750;
+  letter-spacing: 0.13em;
+}
+
+.pwa-install-modal h2 {
+  margin: 7px 0 0;
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.pwa-install-modal > p {
+  max-width: 270px;
+  margin: 8px 0 0;
+  color: var(--muted, #77746d);
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.pwa-install-modal__action {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 20px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--brand-600, #7052e8);
+  color: #fff;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: transform 140ms ease, opacity 140ms ease;
+}
+
+.pwa-install-modal__action:hover {
+  opacity: 0.92;
+  transform: translateY(-1px);
+}
+
+.pwa-install-modal__help {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--canvas, #f7f6fb);
+}
+
+.pwa-install-modal__close:focus-visible,
+.pwa-install-modal__action:focus-visible {
+  outline: 2px solid var(--accent, #a88a5b);
+  outline-offset: 3px;
+}
+
+@keyframes pwa-modal-enter {
+  from { opacity: 0; transform: translateY(6px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pwa-install-modal { animation: none; }
 }
