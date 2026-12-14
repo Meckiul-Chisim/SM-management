@@ -25,7 +25,8 @@ function Header({ onMenuClick, menuExpanded, onQuickActions }) {
   const navigate = useNavigate()
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false)
   const [query, setQuery] = useState('')
-  const initial = (data.workspaceName || 'M').trim().slice(0, 1).toUpperCase()\n  const installedApp = window.matchMedia('(display-mode: standalone)').matches || Boolean(window.navigator.standalone)
+  const initial = (data.workspaceName || 'M').trim().slice(0, 1).toUpperCase()
+  const installedApp = window.matchMedia('(display-mode: standalone)').matches || Boolean(window.navigator.standalone)
 
   function submitSearch(event) {
     event.preventDefault()
