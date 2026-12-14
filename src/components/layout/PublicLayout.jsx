@@ -31,7 +31,7 @@ function PublicLayout() {
           <Outlet />
         </main>
         <footer className="mx-auto w-full max-w-6xl px-4 py-8 text-sm text-muted sm:px-6">
-          MultiPublish · Plan content, organise brands, track follow-ups and upload videos to YouTube.
+          MultiPublish · Plan content, organise brands and track follow-ups. You publish on each platform yourself.
         </footer>
       </div>
       <ScrollRestoration />

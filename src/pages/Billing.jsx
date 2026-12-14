@@ -206,7 +206,6 @@ function Billing() {
 
         <Card className="p-5 sm:p-6">
           <h2 className="text-base font-semibold">Usage</h2>
-          <p className="mt-1 text-xs leading-5 text-muted">Social profile references are notes saved under Brands. They are not connected accounts.</p>
           <dl className="mt-3 grid gap-4 sm:grid-cols-3">
             {Object.entries(LIMIT_LABELS).map(([key, label]) => {
               const limit = getLimit(entitlement.planId, key)

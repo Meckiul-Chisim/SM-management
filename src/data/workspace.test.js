@@ -4,8 +4,8 @@ import { RECOVERY_KEY, STORAGE_KEY } from './constants.js'
 import { createSampleWorkspace } from './sampleData.js'
 import { loadWorkspace, saveWorkspace } from './storage.js'
 import { validateBrand, validatePost, validateInteraction } from './validators.js'
-import { countBrandRecords, workspaceReducer } from './workspaceReducer.js'
-import { normalizeWorkspace } from './workspaceSchema.js'
+import { countBrandRecords, countSampleRecords, workspaceReducer } from './workspaceReducer.js'
+import { createEmptyWorkspace, normalizeWorkspace } from './workspaceSchema.js'
 
 const NOW = new Date(2026, 9, 23, 12, 0)
 
@@ -161,5 +161,17 @@ describe('export and import', () => {
 describe('normalizeWorkspace', () => {
   it('rejects non-objects', () => {
     expect(normalizeWorkspace(null).data).toBeNull()
+  })
+})
+
+describe('optional sample data', () => {
+  it('is added next to real content without replacing it, and only once', () => {
+    const mine = { ...createEmptyWorkspace(), brands: [{ id: 'mine', name: 'My brand', industry: '', color: '#000000', accounts: [], createdAt: '2026-01-01T00:00:00.000Z', isSample: false }] }
+    const once = workspaceReducer(mine, { type: 'workspace/addSample', sample: createSampleWorkspace() })
+    expect(once.brands.some((b) => b.id === 'mine')).toBe(true)
+    expect(countSampleRecords(once)).toBeGreaterThan(0)
+    expect(workspaceReducer(once, { type: 'workspace/addSample', sample: createSampleWorkspace() })).toBe(once)
+    const removed = workspaceReducer(once, { type: 'workspace/removeSample' })
+    expect(removed.brands.map((b) => b.id)).toEqual(['mine'])
   })
 })

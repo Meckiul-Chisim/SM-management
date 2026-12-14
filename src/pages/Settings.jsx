@@ -17,11 +17,11 @@ const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`
 
 function Settings() {
   useDocumentTitle('Settings')
-  const { data, remote, removeSampleData, resetToSample, clearWorkspace } = useWorkspace()
+  const { data, remote, removeSampleData, addSampleData, clearWorkspace } = useWorkspace()
   const { user, signOut } = useAuth()
   const toast = useToast()
   const ambient = useAmbientEnabled()
-  const [confirm, setConfirm] = useState(null) // 'sample' | 'reset' | 'clear'
+  const [confirm, setConfirm] = useState(null) // 'sample' | 'add' | 'clear'
   const sampleCount = countSampleRecords(data)
 
   const actions = {
@@ -31,11 +31,11 @@ function Settings() {
       label: 'Remove sample data',
       run: () => { removeSampleData(); toast.show('Sample data removed.') },
     },
-    reset: {
-      title: 'Reset to sample data?',
-      description: 'Everything you have added in this browser will be replaced by the sample workspace. Export a backup first if you may need it.',
-      label: 'Reset workspace',
-      run: () => { resetToSample(); toast.show('Workspace reset to sample data.') },
+    add: {
+      title: 'Add sample data?',
+      description: 'Adds invented example brands, posts and follow-ups, each marked “Sample”. Nothing you created is changed, and you can remove the samples at any time.',
+      label: 'Add sample data',
+      run: () => { addSampleData(); toast.show('Sample data added.') },
     },
     clear: {
       title: 'Delete all workspace data?',
@@ -117,7 +117,7 @@ function Settings() {
           </p>
           <div className="mt-4 flex flex-col gap-3 sm:flex-row">
             <Button variant="secondary" disabled={sampleCount === 0} onClick={() => setConfirm('sample')}>Remove sample data</Button>
-            <Button variant="secondary" onClick={() => setConfirm('reset')}>Reset to sample data</Button>
+            <Button variant="secondary" disabled={sampleCount > 0} onClick={() => setConfirm('add')}>Add sample data</Button>
           </div>
         </Card>
         )}

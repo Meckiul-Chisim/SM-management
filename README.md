@@ -52,7 +52,7 @@ Never expose server-only secrets in browser-prefixed variables. Use separate tes
 - The current Supabase media storage path enforces a 50 MB per-file limit.
 - Social platform choices are used to organise content only. MultiPublish does not connect to platforms, check access, import platform activity or publish content.
 - Brand and post usage limits are currently primarily enforced in the browser. Do not treat browser-only limits as security controls.
-- Desktop packaging is not yet a supported release workflow. The `desktop` and `dist` scripts require the Electron runtime and packaging configuration to be completed before distributing a Windows installer.
+- There is no desktop app yet. MultiPublish is a web app. The earlier `desktop` and `dist` scripts pointed at an Electron folder that was never part of the project, so they were removed. A desktop version would need an Electron (or similar) shell, packaging, signing and an authentication flow built from scratch.
 
 ## Plans
 

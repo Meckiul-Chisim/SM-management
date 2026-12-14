@@ -67,7 +67,7 @@ export function WorkspaceProvider({ children }) {
           // Workspace records can be copied from this browser, but attached Blobs live
           // separately in IndexedDB. Move those files into this account's private bucket
           // before creating the remote workspace, otherwise posts show a filename while
-          // YouTube upload cannot retrieve the actual video.
+          // the actual file cannot be retrieved.
           let migratedMedia = 0
           let unavailableMedia = 0
           if (hasOwnWork) {
@@ -91,7 +91,7 @@ export function WorkspaceProvider({ children }) {
           if (hasOwnWork && !created.conflict) {
             message = 'We copied the workspace from this browser into your account.'
             if (migratedMedia) message += ` ${migratedMedia} attached file(s) were moved to private account storage.`
-            if (unavailableMedia) message += ` ${unavailableMedia} attachment(s) could not be found or copied; reattach those files before publishing.`
+            if (unavailableMedia) message += ` ${unavailableMedia} attachment(s) could not be found or copied; reattach those files if you still need them.`
           }
         }
         // Also repair already-existing account workspaces. Earlier account imports could
@@ -146,7 +146,23 @@ export function WorkspaceProvider({ children }) {
         revision.current = result.revision
         synced.current = data
         setSaveFailed(false)
-      } catch {
+      } catch (failure) {
+        if (/plan_limit/.test(failure?.message || '')) {
+          // The database refused a change that goes over the plan. Show what is really saved
+          // instead of leaving an unsaved over-limit change on screen.
+          try {
+            const client = await getSupabase()
+            const latest = await fetchRemoteWorkspace(client, userId)
+            const { data: next } = normalizeWorkspace(latest.data, { now: new Date() })
+            revision.current = latest.revision
+            synced.current = next
+            dispatch({ type: 'workspace/replace', data: next })
+            setNotice({ tone: 'warning', message: 'That change goes over your plan’s limit, so it was not saved. Open Billing to see your plan and upgrade.' })
+            return
+          } catch {
+            // Fall through to the generic save warning.
+          }
+        }
         setSaveFailed(true)
       }
     }, 700)
@@ -171,7 +187,7 @@ export function WorkspaceProvider({ children }) {
     replaceWorkspace: (next) => dispatch({ type: 'workspace/replace', data: next }),
     clearWorkspace: () => dispatch({ type: 'workspace/clear' }),
     removeSampleData: () => dispatch({ type: 'workspace/removeSample' }),
-    resetToSample: () => dispatch({ type: 'workspace/replace', data: createSampleWorkspace() }),
+    addSampleData: () => dispatch({ type: 'workspace/addSample', sample: createSampleWorkspace() }),
 
     addBrand(values) {
       const id = createId()
@@ -196,7 +212,7 @@ export function WorkspaceProvider({ children }) {
       const now = new Date().toISOString()
       dispatch({
         type: 'post/add',
-        // A copy never shares the original's attached file or YouTube result.
+        // A copy never shares the original's attached file or a legacy video link.
         post: { ...post, id, title: `${post.title} (copy)`, status: 'Draft', scheduledAt: '', media: undefined, youtube: undefined, createdAt: now, updatedAt: now, isSample: false },
       })
       return id

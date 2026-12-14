@@ -23,7 +23,7 @@ export const PLANS = {
     tagline: 'Plan and organise your content for one brand.',
     paid: false,
     displayPrice: { monthly: '0', annual: '0' },
-    limits: { brands: 1, postsPerMonth: 20, connectedAccounts: 0 },
+    limits: { brands: 1, postsPerMonth: 20 },
     features: { backups: true, prioritySupport: false },
   },
   // The limits of Creator and Agency are starting points. Change them to what you want to sell.
@@ -33,7 +33,7 @@ export const PLANS = {
     tagline: 'For solo creators growing a first audience.',
     paid: true,
     displayPrice: { monthly: '₹399', annual: '' },
-    limits: { brands: 2, postsPerMonth: 60, connectedAccounts: 3 },
+    limits: { brands: 2, postsPerMonth: 60 },
     features: { backups: true, prioritySupport: false },
   },
   pro: {
@@ -43,7 +43,7 @@ export const PLANS = {
     paid: true,
     highlighted: true,
     displayPrice: { monthly: '₹899', annual: '' },
-    limits: { brands: 5, postsPerMonth: 200, connectedAccounts: 5 },
+    limits: { brands: 5, postsPerMonth: 200 },
     features: { backups: true, prioritySupport: false },
   },
   business: {
@@ -52,7 +52,7 @@ export const PLANS = {
     tagline: 'For growing businesses organising multiple brands.',
     paid: true,
     displayPrice: { monthly: '₹1,999', annual: '' },
-    limits: { brands: null, postsPerMonth: null, connectedAccounts: null },
+    limits: { brands: null, postsPerMonth: null },
     features: { backups: true, prioritySupport: false },
   },
   agency: {
@@ -61,7 +61,7 @@ export const PLANS = {
     tagline: 'For agencies running many client brands.',
     paid: true,
     displayPrice: { monthly: '₹4,999', annual: '' },
-    limits: { brands: null, postsPerMonth: null, connectedAccounts: null },
+    limits: { brands: null, postsPerMonth: null },
     features: { backups: true, prioritySupport: false },
   },
 }
@@ -70,11 +70,10 @@ export const PLANS = {
 export const LIMIT_LABELS = {
   brands: 'Brands',
   postsPerMonth: 'Posts per month',
-  connectedAccounts: 'Social profile references',
 }
 
 // "1 brand", "5 brands", "Unlimited brands".
-const SINGULAR = { brands: 'brand', postsPerMonth: 'post per month', connectedAccounts: 'profile reference' }
+const SINGULAR = { brands: 'brand', postsPerMonth: 'post per month' }
 export function limitText(key, limit) {
   const label = LIMIT_LABELS[key].toLowerCase()
   if (limit === null) return `Unlimited ${label}`
