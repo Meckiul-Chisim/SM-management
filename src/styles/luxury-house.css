@@ -329,3 +329,72 @@ button:disabled, [aria-disabled="true"], select:disabled, input:disabled { curso
    touch and keyboard; only the visible bar is removed. */
 *, html, body, .haven-sidebar, .haven-nav { scrollbar-width: none !important; -ms-overflow-style: none; }
 *::-webkit-scrollbar { display: none !important; width: 0 !important; height: 0 !important; }
+
+
+/* Mobile-first workspace navigation and touch layout */
+.mp-mobile-tabbar { 
+  padding: .45rem .35rem calc(.45rem + env(safe-area-inset-bottom));
+  min-height: calc(4.35rem + env(safe-area-inset-bottom));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  border-top: 1px solid var(--mp-line);
+  background: color-mix(in srgb, var(--mp-panel) 94%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(1.2);
+  backdrop-filter: blur(18px) saturate(1.2);
+  box-shadow: 0 -10px 30px -24px rgba(18,18,40,.3);
+}
+.mp-mobile-tab {
+  display: flex; min-width: 0; min-height: 3.35rem; flex-direction: column;
+  align-items: center; justify-content: center; gap: .18rem;
+  border: 0; border-radius: 12px; background: transparent;
+  color: var(--mp-muted); font-size: .64rem; font-weight: 650;
+  transition: color .16s ease, background .16s ease;
+}
+.mp-mobile-tab__icon { display: grid; width: 2rem; height: 1.8rem; place-items: center; }
+.mp-mobile-tab.is-active { color: var(--mp-accent-strong); background: var(--mp-accent-soft); }
+.mp-mobile-tab--create .mp-mobile-tab__icon {
+  width: 2.15rem; height: 2.15rem; margin-top: -.35rem;
+  border-radius: 11px; background: var(--mp-accent); color: white;
+  box-shadow: 0 6px 15px -9px var(--mp-accent);
+}
+.mp-mobile-tab--create { color: var(--mp-text); }
+.mp-mobile-tab.is-open { color: var(--mp-accent-strong); }
+.mp-mobile-more { bottom: calc(4.65rem + env(safe-area-inset-bottom)); max-height: min(60dvh, 26rem); overflow-y: auto; }
+@media (max-width: 767px) {
+  .haven-main { padding: 1.15rem .9rem calc(6.5rem + env(safe-area-inset-bottom)); }
+  .haven-header { padding-left: .85rem; padding-right: .85rem; }
+  .haven-page-heading { gap: .75rem; margin-bottom: 1.1rem; }
+  .haven-page-heading > div:last-child { width: 100%; }
+  .haven-page-heading > div:last-child > * { min-height: 2.75rem; }
+  .haven-page-content { min-width: 0; }
+  .haven-page-content .field { min-height: 2.8rem; font-size: 16px; }
+  .haven-metrics > li > a { min-height: 78px; gap: .6rem; padding: .75rem !important; }
+  .haven-metrics > li > a > span:first-child { width: 34px; height: 34px; }
+  .haven-week-card {
+    display: grid; grid-template-columns: repeat(7, minmax(76%, 1fr));
+    overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .haven-week-card > div { min-width: 0; min-height: 9rem; scroll-snap-align: start; }
+  .haven-week-card > div + div { border-left: 1px solid var(--mp-line); }
+  .haven-route--calendar .haven-page-content table { min-width: 0; }
+  .haven-route--calendar .haven-page-content th { padding-inline: 0; font-size: .58rem; }
+  .haven-route--calendar .haven-page-content td button { min-height: 3.6rem; }
+  .haven-route--calendar .haven-page-content td button > span:first-child { width: 1.45rem; height: 1.45rem; font-size: .65rem; }
+  .haven-route--content .stagger.grid { grid-template-columns: minmax(0, 1fr); }
+  .haven-route--content [role="group"] button { min-height: 2.65rem; }
+  .haven-page-content [role="dialog"], .haven-page-content [role="alertdialog"] {
+    width: min(calc(100vw - 1.25rem), 34rem);
+    max-height: calc(100dvh - 1.5rem - env(safe-area-inset-top));
+    overflow-y: auto; overscroll-behavior: contain;
+  }
+  input, select, textarea { scroll-margin-top: 5rem; }
+}
+@media (max-width: 380px) {
+  .mp-mobile-tab { font-size: .59rem; }
+  .haven-metrics > li > a { align-items: flex-start; }
+  .haven-metrics > li > a > span:last-child { min-width: 0; }
+  .haven-metrics > li > a > span:last-child > span:last-child { line-height: 1.25; }
+}
+@media (min-width: 768px) {
+  .mp-mobile-tabbar, .mp-mobile-more { display: none; }
+}
