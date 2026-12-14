@@ -46,6 +46,18 @@ export function workspaceReducer(state, action) {
       }
     }
 
+    // Adds the demonstration records next to the person's own content. It never replaces or
+    // changes anything they created, and does nothing if sample data is already present.
+    case 'workspace/addSample': {
+      if (countSampleRecords(state) > 0) return state
+      return {
+        ...state,
+        brands: [...action.sample.brands, ...state.brands],
+        posts: [...action.sample.posts, ...state.posts],
+        interactions: [...action.sample.interactions, ...state.interactions],
+      }
+    }
+
     case 'brand/add':
       return { ...state, brands: [action.brand, ...state.brands] }
 
