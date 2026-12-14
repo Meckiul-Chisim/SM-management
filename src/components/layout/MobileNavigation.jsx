@@ -1,5 +1,5 @@
 import { NavLink, useLocation } from 'react-router-dom'
-import { BarChart3, CalendarDays, Grid2X2, Home, MessageSquareText, Plus, Sparkles, X } from 'lucide-react'
+import { CalendarDays, Grid2X2, Home, MessageSquareText, Plus, X } from 'lucide-react'
 import { navigationItems } from '../../app/navigation.js'
 
 const primaryItems = [
