@@ -10,6 +10,7 @@ import {
   INTERACTION_STATUSES,
   PLATFORMS,
   POST_STATUSES,
+  SNIPPET_KINDS,
 } from './constants.js'
 import { DEFAULT_BRAND_COLOUR } from '../utils/colour.js'
 import { isValidDateKey, isValidDateTimeValue } from '../utils/dates.js'
@@ -132,6 +133,20 @@ export function validateIdea(input) {
       brandId: clean(input.brandId),
       platform: PLATFORMS.includes(input.platform) ? input.platform : '',
     },
+  }
+}
+
+export function validateSnippet(input) {
+  const errors = {}
+  const name = clean(input.name)
+  const body = clean(input.text)
+  if (!name) errors.name = 'Give the snippet a short name.'
+  else if (name.length > FORM_LIMITS.snippetName) errors.name = `Keep the name under ${FORM_LIMITS.snippetName} characters.`
+  if (!body) errors.text = 'Enter the text to save.'
+  else if (body.length > FORM_LIMITS.snippetText) errors.text = `Keep the text under ${FORM_LIMITS.snippetText} characters.`
+  return {
+    errors,
+    values: { name, text: body, kind: SNIPPET_KINDS.includes(input.kind) ? input.kind : 'Other' },
   }
 }
 

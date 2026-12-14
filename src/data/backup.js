@@ -61,6 +61,7 @@ export function parseBackup(text, { now = new Date() } = {}) {
       posts: data.posts.length,
       interactions: data.interactions.length,
       ideas: data.ideas.length,
+      snippets: data.snippets.length,
     },
   }
 }

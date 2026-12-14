@@ -121,6 +121,12 @@ export function workspaceReducer(state, action) {
     case 'idea/delete':
       return { ...state, ideas: (state.ideas || []).filter((idea) => idea.id !== action.id) }
 
+    case 'snippet/add':
+      return { ...state, snippets: [action.snippet, ...(state.snippets || [])] }
+
+    case 'snippet/delete':
+      return { ...state, snippets: (state.snippets || []).filter((snippet) => snippet.id !== action.id) }
+
     default:
       return state
   }

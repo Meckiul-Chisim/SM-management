@@ -33,6 +33,24 @@ function renderApp(path = '/dashboard') {
 
 const saved = () => JSON.parse(window.localStorage.getItem(STORAGE_KEY))
 
+describe('snippet library', () => {
+  it('saves a snippet and inserts it into a new post', async () => {
+    const user = userEvent.setup()
+    renderApp('/content')
+    await user.click(await screen.findByRole('button', { name: /Snippets/ }))
+    await user.type(screen.getByLabelText(/^Name/), 'Coding hashtags')
+    await user.type(screen.getByLabelText(/^Text/), '#coding #startup')
+    await user.click(screen.getByRole('button', { name: 'Save snippet' }))
+    await vi.waitFor(() => expect(saved().snippets.map((item) => item.name)).toContain('Coding hashtags'))
+
+    await user.click(screen.getAllByRole('button', { name: 'New post' })[0])
+    const dialog = await screen.findByRole('dialog')
+    await user.type(within(dialog).getByLabelText('Post text'), 'Launch day')
+    await user.selectOptions(within(dialog).getByLabelText('Insert a saved snippet'), screen.getByRole('option', { name: /Coding hashtags/ }))
+    expect(within(dialog).getByLabelText('Post text')).toHaveValue('Launch day\n\n#coding #startup')
+  })
+})
+
 describe('idea bank', () => {
   it('saves an idea and turns it into a draft post', async () => {
     const user = userEvent.setup()

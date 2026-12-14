@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom'
 import { Columns3, LayoutList, Plus, Search, Sparkles } from 'lucide-react'
 import DraftHelper from '../components/content/DraftHelper.jsx'
 import IdeaBank from '../components/content/IdeaBank.jsx'
+import SnippetLibrary from '../components/content/SnippetLibrary.jsx'
 import BoardCard from '../components/content/BoardCard.jsx'
 import PostCard from '../components/content/PostCard.jsx'
 import PostFormModal from '../components/content/PostFormModal.jsx'
@@ -26,7 +27,7 @@ import { ALL, NO_BRAND, filterPosts, sortPosts } from '../utils/filters.js'
 // can be bookmarked, and links from other pages (dashboard, brands) land on it.
 function ContentStudio() {
   useDocumentTitle('Content studio')
-  const { data, addPost, updatePost, deletePost, restorePost, duplicatePost, addIdea, deleteIdea, restoreIdea } = useWorkspace()
+  const { data, addPost, updatePost, deletePost, restorePost, duplicatePost, addIdea, deleteIdea, restoreIdea, addSnippet, deleteSnippet, restoreSnippet } = useWorkspace()
   const toast = useToast()
   const { canAdd, limitFor } = useBilling()
   const [params, setParams] = useSearchParams()
@@ -170,6 +171,8 @@ function ContentStudio() {
         })}
       />
 
+      <SnippetLibrary snippets={data.snippets} onAdd={addSnippet} onDelete={deleteSnippet} onRestore={restoreSnippet} />
+
       <DraftHelper brands={data.brands} onUseDraft={(initial) => setDialog({ initial })} />
 
       <Notice tone="info" className="mb-5">
@@ -292,6 +295,7 @@ function ContentStudio() {
           post={dialog.post && data.posts.some((item) => item.id === dialog.post.id) ? dialog.post : null}
           initial={dialog.post ? undefined : dialog.initial}
           brands={data.brands}
+          snippets={data.snippets}
           onSave={save}
           onClose={() => setDialog(null)}
         />

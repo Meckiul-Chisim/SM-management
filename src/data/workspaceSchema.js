@@ -17,6 +17,7 @@ import {
   LIMITS,
   PLATFORMS,
   POST_STATUSES,
+  SNIPPET_KINDS,
   SCHEMA_VERSION,
 } from './constants.js'
 import { DEFAULT_BRAND_COLOUR } from '../utils/colour.js'
@@ -30,7 +31,7 @@ const text = (value) => (typeof value === 'string' ? value.trim() : '')
 const isIsoDate = (value) => typeof value === 'string' && !Number.isNaN(Date.parse(value))
 
 export function createEmptyWorkspace() {
-  return { workspaceName: DEFAULT_WORKSPACE_NAME, brands: [], posts: [], interactions: [], ideas: [] }
+  return { workspaceName: DEFAULT_WORKSPACE_NAME, brands: [], posts: [], interactions: [], ideas: [], snippets: [] }
 }
 
 // Reads a record's id and makes sure it is usable and not already taken.
@@ -280,6 +281,34 @@ function normalizeIdea(input, index, seenIds, brandIds, context) {
   }
 }
 
+// A saved piece of reusable text (hashtags, a call to action, a sign-off).
+function normalizeSnippet(input, index, seenIds, context) {
+  const name = isPlainObject(input) ? text(input.name) : ''
+  const label = `Snippet ${index + 1}${name ? ` ("${name.slice(0, 40)}")` : ''}`
+  if (!isPlainObject(input)) {
+    context.errors.push(`${label} is not a valid record.`)
+    return null
+  }
+  const body = text(input.text)
+  if (!name || !body) {
+    context.errors.push(`${label}: the name or the text is missing.`)
+    return null
+  }
+  if (name.length > LIMITS.snippetName || body.length > LIMITS.snippetText) {
+    context.errors.push(`${label}: the text is too long.`)
+    return null
+  }
+  const id = readId(input, label, seenIds, context)
+  if (!id) return null
+  return {
+    id,
+    name,
+    text: body,
+    kind: SNIPPET_KINDS.includes(input.kind) ? input.kind : 'Other',
+    createdAt: isIsoDate(input.createdAt) ? input.createdAt : context.nowIso,
+  }
+}
+
 // Checks and cleans a workspace (from storage or from a backup file).
 // Returns { data, errors, warnings }. `data` is null when the whole thing is unusable.
 export function normalizeWorkspace(raw, { now = new Date() } = {}) {
@@ -298,6 +327,11 @@ export function normalizeWorkspace(raw, { now = new Date() } = {}) {
   for (const key of ['brands', 'posts', 'interactions']) {
     if (!Array.isArray(raw[key])) return unusable(`The backup is missing its "${key}" list.`)
     if (raw[key].length > LIMITS[key]) return unusable(`The backup has too many ${key} (the limit is ${LIMITS[key]}).`)
+  }
+  // "snippets" is optional for the same reason.
+  if (raw.snippets !== undefined) {
+    if (!Array.isArray(raw.snippets)) return unusable('The backup has an invalid "snippets" list.')
+    if (raw.snippets.length > LIMITS.snippets) return unusable(`The backup has too many snippets (the limit is ${LIMITS.snippets}).`)
   }
   // "ideas" arrived later than the other lists, so older backups and saved data do not have it.
   if (raw.ideas !== undefined) {
@@ -338,8 +372,13 @@ export function normalizeWorkspace(raw, { now = new Date() } = {}) {
     .map((item, index) => normalizeIdea(item, index, ideaIds, validBrandIds, context))
     .filter(Boolean)
 
+  const snippetIds = new Set()
+  const snippets = (Array.isArray(raw.snippets) ? raw.snippets : [])
+    .map((item, index) => normalizeSnippet(item, index, snippetIds, context))
+    .filter(Boolean)
+
   return {
-    data: { workspaceName, brands, posts, interactions, ideas },
+    data: { workspaceName, brands, posts, interactions, ideas, snippets },
     errors: context.errors,
     warnings: context.warnings,
   }
