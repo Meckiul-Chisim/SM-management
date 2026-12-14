@@ -74,12 +74,11 @@ function AppLayout() {
       <div className="relative z-1 min-h-screen min-w-0 pt-[4.1rem] md:pt-18 md:pl-65">
         <Header
           onQuickActions={() => setPaletteOpen(true)}
-          onMenuClick={() => setMobileNavigationOpen((open) => !open)}
-          menuExpanded={mobileNavigationOpen}
         />
         <MobileNavigation
           open={mobileNavigationOpen}
           onNavigate={() => setMobileNavigationOpen(false)}
+          onToggle={() => setMobileNavigationOpen((open) => !open)}
         />
         <MainContent>
           {notice && (
