@@ -57,3 +57,29 @@ Never expose server-only secrets in browser-prefixed variables. Use separate tes
 ## Plans
 
 Plan definitions, limits and feature flags live in `src/config/plans.js`. Server endpoints must verify entitlements using trusted subscription or admin-override records; frontend-only checks are for user experience and are not security controls.
+
+## Android app (APK)
+
+MultiPublish can also be packaged as an Android app using Capacitor. The Android wrapper loads the same locally bundled React application; it does not create a separate native rewrite.
+
+### Build an installable debug APK
+
+1. Open the repository's **Actions** tab.
+2. Select **Build Android APK**.
+3. Choose **Run workflow** on the branch you want to build.
+4. When the workflow finishes, download the **MultiPublish-Android-APK** artifact and extract it.
+5. Transfer `app-debug.apk` to your Android phone and open it. If Android asks, allow installation from that source.
+
+The APK is a sideloadable debug build for testing and direct installation. It is not a Play Store release; publishing to Google Play requires a signed release build/AAB and store setup. App data and authentication continue to use the existing Supabase project. Keep production secrets on the server; do not add service-role keys to the Android app.
+
+### Local Android development
+
+Requirements: Node.js, Android Studio, Android SDK, and a Java 21 JDK.
+
+```bash
+npm install
+npm run build
+npx cap add android
+npx cap sync android
+npx cap open android
+```
