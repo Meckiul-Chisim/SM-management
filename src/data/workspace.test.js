@@ -3,7 +3,7 @@ import { buildBackup, backupFilename, parseBackup } from './backup.js'
 import { RECOVERY_KEY, STORAGE_KEY } from './constants.js'
 import { createSampleWorkspace } from './sampleData.js'
 import { loadWorkspace, saveWorkspace } from './storage.js'
-import { validateBrand, validatePost, validateInteraction, validateIdea } from './validators.js'
+import { validateBrand, validatePost, validateInteraction, validateIdea, validateSnippet } from './validators.js'
 import { countBrandRecords, countSampleRecords, workspaceReducer } from './workspaceReducer.js'
 import { createEmptyWorkspace, normalizeWorkspace } from './workspaceSchema.js'
 
@@ -228,5 +228,47 @@ describe('idea bank', () => {
     state = workspaceReducer(state, { type: 'workspace/addSample', sample: createSampleWorkspace(NOW) })
     state = workspaceReducer(state, { type: 'workspace/removeSample' })
     expect(state.ideas).toEqual([idea])
+  })
+})
+
+describe('snippet library', () => {
+  const snippet = { id: 's1', name: 'Coding hashtags', text: '#coding #startup', kind: 'Hashtags', createdAt: NOW.toISOString() }
+
+  it('treats older data as having no snippets', () => {
+    const { data, errors } = normalizeWorkspace({ brands: [], posts: [], interactions: [] }, { now: NOW })
+    expect(errors).toEqual([])
+    expect(data.snippets).toEqual([])
+  })
+
+  it('keeps snippets through a backup and falls back to "Other" for an unknown type', () => {
+    const start = { ...createEmptyWorkspace(), snippets: [snippet, { ...snippet, id: 's2', kind: 'Weird' }] }
+    const result = parseBackup(JSON.stringify(buildBackup(start, NOW)), { now: NOW })
+    expect(result.ok).toBe(true)
+    expect(result.data.snippets.map((item) => item.kind)).toEqual(['Hashtags', 'Other'])
+    expect(result.summary.snippets).toBe(2)
+  })
+
+  it('rejects a snippet with no name or text', () => {
+    const { data, errors } = normalizeWorkspace(
+      { brands: [], posts: [], interactions: [], snippets: [{ ...snippet, name: '' }, { ...snippet, id: 's3', text: '' }, snippet] },
+      { now: NOW },
+    )
+    expect(errors).toHaveLength(2)
+    expect(data.snippets).toHaveLength(1)
+  })
+
+  it('validates form values', () => {
+    expect(validateSnippet({ name: '', text: '' }).errors).toHaveProperty('name')
+    expect(validateSnippet({ name: 'A', text: '' }).errors).toHaveProperty('text')
+    expect(validateSnippet({ name: ' A ', text: ' #x ', kind: 'Nope' }).values).toEqual({ name: 'A', text: '#x', kind: 'Other' })
+  })
+
+  it('adds and deletes, and survives sample data changes', () => {
+    let state = workspaceReducer(createEmptyWorkspace(), { type: 'snippet/add', snippet })
+    expect(state.snippets).toHaveLength(1)
+    state = workspaceReducer(state, { type: 'workspace/addSample', sample: createSampleWorkspace(NOW) })
+    state = workspaceReducer(state, { type: 'workspace/removeSample' })
+    expect(state.snippets).toEqual([snippet])
+    expect(workspaceReducer(state, { type: 'snippet/delete', id: 's1' }).snippets).toHaveLength(0)
   })
 })

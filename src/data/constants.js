@@ -4,6 +4,8 @@
 export const PLATFORMS = ['Instagram', 'Facebook', 'TikTok', 'YouTube', 'LinkedIn', 'X', 'Pinterest']
 
 export const POST_STATUSES = ['Draft', 'Ready', 'Planned', 'Published']
+// Reusable pieces of text a creator pastes into many posts.
+export const SNIPPET_KINDS = ['Hashtags', 'Call to action', 'Sign-off', 'Other']
 export const INTERACTION_STATUSES = ['Unread', 'Follow up', 'Done']
 
 // Plain-language meaning of each post status. Shown next to the status field so
@@ -44,6 +46,9 @@ export const LIMITS = {
   interactions: 5000,
   ideas: 2000,
   ideaTitle: 200,
+  snippets: 500,
+  snippetName: 80,
+  snippetText: 5000,
   importBytes: 5 * 1024 * 1024,
 }
 
@@ -59,6 +64,8 @@ export const FORM_LIMITS = {
   message: 2000,
   notes: 1000,
   ideaTitle: 140,
+  snippetName: 60,
+  snippetText: 2000,
   topic: 140,
   audience: 100,
   cta: 140,

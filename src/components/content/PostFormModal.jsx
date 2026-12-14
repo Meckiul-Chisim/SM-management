@@ -14,7 +14,7 @@ const BLANK = { title: '', caption: '', brandId: '', platform: 'Instagram', stat
 
 // Create or edit a post. `initial` pre-fills a new post (from the draft helper,
 // a repurposed post, or a calendar day). Form state resets each time it opens.
-function PostFormModal({ post, initial, brands, onSave, onClose }) {
+function PostFormModal({ post, initial, brands, snippets = [], onSave, onClose }) {
   const [form, setForm] = useState(() => ({ ...BLANK, ...(initial || {}), ...(post || {}) }))
   const [errors, setErrors] = useState({})
   const [fileError, setFileError] = useState('')
@@ -23,6 +23,12 @@ function PostFormModal({ post, initial, brands, onSave, onClose }) {
   const originalMediaId = post?.media?.id || ''
 
   const set = (name) => (event) => setForm((current) => ({ ...current, [name]: event.target.value }))
+  // Adds a saved snippet to the end of the post text, on a new line when there is already text.
+  const insertSnippet = (event) => {
+    const snippet = snippets.find((item) => item.id === event.target.value)
+    if (!snippet) return
+    setForm((current) => ({ ...current, caption: current.caption.trim() ? `${current.caption.trimEnd()}\n\n${snippet.text}` : snippet.text }))
+  }
   const guide = PLATFORM_CAPTION_GUIDE[form.platform]
   const overGuide = guide && form.caption.length > guide
 
@@ -98,6 +104,12 @@ function PostFormModal({ post, initial, brands, onSave, onClose }) {
             </span>
           }
         />
+        {snippets.length > 0 && (
+          <SelectField label="Insert a saved snippet" value="" onChange={insertSnippet}>
+            <option value="">Choose a snippet to add to the text…</option>
+            {snippets.map((snippet) => <option key={snippet.id} value={snippet.id}>{snippet.name} ({snippet.kind})</option>)}
+          </SelectField>
+        )}
         <div className="grid gap-4 sm:grid-cols-2">
           <SelectField label="Brand" value={form.brandId} onChange={set('brandId')}>
             <option value="">General workspace</option>
