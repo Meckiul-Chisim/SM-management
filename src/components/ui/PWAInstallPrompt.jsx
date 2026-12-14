@@ -4,61 +4,105 @@ import './pwa-install-prompt.css'
 
 function PWAInstallPrompt() {
   const [installPrompt, setInstallPrompt] = useState(null)
-  const [visible, setVisible] = useState(false)
+  const [modalOpen, setModalOpen] = useState(false)
+  const [installed, setInstalled] = useState(
+    window.matchMedia('(display-mode: standalone)').matches || Boolean(window.navigator.standalone),
+  )
 
   useEffect(() => {
-    if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone) return
-
     const handleBeforeInstall = (event) => {
       event.preventDefault()
       setInstallPrompt(event)
-      setVisible(true)
+    }
+
+    const handleOpenInstall = () => {
+      if (!installed) setModalOpen(true)
     }
 
     const handleInstalled = () => {
-      setVisible(false)
+      setInstalled(true)
+      setModalOpen(false)
       setInstallPrompt(null)
     }
 
     window.addEventListener('beforeinstallprompt', handleBeforeInstall)
     window.addEventListener('appinstalled', handleInstalled)
+    window.addEventListener('multipublish:open-install', handleOpenInstall)
 
     return () => {
       window.removeEventListener('beforeinstallprompt', handleBeforeInstall)
       window.removeEventListener('appinstalled', handleInstalled)
+      window.removeEventListener('multipublish:open-install', handleOpenInstall)
     }
-  }, [])
+  }, [installed])
+
+  useEffect(() => {
+    if (!modalOpen) return undefined
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') setModalOpen(false)
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [modalOpen])
 
   const handleInstall = async () => {
     if (!installPrompt) return
     await installPrompt.prompt()
     const choice = await installPrompt.userChoice
-    if (choice?.outcome === 'accepted') setVisible(false)
+    if (choice?.outcome === 'accepted') {
+      setInstalled(true)
+      setModalOpen(false)
+    }
     setInstallPrompt(null)
   }
 
-  if (!visible || !installPrompt) return null
+  if (!modalOpen || installed) return null
 
   return (
-    <aside className="pwa-install-prompt" aria-label="Install MultiPublish">
-      <div className="pwa-install-prompt__copy">
-        <span className="pwa-install-prompt__eyebrow">DESKTOP & MOBILE APP</span>
-        <strong>Install MultiPublish</strong>
-        <span>Open your workspace directly from your device.</span>
-      </div>
-      <button className="pwa-install-prompt__action" type="button" onClick={handleInstall}>
-        <Download size={16} aria-hidden="true" />
-        Install
-      </button>
-      <button
-        className="pwa-install-prompt__close"
-        type="button"
-        aria-label="Dismiss install prompt"
-        onClick={() => setVisible(false)}
+    <div
+      className="pwa-install-backdrop"
+      role="presentation"
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget) setModalOpen(false)
+      }}
+    >
+      <section
+        className="pwa-install-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="pwa-install-title"
+        aria-describedby="pwa-install-description"
       >
-        <X size={16} aria-hidden="true" />
-      </button>
-    </aside>
+        <button
+          className="pwa-install-modal__close"
+          type="button"
+          aria-label="Close install dialog"
+          onClick={() => setModalOpen(false)}
+        >
+          <X size={17} aria-hidden="true" />
+        </button>
+        <div className="pwa-install-modal__icon" aria-hidden="true">
+          <Download size={22} />
+        </div>
+        <span className="pwa-install-modal__eyebrow">MULTIPUBLISH FOR YOUR DEVICE</span>
+        <h2 id="pwa-install-title">Install MultiPublish</h2>
+        <p id="pwa-install-description">
+          Add MultiPublish to your device for quick access in its own app window.
+        </p>
+        {installPrompt ? (
+          <button className="pwa-install-modal__action" type="button" onClick={handleInstall}>
+            <Download size={16} aria-hidden="true" />
+            Install app
+          </button>
+        ) : (
+          <p className="pwa-install-modal__help">
+            { /iPhone|iPad|iPod/i.test(window.navigator.userAgent)
+              ? 'In Safari, tap Share, then choose “Add to Home Screen”.'
+              : 'If your browser supports installation, use its Install app option in the address bar or browser menu.'}
+          </p>
+        )}
+      </section>
+    </div>
   )
 }
 
