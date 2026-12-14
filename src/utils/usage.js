@@ -6,6 +6,5 @@ export function countUsage(data) {
   return {
     brands: data.brands.length,
     postsPerMonth: data.posts.filter((post) => new Date(post.createdAt) >= monthStart).length,
-    connectedAccounts: data.brands.reduce((total, brand) => total + (brand.accounts?.length || 0), 0),
   }
 }

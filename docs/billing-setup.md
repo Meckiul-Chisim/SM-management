@@ -98,9 +98,8 @@ When `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` are set, the workspace req
 
 ## Known limits (be aware)
 
-- Brand and post usage limits are currently primarily enforced in the browser. They guide normal use but are not tamper-proof server-side quotas.
-- YouTube upload entitlement and connected-account limits are checked by server endpoints using trusted subscription or admin-override records.
-- The connected-account quota refers to authenticated platform connections. Social handles saved under Brands are profile references only; YouTube is currently the only active platform connection for publishing.
+- Brand and post limits are enforced in the database as well as in the browser: a trigger on `workspaces` (migration `0006_workspace_quotas.sql`) refuses a save that would ADD brands or posts beyond the person's plan. Saves that keep or reduce the count always work, so someone over a limit after a downgrade can still edit and delete. The plan used is read from verified records only (an active manual override, or a subscription written by the payment webhook). "Posts per month" counts posts created in the current UTC month, the browser uses the local month, so the two can differ for a few hours at a month boundary. Keep the numbers in `plan_limit()` in step with `src/config/plans.js`; a test fails if they drift.
+- Social handles saved under Brands are reference notes only. MultiPublish does not connect to social accounts or publish content, so there is no connected-account quota.
 - The media storage path enforces a 50 MB per-file limit.
 - A webhook whose customer cannot be matched to an account is stored as `unmatched` in `webhook_events`
   and grants nothing. Review those rows manually.

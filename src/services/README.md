@@ -4,10 +4,10 @@ This folder contains browser-side service adapters for backend and external-plat
 communication. Keep network calls and API contracts here rather than inside page or
 UI components.
 
-The server-side API lives in `api/`. It owns privileged operations such as billing,
-subscription entitlement checks, OAuth token refresh and encrypted connected-account
-storage. Never move service-role credentials, Dodo secrets, OAuth client secrets or
-refresh tokens into browser code.
+The server-side API lives in `api/`. It owns privileged operations such as billing and
+subscription entitlement checks. Never move service-role credentials or Dodo secrets
+into browser code. (MultiPublish does not connect to social platforms, so there is no
+social sign-in or publishing code here.)
 
 When adding a new service:
 - keep credentials server-side;

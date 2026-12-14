@@ -57,7 +57,6 @@ describe('usage', () => {
     const data = createSampleWorkspace()
     const usage = countUsage(data)
     expect(usage.brands).toBe(data.brands.length)
-    expect(usage.connectedAccounts).toBe(data.brands.reduce((n, b) => n + b.accounts.length, 0))
     expect(usage.postsPerMonth).toBeGreaterThanOrEqual(0)
   })
 })

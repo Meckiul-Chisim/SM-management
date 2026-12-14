@@ -73,7 +73,7 @@ function PostFormModal({ post, initial, brands, onSave, onClose }) {
   return (
     <Modal
       title={post ? 'Edit post' : 'New post'}
-      description={cloud ? 'Posts and attached files are saved to your account. Nothing is published until you choose to upload.' : 'Posts and attached files are saved in this browser. Nothing is sent anywhere until you choose to upload.'}
+      description={cloud ? 'Posts and attached files are saved to your account. MultiPublish never posts anything to a social platform.' : 'Posts and attached files are saved in this browser. Nothing is sent anywhere until you choose to upload.'}
       onClose={close}
       wide
     >
@@ -132,7 +132,7 @@ function PostFormModal({ post, initial, brands, onSave, onClose }) {
           )}
           {fileError
             ? <p className="mt-1.5 text-xs font-medium text-danger">{fileError}</p>
-            : <p className="field-help">{uploading ? 'Uploading… keep this window open.' : cloud ? 'Stored privately in your account, up to 50 MB. A video is needed to upload to YouTube.' : 'Saved in this browser only. A video is needed to upload to YouTube.'}</p>}
+            : <p className="field-help">{uploading ? 'Uploading… keep this window open.' : cloud ? 'Stored privately in your account, up to 50 MB. ' : 'Saved in this browser only. '}</p>}
         </div>
         <div className="flex flex-col-reverse gap-2 border-t border-line pt-4 sm:flex-row sm:justify-end">
           <Button variant="secondary" onClick={close}>Cancel</Button>

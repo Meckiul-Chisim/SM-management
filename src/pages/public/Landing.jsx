@@ -1,4 +1,4 @@
-import { CalendarDays, Cloud, MessageSquareText, PanelsTopLeft, ShieldCheck, Youtube } from 'lucide-react'
+import { CalendarDays, Cloud, ImagePlus, MessageSquareText, PanelsTopLeft, StickyNote } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import ButtonLink from '../../components/ui/ButtonLink.jsx'
 import Card from '../../components/ui/Card.jsx'
@@ -7,16 +7,16 @@ import { useDocumentTitle } from '../../hooks/useDocumentTitle.js'
 const features = [
   { icon: PanelsTopLeft, title: 'Organise brands and content', text: 'Keep brand details, profile references, drafts and planning work together in one workspace.' },
   { icon: CalendarDays, title: 'Plan your content calendar', text: 'Choose dates, organise a posting rhythm and see what is coming up. A planned date is a reminder, not an automatic platform booking.' },
-  { icon: Youtube, title: 'Upload to YouTube', text: 'Connect your YouTube channel and upload a prepared video from the content studio on supported paid plans.' },
+  { icon: ImagePlus, title: 'Attach images and videos', text: 'Keep the media for each post with its draft, so everything you need to publish is in one place. Files stay in your workspace; MultiPublish never uploads them to a social platform.' },
   { icon: MessageSquareText, title: 'Track follow-ups', text: 'Log comments or messages yourself, add a due date and keep track of what still needs a reply.' },
   { icon: Cloud, title: 'Keep your workspace in sync', text: 'Sign in to save your workspace to your account and access it across devices. Media may have separate device or storage requirements.' },
-  { icon: ShieldCheck, title: 'Know what is really connected', text: 'See the difference between saved social profile details and an authenticated platform connection.' },
+  { icon: StickyNote, title: 'Profiles are notes, not connections', text: 'Save the handles you use for each brand as reference notes. MultiPublish never signs in to your social accounts.' },
 ]
 
 function Landing() {
   useDocumentTitle(
-    'Social Media Content Planner & YouTube Publishing Workspace',
-    'Organise brands, draft social content, plan a calendar, track manual engagement follow-ups and upload videos to YouTube with MultiPublish.',
+    'Social Media Content Planner & Calendar Workspace',
+    'Organise brands, draft social content, plan a calendar and track manual engagement follow-ups with MultiPublish. You publish on each platform yourself.',
     { indexable: true },
   )
 

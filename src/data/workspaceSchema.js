@@ -129,7 +129,8 @@ function readMedia(value) {
   }
 }
 
-// The result of a real YouTube upload.
+// Legacy field. Earlier versions saved a video link on a post. The app no longer creates it;
+// it is still read so existing saved records and backups are kept exactly as they were.
 const YOUTUBE_VIDEO_ID = /^[A-Za-z0-9_-]{6,20}$/
 function readYouTube(value) {
   if (!isPlainObject(value) || !YOUTUBE_VIDEO_ID.test(text(value.videoId))) return null
