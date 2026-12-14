@@ -62,7 +62,7 @@ export function WorkspaceProvider({ children }) {
           // First sign-in. If this browser already holds a workspace the person built, bring
           // their own records along; the sample records are left behind.
           const local = workspaceReducer(loadWorkspace().data, { type: 'workspace/removeSample' })
-          const hasOwnWork = local.brands.length + local.posts.length + local.interactions.length > 0
+          const hasOwnWork = local.brands.length + local.posts.length + local.interactions.length + local.ideas.length > 0
           const start = hasOwnWork ? local : createEmptyWorkspace()
           // Workspace records can be copied from this browser, but attached Blobs live
           // separately in IndexedDB. Move those files into this account's private bucket
@@ -226,6 +226,15 @@ export function WorkspaceProvider({ children }) {
     updateInteraction: (id, changes) => dispatch({ type: 'interaction/update', id, changes }),
     deleteInteraction: (id) => dispatch({ type: 'interaction/delete', id }),
     restoreInteraction: (interaction) => dispatch({ type: 'interaction/add', interaction }),
+
+    addIdea(values) {
+      const id = createId()
+      dispatch({ type: 'idea/add', idea: { ...values, id, createdAt: new Date().toISOString() } })
+      return id
+    },
+    // Also used by Undo, which passes the original idea back with its id.
+    restoreIdea: (idea) => dispatch({ type: 'idea/add', idea }),
+    deleteIdea: (id) => dispatch({ type: 'idea/delete', id }),
   }), [])
 
   const dismissNotice = useCallback(() => setNotice(null), [])

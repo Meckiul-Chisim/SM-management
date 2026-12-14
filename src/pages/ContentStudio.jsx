@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { Columns3, LayoutList, Plus, Search, Sparkles } from 'lucide-react'
 import DraftHelper from '../components/content/DraftHelper.jsx'
+import IdeaBank from '../components/content/IdeaBank.jsx'
 import BoardCard from '../components/content/BoardCard.jsx'
 import PostCard from '../components/content/PostCard.jsx'
 import PostFormModal from '../components/content/PostFormModal.jsx'
@@ -25,7 +26,7 @@ import { ALL, NO_BRAND, filterPosts, sortPosts } from '../utils/filters.js'
 // can be bookmarked, and links from other pages (dashboard, brands) land on it.
 function ContentStudio() {
   useDocumentTitle('Content studio')
-  const { data, addPost, updatePost, deletePost, restorePost, duplicatePost } = useWorkspace()
+  const { data, addPost, updatePost, deletePost, restorePost, duplicatePost, addIdea, deleteIdea, restoreIdea } = useWorkspace()
   const toast = useToast()
   const { canAdd, limitFor } = useBilling()
   const [params, setParams] = useSearchParams()
@@ -86,6 +87,8 @@ function ContentStudio() {
         return
       }
       addPost(values)
+      // A post written from an idea replaces that idea in the bank.
+      if (dialog.ideaId) deleteIdea(dialog.ideaId)
       toast.show('Post created.')
     }
     setDialog(null)
@@ -153,6 +156,18 @@ function ContentStudio() {
         title="Content studio"
         description="Create, organise and prepare content for the platforms you publish to yourself."
         actions={<Button onClick={newPost}><Plus size={17} aria-hidden="true" /> New post</Button>}
+      />
+
+      <IdeaBank
+        ideas={data.ideas}
+        brands={data.brands}
+        onAdd={addIdea}
+        onDelete={deleteIdea}
+        onRestore={restoreIdea}
+        onWrite={(idea) => setDialog({
+          ideaId: idea.id,
+          initial: { title: idea.title, caption: idea.notes, brandId: idea.brandId, ...(idea.platform ? { platform: idea.platform } : {}), status: 'Draft' },
+        })}
       />
 
       <DraftHelper brands={data.brands} onUseDraft={(initial) => setDialog({ initial })} />

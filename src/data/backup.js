@@ -60,6 +60,7 @@ export function parseBackup(text, { now = new Date() } = {}) {
       brands: data.brands.length,
       posts: data.posts.length,
       interactions: data.interactions.length,
+      ideas: data.ideas.length,
     },
   }
 }

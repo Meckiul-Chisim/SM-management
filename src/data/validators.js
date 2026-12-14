@@ -117,6 +117,24 @@ export function validateInteraction(input) {
   }
 }
 
+export function validateIdea(input) {
+  const errors = {}
+  const title = clean(input.title)
+  const notes = clean(input.notes)
+  if (!title) errors.title = 'Write the idea in a few words.'
+  else if (title.length > FORM_LIMITS.ideaTitle) errors.title = `Keep the idea under ${FORM_LIMITS.ideaTitle} characters.`
+  if (notes.length > FORM_LIMITS.notes) errors.notes = `Keep the notes under ${FORM_LIMITS.notes} characters.`
+  return {
+    errors,
+    values: {
+      title,
+      notes,
+      brandId: clean(input.brandId),
+      platform: PLATFORMS.includes(input.platform) ? input.platform : '',
+    },
+  }
+}
+
 export function validateWorkspaceName(value) {
   const name = clean(value)
   if (!name) return { error: 'Workspace name cannot be empty.', value: '' }
