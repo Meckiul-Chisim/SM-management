@@ -33,6 +33,27 @@ function renderApp(path = '/dashboard') {
 
 const saved = () => JSON.parse(window.localStorage.getItem(STORAGE_KEY))
 
+describe('YouTube details', () => {
+  it('saves tags and other details on a YouTube post', async () => {
+    const user = userEvent.setup()
+    renderApp('/content')
+    await user.click((await screen.findAllByRole('button', { name: 'New post' }))[0])
+    const dialog = await screen.findByRole('dialog')
+    expect(within(dialog).queryByText('YouTube details')).not.toBeInTheDocument()
+    await user.type(within(dialog).getByLabelText('Internal title'), 'Coding journey episode 1')
+    await user.selectOptions(within(dialog).getByLabelText('Platform'), 'YouTube')
+    expect(within(dialog).getByText('YouTube details')).toBeInTheDocument()
+    await user.type(within(dialog).getByLabelText('Tags'), 'coding, #startup')
+    await user.selectOptions(within(dialog).getByLabelText('Visibility'), 'Unlisted')
+    await user.click(within(dialog).getByRole('button', { name: 'Save post' }))
+    await vi.waitFor(() => {
+      const post = saved().posts.find((item) => item.title === 'Coding journey episode 1')
+      expect(post.details).toMatchObject({ tags: ['coding', 'startup'], visibility: 'Unlisted' })
+    })
+    expect(await screen.findByRole('button', { name: 'Copy all details' })).toBeInTheDocument()
+  })
+})
+
 describe('snippet library', () => {
   it('saves a snippet and inserts it into a new post', async () => {
     const user = userEvent.setup()

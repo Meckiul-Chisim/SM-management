@@ -20,6 +20,7 @@ import { countUsage } from '../utils/usage.js'
 import { useToast } from '../hooks/useToast.js'
 import { useWorkspace } from '../hooks/useWorkspace.js'
 import { copyText } from '../utils/clipboard.js'
+import { formatDetails } from '../data/postDetails.js'
 import { isValidDateKey } from '../utils/dates.js'
 import { ALL, NO_BRAND, filterPosts, sortPosts } from '../utils/filters.js'
 
@@ -35,6 +36,7 @@ function ContentStudio() {
   const [dialog, setDialog] = useState(null)
   const [deleting, setDeleting] = useState(null)
   const [copiedId, setCopiedId] = useState('')
+  const [copiedDetailsId, setCopiedDetailsId] = useState('')
 
   const filters = {
     search: params.get('search') || '',
@@ -126,6 +128,17 @@ function ContentStudio() {
       window.setTimeout(() => setCopiedId((current) => (current === post.id ? '' : current)), 1800)
     } else {
       toast.show('Copy is not available here. Open the post and copy the text manually.', 'error')
+    }
+  }
+
+  // Title, description and every YouTube detail as one block of text to paste into YouTube Studio.
+  async function copyDetails(post) {
+    const ok = await copyText(formatDetails(post))
+    if (ok) {
+      setCopiedDetailsId(post.id)
+      window.setTimeout(() => setCopiedDetailsId((current) => (current === post.id ? '' : current)), 1800)
+    } else {
+      toast.show('Copy is not available here. Open the post and copy the details manually.', 'error')
     }
   }
 
@@ -266,7 +279,9 @@ function ContentStudio() {
                 post={post}
                 brand={data.brands.find((item) => item.id === post.brandId)}
                 copied={copiedId === post.id}
+                copiedDetails={copiedDetailsId === post.id}
                 onCopy={() => copy(post)}
+                onCopyDetails={() => copyDetails(post)}
                 onEdit={() => setDialog({ post })}
                 onRepurpose={() => repurpose(post)}
                 onDuplicate={() => duplicate(post)}

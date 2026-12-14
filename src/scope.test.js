@@ -31,6 +31,7 @@ const MISLEADING = [
   /connected accounts?\b/i,
   /publish(es|ing)? automatically/i,
   /oauth/i,
+  /until you choose to upload/i,
 ]
 
 describe('product scope', () => {
