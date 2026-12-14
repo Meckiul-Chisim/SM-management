@@ -1,4 +1,4 @@
-import { Command, Menu, Search, X } from 'lucide-react'
+import { Command, Download, Menu, Search, X } from 'lucide-react'
 import { useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import IconButton from '../ui/IconButton.jsx'
@@ -26,6 +26,7 @@ function Header({ onMenuClick, menuExpanded, onQuickActions }) {
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false)
   const [query, setQuery] = useState('')
   const initial = (data.workspaceName || 'M').trim().slice(0, 1).toUpperCase()
+  const installedApp = window.matchMedia('(display-mode: standalone)').matches || Boolean(window.navigator.standalone)
 
   function submitSearch(event) {
     event.preventDefault()
@@ -89,6 +90,17 @@ function Header({ onMenuClick, menuExpanded, onQuickActions }) {
           </IconButton>
         )}
         <IconButton label="Quick actions (Ctrl+K)" onClick={onQuickActions} className="hidden sm:inline-flex"><Command size={18} aria-hidden="true" /></IconButton>
+        {!installedApp && (
+          <button
+            type="button"
+            onClick={() => window.dispatchEvent(new Event('multipublish:open-install'))}
+            className="inline-flex h-9 items-center justify-center gap-2 rounded-lg border border-line bg-surface px-3 text-xs font-semibold text-ink transition-colors hover:bg-surface-muted"
+            aria-label="Install MultiPublish"
+          >
+            <Download size={16} aria-hidden="true" />
+            <span className="hidden sm:inline">Install</span>
+          </button>
+        )}
         <ThemeToggle />
         <button
           type="button"
