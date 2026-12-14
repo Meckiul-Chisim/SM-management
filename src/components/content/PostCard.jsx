@@ -1,4 +1,4 @@
-import { Check, Copy, CopyPlus, Layers, Paperclip, Pencil, Trash2 } from 'lucide-react'
+import { Check, ClipboardList, Copy, CopyPlus, Layers, Paperclip, Pencil, Trash2 } from 'lucide-react'
 import Button from '../ui/Button.jsx'
 import Card from '../ui/Card.jsx'
 import Badge from '../ui/Badge.jsx'
@@ -8,7 +8,7 @@ import { formatDateTime } from '../../utils/dates.js'
 
 // One post. The status can be changed right here; moving to Planned without a date
 // opens the editor so a date can be chosen (a plan always needs a date).
-function PostCard({ post, brand, copied, highlighted, onCopy, onEdit, onRepurpose, onDuplicate, onDelete, onStatusChange }) {
+function PostCard({ post, brand, copied, copiedDetails, highlighted, onCopy, onCopyDetails, onEdit, onRepurpose, onDuplicate, onDelete, onStatusChange }) {
   return (
     <Card
       as="article"
@@ -41,6 +41,17 @@ function PostCard({ post, brand, copied, highlighted, onCopy, onEdit, onRepurpos
 
       <p className="mt-4 line-clamp-4 whitespace-pre-wrap text-sm leading-6 text-muted">{post.caption || 'No text yet.'}</p>
 
+      {post.platform === 'YouTube' && post.details && (
+        <p className="mt-3 text-xs leading-5 text-muted">
+          {[
+            post.details.tags?.length ? `${post.details.tags.length} ${post.details.tags.length === 1 ? 'tag' : 'tags'}` : '',
+            post.details.visibility,
+            post.details.category,
+            post.details.chapters ? 'chapters' : '',
+          ].filter(Boolean).join(' · ') || 'YouTube details saved'}
+        </p>
+      )}
+
       {post.media && (
         <p className="mt-3 flex items-center gap-1.5 text-xs text-muted">
           <Paperclip size={13} aria-hidden="true" className="shrink-0" />
@@ -64,6 +75,12 @@ function PostCard({ post, brand, copied, highlighted, onCopy, onEdit, onRepurpos
             {copied ? <Check size={15} aria-hidden="true" /> : <Copy size={15} aria-hidden="true" />}
             {copied ? 'Copied' : 'Copy text'}
           </Button>
+          {post.platform === 'YouTube' && (
+            <Button variant="ghost" size="sm" onClick={onCopyDetails}>
+              {copiedDetails ? <Check size={15} aria-hidden="true" /> : <ClipboardList size={15} aria-hidden="true" />}
+              {copiedDetails ? 'Copied' : 'Copy all details'}
+            </Button>
+          )}
           <Button variant="ghost" size="sm" onClick={onEdit}><Pencil size={15} aria-hidden="true" /> Edit</Button>
           <Button variant="ghost" size="sm" onClick={onRepurpose}><Layers size={15} aria-hidden="true" /> Repurpose</Button>
           <Button variant="ghost" size="sm" onClick={onDuplicate}><CopyPlus size={15} aria-hidden="true" /> Duplicate</Button>

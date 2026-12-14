@@ -5,6 +5,15 @@ import { SelectField, TextField, TextareaField } from '../ui/Field.jsx'
 import Modal from '../ui/Modal.jsx'
 import { PLATFORMS, PLATFORM_CAPTION_GUIDE, POST_STATUSES, POST_STATUS_HELP } from '../../data/constants.js'
 import { hasErrors, validatePost } from '../../data/validators.js'
+import {
+  TAGS_GUIDE,
+  YOUTUBE_AUDIENCE,
+  YOUTUBE_CATEGORIES,
+  YOUTUBE_COMMENTS,
+  YOUTUBE_VISIBILITY,
+  parseTags,
+  tagsLength,
+} from '../../data/postDetails.js'
 import { deleteMediaFile, isCloudMedia, saveMediaFile } from '../../services/mediaStore.js'
 import { createId } from '../../utils/id.js'
 
@@ -15,7 +24,11 @@ const BLANK = { title: '', caption: '', brandId: '', platform: 'Instagram', stat
 // Create or edit a post. `initial` pre-fills a new post (from the draft helper,
 // a repurposed post, or a calendar day). Form state resets each time it opens.
 function PostFormModal({ post, initial, brands, snippets = [], onSave, onClose }) {
-  const [form, setForm] = useState(() => ({ ...BLANK, ...(initial || {}), ...(post || {}) }))
+  const [form, setForm] = useState(() => {
+    const start = { ...BLANK, ...(initial || {}), ...(post || {}) }
+    // Tags are edited as one comma-separated line and split again when saving.
+    return { ...start, details: { ...(start.details || {}), tags: (start.details?.tags || []).join(', ') } }
+  })
   const [errors, setErrors] = useState({})
   const [fileError, setFileError] = useState('')
   const [uploading, setUploading] = useState(false)
@@ -23,6 +36,9 @@ function PostFormModal({ post, initial, brands, snippets = [], onSave, onClose }
   const originalMediaId = post?.media?.id || ''
 
   const set = (name) => (event) => setForm((current) => ({ ...current, [name]: event.target.value }))
+  const setDetail = (name) => (event) => setForm((current) => ({ ...current, details: { ...current.details, [name]: event.target.value } }))
+  const isYouTube = form.platform === 'YouTube'
+  const tagCount = tagsLength(parseTags(form.details.tags))
   // Adds a saved snippet to the end of the post text, on a new line when there is already text.
   const insertSnippet = (event) => {
     const snippet = snippets.find((item) => item.id === event.target.value)
@@ -68,7 +84,7 @@ function PostFormModal({ post, initial, brands, snippets = [], onSave, onClose }
 
   function submit(event) {
     event.preventDefault()
-    const result = validatePost(form)
+    const result = validatePost({ ...form, details: form.details })
     setErrors(result.errors)
     if (hasErrors(result.errors)) return
     // A replaced or removed attachment no longer needs its stored file.
@@ -79,7 +95,7 @@ function PostFormModal({ post, initial, brands, snippets = [], onSave, onClose }
   return (
     <Modal
       title={post ? 'Edit post' : 'New post'}
-      description={cloud ? 'Posts and attached files are saved to your account. MultiPublish never posts anything to a social platform.' : 'Posts and attached files are saved in this browser. Nothing is sent anywhere until you choose to upload.'}
+      description={cloud ? 'Posts and attached files are saved to your account. MultiPublish never posts anything to a social platform.' : 'Posts and attached files are saved in this browser. MultiPublish never posts anything to a social platform.'}
       onClose={close}
       wide
     >
@@ -93,7 +109,7 @@ function PostFormModal({ post, initial, brands, snippets = [], onSave, onClose }
           placeholder="e.g. Behind the scenes, launch teaser"
         />
         <TextareaField
-          label="Post text"
+          label={isYouTube ? 'Description' : 'Post text'}
           value={form.caption}
           error={errors.caption}
           onChange={set('caption')}
@@ -131,6 +147,50 @@ function PostFormModal({ post, initial, brands, snippets = [], onSave, onClose }
             hint="Shown on the calendar. It is a plan only; nothing is posted for you."
           />
         </div>
+        {isYouTube && (
+          <fieldset className="space-y-4 rounded-xl border border-line p-4">
+            <legend className="px-1 text-sm font-semibold text-ink">YouTube details</legend>
+            <p className="text-xs leading-5 text-muted">
+              Notes to prepare before you post. The title above and the description are used as they are. Nothing here is sent to YouTube: copy it into YouTube Studio yourself.
+            </p>
+            <TextField
+              label="Tags"
+              value={form.details.tags}
+              onChange={setDetail('tags')}
+              placeholder="coding, startup, build in public"
+              hint={<span className={tagCount > TAGS_GUIDE ? 'font-semibold text-warning' : undefined}>{tagCount} of about {TAGS_GUIDE} characters · separate tags with commas</span>}
+            />
+            <div className="grid gap-4 sm:grid-cols-2">
+              <SelectField label="Visibility" value={form.details.visibility || ''} onChange={setDetail('visibility')}>
+                <option value="">Not decided</option>
+                {YOUTUBE_VISIBILITY.map((item) => <option key={item} value={item}>{item}</option>)}
+              </SelectField>
+              <SelectField label="Category" value={form.details.category || ''} onChange={setDetail('category')}>
+                <option value="">Not decided</option>
+                {YOUTUBE_CATEGORIES.map((item) => <option key={item} value={item}>{item}</option>)}
+              </SelectField>
+              <SelectField label="Audience" value={form.details.audience || ''} onChange={setDetail('audience')} hint="YouTube asks this for every video.">
+                <option value="">Not decided</option>
+                {YOUTUBE_AUDIENCE.map((item) => <option key={item} value={item}>{item}</option>)}
+              </SelectField>
+              <SelectField label="Comments" value={form.details.comments || ''} onChange={setDetail('comments')}>
+                <option value="">Not decided</option>
+                {YOUTUBE_COMMENTS.map((item) => <option key={item} value={item}>{item}</option>)}
+              </SelectField>
+              <TextField label="Playlist" value={form.details.playlist || ''} onChange={setDetail('playlist')} placeholder="e.g. Coding journey" />
+              <TextField label="Video language" value={form.details.language || ''} onChange={setDetail('language')} placeholder="e.g. English" />
+            </div>
+            <TextareaField
+              label="Chapters"
+              value={form.details.chapters || ''}
+              onChange={setDetail('chapters')}
+              placeholder={'0:00 Intro\n1:30 Setting up the project'}
+              hint="YouTube needs the first chapter at 0:00 and at least three chapters."
+            />
+            <TextareaField label="Pinned comment" value={form.details.pinnedComment || ''} onChange={setDetail('pinnedComment')} placeholder="A comment to pin under the video" />
+            {errors.details && <p className="text-xs font-medium text-danger">{errors.details}</p>}
+          </fieldset>
+        )}
         <div>
           <span className="field-label">Video or image (optional)</span>
           {form.media ? (
