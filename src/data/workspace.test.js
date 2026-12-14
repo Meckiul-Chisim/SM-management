@@ -3,7 +3,7 @@ import { buildBackup, backupFilename, parseBackup } from './backup.js'
 import { RECOVERY_KEY, STORAGE_KEY } from './constants.js'
 import { createSampleWorkspace } from './sampleData.js'
 import { loadWorkspace, saveWorkspace } from './storage.js'
-import { validateBrand, validatePost, validateInteraction } from './validators.js'
+import { validateBrand, validatePost, validateInteraction, validateIdea } from './validators.js'
 import { countBrandRecords, countSampleRecords, workspaceReducer } from './workspaceReducer.js'
 import { createEmptyWorkspace, normalizeWorkspace } from './workspaceSchema.js'
 
@@ -173,5 +173,60 @@ describe('optional sample data', () => {
     expect(workspaceReducer(once, { type: 'workspace/addSample', sample: createSampleWorkspace() })).toBe(once)
     const removed = workspaceReducer(once, { type: 'workspace/removeSample' })
     expect(removed.brands.map((b) => b.id)).toEqual(['mine'])
+  })
+})
+
+describe('idea bank', () => {
+  const idea = { id: 'i1', title: 'Reel: weekly planning', notes: 'hook first', brandId: '', platform: 'Instagram', createdAt: NOW.toISOString() }
+
+  it('treats a workspace saved before ideas existed as having none', () => {
+    const { data, errors } = normalizeWorkspace({ brands: [], posts: [], interactions: [] }, { now: NOW })
+    expect(errors).toEqual([])
+    expect(data.ideas).toEqual([])
+  })
+
+  it('keeps ideas through a backup export and import', () => {
+    const start = { ...createEmptyWorkspace(), ideas: [idea] }
+    const result = parseBackup(JSON.stringify(buildBackup(start, NOW)), { now: NOW })
+    expect(result.ok).toBe(true)
+    expect(result.data.ideas).toEqual([idea])
+    expect(result.summary.ideas).toBe(1)
+  })
+
+  it('rejects an idea without a title and repairs a missing brand', () => {
+    const { data, errors, warnings } = normalizeWorkspace(
+      { brands: [], posts: [], interactions: [], ideas: [{ ...idea, id: 'i2', title: '' }, { ...idea, brandId: 'gone', platform: 'Nope' }] },
+      { now: NOW },
+    )
+    expect(errors.some((message) => message.includes('title is missing'))).toBe(true)
+    expect(data.ideas).toHaveLength(1)
+    expect(data.ideas[0].brandId).toBe('')
+    expect(data.ideas[0].platform).toBe('')
+    expect(warnings.some((message) => message.includes('brand no longer exists'))).toBe(true)
+  })
+
+  it('validates the form values', () => {
+    expect(validateIdea({ title: '  ' }).errors.title).toBeTruthy()
+    const ok = validateIdea({ title: ' Idea ', notes: '', brandId: 'b', platform: 'Mastodon' })
+    expect(ok.errors).toEqual({})
+    expect(ok.values).toEqual({ title: 'Idea', notes: '', brandId: 'b', platform: '' })
+  })
+
+  it('adds, deletes and detaches ideas with their brand', () => {
+    let state = { ...createEmptyWorkspace(), brands: [{ id: 'b1', name: 'B' }] }
+    state = workspaceReducer(state, { type: 'idea/add', idea: { ...idea, brandId: 'b1' } })
+    expect(state.ideas).toHaveLength(1)
+    const kept = workspaceReducer(state, { type: 'brand/delete', id: 'b1' })
+    expect(kept.ideas[0].brandId).toBe('')
+    const removed = workspaceReducer(state, { type: 'brand/delete', id: 'b1', removeRecords: true })
+    expect(removed.ideas).toHaveLength(0)
+    expect(workspaceReducer(state, { type: 'idea/delete', id: 'i1' }).ideas).toHaveLength(0)
+  })
+
+  it('is untouched by adding or removing sample data', () => {
+    let state = { ...createEmptyWorkspace(), ideas: [idea] }
+    state = workspaceReducer(state, { type: 'workspace/addSample', sample: createSampleWorkspace(NOW) })
+    state = workspaceReducer(state, { type: 'workspace/removeSample' })
+    expect(state.ideas).toEqual([idea])
   })
 })

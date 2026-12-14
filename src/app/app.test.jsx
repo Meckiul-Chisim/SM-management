@@ -33,6 +33,27 @@ function renderApp(path = '/dashboard') {
 
 const saved = () => JSON.parse(window.localStorage.getItem(STORAGE_KEY))
 
+describe('idea bank', () => {
+  it('saves an idea and turns it into a draft post', async () => {
+    const user = userEvent.setup()
+    renderApp('/content')
+    await user.click(await screen.findByRole('button', { name: /Idea bank/ }))
+    await user.type(screen.getByLabelText(/^Idea/), 'Reel: planning a week')
+    await user.click(screen.getByRole('button', { name: 'Add idea' }))
+    expect(await screen.findByText('Reel: planning a week')).toBeInTheDocument()
+    await vi.waitFor(() => expect(saved().ideas.map((item) => item.title)).toContain('Reel: planning a week'))
+
+    const postsBefore = saved().posts.length
+    await user.click(screen.getByRole('button', { name: /Write it/ }))
+    const dialog = await screen.findByRole('dialog')
+    expect(within(dialog).getByLabelText('Internal title')).toHaveValue('Reel: planning a week')
+    await user.click(within(dialog).getByRole('button', { name: 'Save post' }))
+    await vi.waitFor(() => expect(saved().posts.length).toBe(postsBefore + 1))
+    // The idea leaves the bank once it has become a post.
+    await vi.waitFor(() => expect(saved().ideas).toHaveLength(0))
+  })
+})
+
 describe('navigation', () => {
   it('opens each page from the sidebar and sets the tab title', async () => {
     const user = userEvent.setup()

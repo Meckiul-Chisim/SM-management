@@ -42,6 +42,8 @@ export const LIMITS = {
   brands: 200,
   posts: 5000,
   interactions: 5000,
+  ideas: 2000,
+  ideaTitle: 200,
   importBytes: 5 * 1024 * 1024,
 }
 
@@ -56,6 +58,7 @@ export const FORM_LIMITS = {
   person: 100,
   message: 2000,
   notes: 1000,
+  ideaTitle: 140,
   topic: 140,
   audience: 100,
   cta: 140,

@@ -80,6 +80,10 @@ export function workspaceReducer(state, action) {
         interactions: action.removeRecords
           ? state.interactions.filter((item) => item.brandId !== action.id)
           : state.interactions.map(detach),
+        // `|| []` keeps states created before ideas existed working.
+        ideas: action.removeRecords
+          ? (state.ideas || []).filter((idea) => idea.brandId !== action.id)
+          : (state.ideas || []).map(detach),
       }
     }
 
@@ -110,6 +114,12 @@ export function workspaceReducer(state, action) {
 
     case 'interaction/delete':
       return { ...state, interactions: state.interactions.filter((item) => item.id !== action.id) }
+
+    case 'idea/add':
+      return { ...state, ideas: [action.idea, ...(state.ideas || [])] }
+
+    case 'idea/delete':
+      return { ...state, ideas: (state.ideas || []).filter((idea) => idea.id !== action.id) }
 
     default:
       return state

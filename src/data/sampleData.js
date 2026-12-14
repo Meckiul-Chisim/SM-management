@@ -133,5 +133,7 @@ export function createSampleWorkspace(now = new Date()) {
         isSample: true,
       },
     ],
+    // Ideas are never part of the sample data; they are always the person's own.
+    ideas: [],
   }
 }

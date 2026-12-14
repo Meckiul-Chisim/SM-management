@@ -30,7 +30,7 @@ const text = (value) => (typeof value === 'string' ? value.trim() : '')
 const isIsoDate = (value) => typeof value === 'string' && !Number.isNaN(Date.parse(value))
 
 export function createEmptyWorkspace() {
-  return { workspaceName: DEFAULT_WORKSPACE_NAME, brands: [], posts: [], interactions: [] }
+  return { workspaceName: DEFAULT_WORKSPACE_NAME, brands: [], posts: [], interactions: [], ideas: [] }
 }
 
 // Reads a record's id and makes sure it is usable and not already taken.
@@ -250,6 +250,36 @@ function normalizeInteraction(input, index, seenIds, brandIds, context) {
   }
 }
 
+// A saved content idea. Ideas are quick notes (not posts), so only a title is required.
+// `platform` is optional: an empty string means "not decided yet".
+function normalizeIdea(input, index, seenIds, brandIds, context) {
+  const title = isPlainObject(input) ? text(input.title) : ''
+  const label = `Idea ${index + 1}${title ? ` ("${title.slice(0, 40)}")` : ''}`
+  if (!isPlainObject(input)) {
+    context.errors.push(`${label} is not a valid record.`)
+    return null
+  }
+  const notes = text(input.notes)
+  if (!title) {
+    context.errors.push(`${label}: the title is missing.`)
+    return null
+  }
+  if (title.length > LIMITS.ideaTitle || notes.length > LIMITS.notes) {
+    context.errors.push(`${label}: the text is too long.`)
+    return null
+  }
+  const id = readId(input, label, seenIds, context)
+  if (!id) return null
+  return {
+    id,
+    title,
+    notes,
+    brandId: readBrandId(input, label, brandIds, context),
+    platform: PLATFORMS.includes(input.platform) ? input.platform : '',
+    createdAt: isIsoDate(input.createdAt) ? input.createdAt : context.nowIso,
+  }
+}
+
 // Checks and cleans a workspace (from storage or from a backup file).
 // Returns { data, errors, warnings }. `data` is null when the whole thing is unusable.
 export function normalizeWorkspace(raw, { now = new Date() } = {}) {
@@ -268,6 +298,11 @@ export function normalizeWorkspace(raw, { now = new Date() } = {}) {
   for (const key of ['brands', 'posts', 'interactions']) {
     if (!Array.isArray(raw[key])) return unusable(`The backup is missing its "${key}" list.`)
     if (raw[key].length > LIMITS[key]) return unusable(`The backup has too many ${key} (the limit is ${LIMITS[key]}).`)
+  }
+  // "ideas" arrived later than the other lists, so older backups and saved data do not have it.
+  if (raw.ideas !== undefined) {
+    if (!Array.isArray(raw.ideas)) return unusable('The backup has an invalid "ideas" list.')
+    if (raw.ideas.length > LIMITS.ideas) return unusable(`The backup has too many ideas (the limit is ${LIMITS.ideas}).`)
   }
 
   const context = { errors: [], warnings: [], nowIso: now.toISOString() }
@@ -298,8 +333,13 @@ export function normalizeWorkspace(raw, { now = new Date() } = {}) {
     .map((item, index) => normalizeInteraction(item, index, interactionIds, validBrandIds, context))
     .filter(Boolean)
 
+  const ideaIds = new Set()
+  const ideas = (Array.isArray(raw.ideas) ? raw.ideas : [])
+    .map((item, index) => normalizeIdea(item, index, ideaIds, validBrandIds, context))
+    .filter(Boolean)
+
   return {
-    data: { workspaceName, brands, posts, interactions },
+    data: { workspaceName, brands, posts, interactions, ideas },
     errors: context.errors,
     warnings: context.warnings,
   }
