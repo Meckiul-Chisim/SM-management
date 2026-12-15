@@ -8,8 +8,8 @@ export const NO_BRAND = 'none'
 const matchesBrand = (record, brandId) =>
   brandId === ALL || (brandId === NO_BRAND ? !record.brandId : record.brandId === brandId)
 
-// Search looks at the title, text, platform and brand name, ignoring case.
-export function filterPosts(posts, { search = '', brandId = ALL, platform = ALL, status = ALL } = {}, brands = []) {
+// Search looks at the title, text, platform, brand name and tags, ignoring case.
+export function filterPosts(posts, { search = '', brandId = ALL, platform = ALL, status = ALL, tag = ALL } = {}, brands = []) {
   const query = search.trim().toLowerCase()
   const brandNames = new Map(brands.map((brand) => [brand.id, brand.name.toLowerCase()]))
 
@@ -17,8 +17,9 @@ export function filterPosts(posts, { search = '', brandId = ALL, platform = ALL,
     if (!matchesBrand(post, brandId)) return false
     if (platform !== ALL && post.platform !== platform) return false
     if (status !== ALL && post.status !== status) return false
+    if (tag !== ALL && !(post.tags || []).some((item) => item.toLowerCase() === tag.toLowerCase())) return false
     if (!query) return true
-    const haystack = [post.title, post.caption, post.platform, brandNames.get(post.brandId) || '']
+    const haystack = [post.title, post.caption, post.platform, brandNames.get(post.brandId) || '', ...(post.tags || [])]
       .join(' ')
       .toLowerCase()
     return haystack.includes(query)
@@ -44,4 +45,18 @@ export function sortPosts(posts) {
     if (b.scheduledAt) return 1
     return (b.updatedAt || '').localeCompare(a.updatedAt || '')
   })
+}
+
+// Every tag used on a post, most used first (ties alphabetical), for the filter and quick-add chips.
+export function collectTags(posts) {
+  const counts = new Map()
+  for (const post of posts) {
+    for (const tag of post.tags || []) {
+      const key = tag.toLowerCase()
+      const entry = counts.get(key) || { tag, count: 0 }
+      entry.count += 1
+      counts.set(key, entry)
+    }
+  }
+  return [...counts.values()].sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag)).map((entry) => entry.tag)
 }

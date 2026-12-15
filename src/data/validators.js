@@ -14,7 +14,7 @@ import {
 } from './constants.js'
 import { DEFAULT_BRAND_COLOUR } from '../utils/colour.js'
 import { checklistProblem, cleanChecklist } from './postChecklist.js'
-import { cleanDetails, tooLong } from './postDetails.js'
+import { cleanDetails, cleanTags, tagsProblem, tooLong } from './postDetails.js'
 import { isValidDateKey, isValidDateTimeValue } from '../utils/dates.js'
 
 const HEX_COLOUR = /^#[0-9a-f]{6}$/i
@@ -69,6 +69,9 @@ export function validatePost(input) {
   if (!PLATFORMS.includes(input.platform)) errors.platform = 'Choose a platform.'
   if (!POST_STATUSES.includes(input.status)) errors.status = 'Choose a status.'
 
+  const tagsError = tagsProblem(input.tags)
+  if (tagsError) errors.tags = tagsError
+
   const checklistError = checklistProblem(input.checklist)
   if (checklistError) errors.checklist = checklistError
 
@@ -94,6 +97,7 @@ export function validatePost(input) {
       scheduledAt,
       // Only included when the form touched the attachment (null removes it).
       ...(input.media !== undefined ? { media: input.media } : {}),
+      ...(input.tags !== undefined ? { tags: cleanTags(input.tags) } : {}),
       ...(input.checklist !== undefined ? { checklist: cleanChecklist(input.checklist) } : {}),
       // Details belong to YouTube posts only; switching a post to another platform clears them.
       ...(input.platform === 'YouTube' || input.details ? { details: input.platform === 'YouTube' ? cleanDetails(input.details) : null } : {}),
