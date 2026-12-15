@@ -24,11 +24,11 @@ const BLANK = { title: '', caption: '', brandId: '', platform: 'Instagram', stat
 
 // Create or edit a post. `initial` pre-fills a new post (from the draft helper,
 // a repurposed post, or a calendar day). Form state resets each time it opens.
-function PostFormModal({ post, initial, brands, snippets = [], onSave, onClose }) {
+function PostFormModal({ post, initial, brands, snippets = [], knownTags = [], onSave, onClose }) {
   const [form, setForm] = useState(() => {
     const start = { ...BLANK, ...(initial || {}), ...(post || {}) }
     // Tags are edited as one comma-separated line and split again when saving.
-    return { ...start, details: { ...(start.details || {}), tags: (start.details?.tags || []).join(', ') } }
+    return { ...start, tags: (start.tags || []).join(', '), details: start.details || {} }
   })
   const [errors, setErrors] = useState({})
   const [fileError, setFileError] = useState('')
@@ -48,7 +48,11 @@ function PostFormModal({ post, initial, brands, snippets = [], onSave, onClose }
     const fresh = suggestedSteps(form.platform).filter((text) => !have.has(text.toLowerCase()))
     setChecklist([...checklist, ...fresh.map((text) => ({ text, done: false }))].slice(0, CHECKLIST_LIMITS.items))
   }
-  const tagCount = tagsLength(parseTags(form.details.tags))
+  const currentTags = parseTags(form.tags)
+  const tagCount = tagsLength(currentTags)
+  // Tags already used on other posts that are not on this one yet, offered as one-click chips.
+  const suggestedTags = knownTags.filter((tag) => !currentTags.some((item) => item.toLowerCase() === tag.toLowerCase())).slice(0, 12)
+  const addTag = (tag) => setForm((current) => ({ ...current, tags: [...parseTags(current.tags), tag].join(', ') }))
   // Adds a saved snippet to the end of the post text, on a new line when there is already text.
   const insertSnippet = (event) => {
     const snippet = snippets.find((item) => item.id === event.target.value)
@@ -94,7 +98,7 @@ function PostFormModal({ post, initial, brands, snippets = [], onSave, onClose }
 
   function submit(event) {
     event.preventDefault()
-    const result = validatePost({ ...form, details: form.details, checklist: form.checklist })
+    const result = validatePost({ ...form, tags: form.tags, details: form.details, checklist: form.checklist })
     setErrors(result.errors)
     if (hasErrors(result.errors)) return
     // A replaced or removed attachment no longer needs its stored file.
@@ -163,13 +167,6 @@ function PostFormModal({ post, initial, brands, snippets = [], onSave, onClose }
             <p className="text-xs leading-5 text-muted">
               Notes to prepare before you post. The title above and the description are used as they are. Nothing here is sent to YouTube: copy it into YouTube Studio yourself.
             </p>
-            <TextField
-              label="Tags"
-              value={form.details.tags}
-              onChange={setDetail('tags')}
-              placeholder="coding, startup, build in public"
-              hint={<span className={tagCount > TAGS_GUIDE ? 'font-semibold text-warning' : undefined}>{tagCount} of about {TAGS_GUIDE} characters · separate tags with commas</span>}
-            />
             <div className="grid gap-4 sm:grid-cols-2">
               <SelectField label="Visibility" value={form.details.visibility || ''} onChange={setDetail('visibility')}>
                 <option value="">Not decided</option>
@@ -201,6 +198,34 @@ function PostFormModal({ post, initial, brands, snippets = [], onSave, onClose }
             {errors.details && <p className="text-xs font-medium text-danger">{errors.details}</p>}
           </fieldset>
         )}
+        <div>
+          <TextField
+            label="Tags (optional)"
+            value={form.tags}
+            error={errors.tags}
+            onChange={set('tags')}
+            placeholder="launch, behind the scenes, tutorial"
+            hint={isYouTube
+              ? <span className={tagCount > TAGS_GUIDE ? 'font-semibold text-warning' : undefined}>Also used as the video tags · {tagCount} of about {TAGS_GUIDE} characters · separate with commas</span>
+              : 'Separate tags with commas. Use them to group posts and filter the list.'}
+          />
+          {suggestedTags.length > 0 && (
+            <div className="mt-2 flex flex-wrap items-center gap-1.5" aria-label="Your existing tags">
+              <span className="text-xs text-muted">Your tags:</span>
+              {suggestedTags.map((tag) => (
+                <button
+                  key={tag}
+                  type="button"
+                  onClick={() => addTag(tag)}
+                  aria-label={`Add tag ${tag}`}
+                  className="rounded-full border border-line bg-surface px-2.5 py-1 text-xs text-ink hover:border-brand-700 focus-visible:outline-2 focus-visible:outline-brand-700"
+                >
+                  #{tag}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
         <fieldset className="space-y-3 rounded-xl border border-line p-4">
           <legend className="px-1 text-sm font-semibold text-ink">Before you post</legend>
           <p className="text-xs leading-5 text-muted">Your own checklist for this post. Tick steps here or on the post card.</p>

@@ -22,7 +22,7 @@ import { useWorkspace } from '../hooks/useWorkspace.js'
 import { copyText } from '../utils/clipboard.js'
 import { formatDetails } from '../data/postDetails.js'
 import { isValidDateKey } from '../utils/dates.js'
-import { ALL, NO_BRAND, filterPosts, sortPosts } from '../utils/filters.js'
+import { ALL, NO_BRAND, collectTags, filterPosts, sortPosts } from '../utils/filters.js'
 
 // Filters live in the address (?search=&brand=&platform=&status=) so a filtered view
 // can be bookmarked, and links from other pages (dashboard, brands) land on it.
@@ -43,9 +43,11 @@ function ContentStudio() {
     brandId: params.get('brand') || ALL,
     platform: params.get('platform') || ALL,
     status: params.get('status') || ALL,
+    tag: params.get('tag') || ALL,
   }
   // ?view=board shows the pipeline board; anything else is the list.
   const view = params.get('view') === 'board' ? 'board' : 'list'
+  const allTags = useMemo(() => collectTags(data.posts), [data.posts])
   const filtersActive = Object.entries(filters).some(([key, value]) => value !== (key === 'search' ? '' : ALL))
 
   function setFilter(name, value) {
@@ -77,7 +79,7 @@ function ContentStudio() {
   const posts = useMemo(
     () => sortPosts(filterPosts(data.posts, filters, data.brands)),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [data.posts, data.brands, filters.search, filters.brandId, filters.platform, filters.status],
+    [data.posts, data.brands, filters.search, filters.brandId, filters.platform, filters.status, filters.tag],
   )
 
   function save(values) {
@@ -197,7 +199,7 @@ function ContentStudio() {
         Prepare content here, then copy it to the social platform yourself. MultiPublish does not connect to social accounts, verify access or publish content. Planned dates are reminders only. The starter draft helper uses templates, not AI.
       </Notice>
 
-      <form role="search" onSubmit={(event) => event.preventDefault()} className="mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_11rem_10rem_10rem]">
+      <form role="search" onSubmit={(event) => event.preventDefault()} className={`mb-4 grid gap-3 sm:grid-cols-2 ${allTags.length ? 'lg:grid-cols-[1fr_11rem_10rem_10rem_10rem]' : 'lg:grid-cols-[1fr_11rem_10rem_10rem]'}`}>
         <label className="relative block sm:col-span-2 lg:col-span-1">
           <span className="sr-only">Search posts</span>
           <Search size={17} aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-faint" />
@@ -222,6 +224,13 @@ function ContentStudio() {
           <option value={ALL}>All statuses</option>
           {POST_STATUSES.map((status) => <option key={status} value={status}>{status}</option>)}
         </SelectField>
+        {(allTags.length > 0 || filters.tag !== ALL) && (
+          <SelectField label="Tag" className="[&>label]:sr-only" value={filters.tag} onChange={(event) => setFilter('tag', event.target.value)}>
+            <option value={ALL}>All tags</option>
+            {allTags.map((tag) => <option key={tag} value={tag}>#{tag}</option>)}
+            {filters.tag !== ALL && !allTags.some((tag) => tag.toLowerCase() === filters.tag.toLowerCase()) && <option value={filters.tag}>#{filters.tag}</option>}
+          </SelectField>
+        )}
       </form>
 
       <div className="mb-4 flex min-h-8 items-center justify-between gap-3 text-sm text-muted" aria-live="polite">
@@ -288,6 +297,7 @@ function ContentStudio() {
                 onCopy={() => copy(post)}
                 onCopyDetails={() => copyDetails(post)}
                 onToggleStep={(index) => toggleStep(post, index)}
+                onTagClick={(tag) => setFilter('tag', tag)}
                 onEdit={() => setDialog({ post })}
                 onRepurpose={() => repurpose(post)}
                 onDuplicate={() => duplicate(post)}
@@ -317,6 +327,7 @@ function ContentStudio() {
           initial={dialog.post ? undefined : dialog.initial}
           brands={data.brands}
           snippets={data.snippets}
+          knownTags={allTags}
           onSave={save}
           onClose={() => setDialog(null)}
         />

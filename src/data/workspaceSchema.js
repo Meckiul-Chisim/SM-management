@@ -21,7 +21,7 @@ import {
   SCHEMA_VERSION,
 } from './constants.js'
 import { cleanChecklist } from './postChecklist.js'
-import { cleanDetails } from './postDetails.js'
+import { cleanDetails, cleanTags } from './postDetails.js'
 import { DEFAULT_BRAND_COLOUR } from '../utils/colour.js'
 import { isValidDateKey, isValidDateTimeValue } from '../utils/dates.js'
 
@@ -189,6 +189,8 @@ function normalizePost(input, index, seenIds, brandIds, context) {
   const youtube = readYouTube(input.youtube)
   // YouTube pre-posting details only belong to YouTube posts (see postDetails.js).
   const checklist = cleanChecklist(input.checklist)
+  // Tags first lived inside YouTube details; keep those for posts saved before tags became general.
+  const tags = cleanTags(input.tags ?? input.details?.tags)
   const details = input.platform === 'YouTube' ? cleanDetails(input.details) : null
 
   return {
@@ -200,6 +202,7 @@ function normalizePost(input, index, seenIds, brandIds, context) {
     status,
     scheduledAt,
     ...(media ? { media } : {}),
+    ...(tags.length ? { tags } : {}),
     ...(details ? { details } : {}),
     ...(checklist.length ? { checklist } : {}),
     ...(youtube ? { youtube } : {}),

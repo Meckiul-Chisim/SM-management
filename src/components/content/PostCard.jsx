@@ -9,7 +9,7 @@ import { formatDateTime } from '../../utils/dates.js'
 
 // One post. The status can be changed right here; moving to Planned without a date
 // opens the editor so a date can be chosen (a plan always needs a date).
-function PostCard({ post, brand, copied, copiedDetails, highlighted, onCopy, onCopyDetails, onToggleStep, onEdit, onRepurpose, onDuplicate, onDelete, onStatusChange }) {
+function PostCard({ post, brand, copied, copiedDetails, highlighted, onCopy, onCopyDetails, onToggleStep, onTagClick, onEdit, onRepurpose, onDuplicate, onDelete, onStatusChange }) {
   return (
     <Card
       as="article"
@@ -42,10 +42,27 @@ function PostCard({ post, brand, copied, copiedDetails, highlighted, onCopy, onC
 
       <p className="mt-4 line-clamp-4 whitespace-pre-wrap text-sm leading-6 text-muted">{post.caption || 'No text yet.'}</p>
 
+      {post.tags?.length > 0 && (
+        <ul className="mt-3 flex flex-wrap gap-1.5" aria-label="Tags">
+          {post.tags.slice(0, 6).map((tag) => (
+            <li key={tag}>
+              <button
+                type="button"
+                onClick={() => onTagClick(tag)}
+                title={`Show only posts tagged ${tag}`}
+                className="rounded-full bg-brand-50 px-2.5 py-1 text-xs font-medium text-brand-800 hover:bg-brand-100 focus-visible:outline-2 focus-visible:outline-brand-700"
+              >
+                #{tag}
+              </button>
+            </li>
+          ))}
+          {post.tags.length > 6 && <li className="px-1 py-1 text-xs text-muted">+{post.tags.length - 6} more</li>}
+        </ul>
+      )}
+
       {post.platform === 'YouTube' && post.details && (
         <p className="mt-3 text-xs leading-5 text-muted">
           {[
-            post.details.tags?.length ? `${post.details.tags.length} ${post.details.tags.length === 1 ? 'tag' : 'tags'}` : '',
             post.details.visibility,
             post.details.category,
             post.details.chapters ? 'chapters' : '',
