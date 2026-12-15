@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { getMonthGrid, groupPostsByDate, shiftMonth, daysInMonth, getWeekdayLabels } from './calendar.js'
+import { getMonthGrid, groupPostsByDate, shiftMonth, daysInMonth, getWeekdayLabels, getWeekDays, shiftWeek, summariseWeek } from './calendar.js'
 import { addDays, isValidDateKey, toDateKey, fromDateKey } from './dates.js'
 import { filterPosts, sortPosts } from './filters.js'
 import { countFollowUps, isOverdue, sortFollowUps } from './followUps.js'
@@ -16,6 +16,30 @@ describe('dates', () => {
   })
   it('adds days across month ends', () => {
     expect(toDateKey(addDays(new Date(2026, 0, 31), 1))).toBe('2026-02-01')
+  })
+})
+
+describe('week view', () => {
+  it('lists the seven days of the week around a date, for either first day', () => {
+    // 14 Dec 2026 is a Monday.
+    expect(getWeekDays('2026-12-16', 1)).toEqual(['2026-12-14', '2026-12-15', '2026-12-16', '2026-12-17', '2026-12-18', '2026-12-19', '2026-12-20'])
+    expect(getWeekDays('2026-12-14', 0)[0]).toBe('2026-12-13')
+    expect(getWeekDays('2026-12-20', 1)[0]).toBe('2026-12-14')
+    expect(getWeekDays('nope', 1)).toEqual([])
+  })
+
+  it('moves by whole weeks across month and year ends', () => {
+    expect(shiftWeek('2026-12-28', 1)).toBe('2027-01-04')
+    expect(shiftWeek('2027-01-04', -1)).toBe('2026-12-28')
+  })
+
+  it('counts days with posts and lists free days from today on', () => {
+    const days = getWeekDays('2026-12-16', 1)
+    const byDate = { '2026-12-15': [{}], '2026-12-18': [{}, {}] }
+    const summary = summariseWeek(days, byDate, '2026-12-16')
+    expect(summary.daysWithPosts).toBe(2)
+    // Mon 14 is past (not free); Tue 15 has a post; Thu 17, Sat 19, Sun 20 and today (Wed 16) are free.
+    expect(summary.free).toEqual(['2026-12-16', '2026-12-17', '2026-12-19', '2026-12-20'])
   })
 })
 
