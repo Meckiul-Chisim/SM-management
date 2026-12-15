@@ -9,12 +9,12 @@
   --mp-radius-sm: 10px;
   --mp-radius-md: 16px;
   --mp-radius-lg: 22px;
-  --mp-bg: #f6f7fb;
+  --mp-bg: #eceef8;
   --mp-panel: #ffffff;
-  --mp-panel-soft: #fbfbfe;
+  --mp-panel-soft: #f6f7fd;
   --mp-text: #171827;
   --mp-muted: #6d7083;
-  --mp-line: #e8e9f1;
+  --mp-line: #e2e4f1;
   --mp-accent: #7057e8;
   --mp-accent-strong: #5b43d1;
   --mp-accent-soft: #f0edff;
@@ -24,9 +24,9 @@
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --mp-bg: #10111a;
-  --mp-panel: #171925;
-  --mp-panel-soft: #1c1f2d;
+  --mp-bg: #0e0f17;
+  --mp-panel: #171926;
+  --mp-panel-soft: #1e2131;
   --mp-text: #f3f4fb;
   --mp-muted: #a2a5b8;
   --mp-line: #2a2d3c;
@@ -397,4 +397,104 @@ button:disabled, [aria-disabled="true"], select:disabled, input:disabled { curso
 }
 @media (min-width: 768px) {
   .mp-mobile-tabbar, .mp-mobile-more { display: none; }
+}
+
+
+/* ==========================================================================
+   Redesign, stage 1: foundation
+   Soft lavender canvas, white rounded panels, a floating frosted sidebar and a
+   quiet header, after the Learnthru / weihu / Starline references. One violet accent.
+   Everything here sits on the existing tokens, so light and dark both follow.
+   ========================================================================== */
+:root {
+  --mp-radius-card: 20px;
+  --mp-sidebar-w: 16.5rem;
+  --mp-shadow-card: 0 1px 2px rgba(28, 27, 58, .04), 0 18px 40px -28px rgba(28, 27, 58, .3);
+  --mp-card-line: color-mix(in srgb, var(--mp-line) 55%, transparent);
+}
+:root[data-theme="dark"] {
+  --mp-shadow-card: 0 1px 2px rgba(0, 0, 0, .3), 0 18px 40px -28px rgba(0, 0, 0, .7);
+  --mp-card-line: var(--mp-line);
+}
+
+/* Floating sidebar: an inset rounded panel instead of a full-height rail. */
+@media (min-width: 768px) {
+  .haven-sidebar {
+    inset: 1rem auto 1rem 1rem;
+    width: var(--mp-sidebar-w);
+    height: auto;
+    padding: 1.15rem .8rem .9rem;
+    border: 1px solid var(--mp-card-line);
+    border-radius: 26px;
+    background: color-mix(in srgb, var(--mp-panel) 78%, transparent);
+    -webkit-backdrop-filter: blur(18px) saturate(1.15);
+    backdrop-filter: blur(18px) saturate(1.15);
+    box-shadow: var(--mp-shadow-card);
+  }
+  .haven-header { left: calc(var(--mp-sidebar-w) + 1rem) !important; }
+}
+
+/* Navigation: the active item is a raised white pill with a filled violet icon. */
+.haven-nav-link { border-radius: 14px; }
+.haven-nav-link:hover { background: color-mix(in srgb, var(--mp-panel) 70%, transparent); transform: none; }
+.haven-nav-link.is-active {
+  background: var(--mp-panel);
+  border-color: transparent;
+  color: var(--mp-accent-strong);
+  box-shadow: var(--mp-shadow-card);
+}
+.haven-nav-link.is-active .haven-nav-icon { background: var(--mp-accent); color: #fff; }
+:root[data-theme="dark"] .haven-nav-link.is-active { background: var(--mp-panel-soft); }
+:root[data-theme="dark"] .haven-nav-link.is-active .haven-nav-icon { color: #14102e; }
+.haven-active-dot { display: none; }
+.haven-tip { border: 0; border-radius: 18px; background: linear-gradient(150deg, var(--mp-accent-soft), color-mix(in srgb, var(--mp-panel) 80%, transparent)); }
+.haven-create-button { border-radius: 999px; }
+
+/* Profile card at the foot of the sidebar. */
+.haven-profile {
+  display: flex; align-items: center; gap: .65rem; margin-top: .85rem; padding: .6rem;
+  border-radius: 16px; background: var(--mp-panel-soft);
+}
+.haven-avatar {
+  display: grid; place-items: center; width: 36px; height: 36px; flex: 0 0 36px; border-radius: 50%;
+  background: var(--mp-accent-soft); color: var(--mp-accent-strong);
+  font-family: "Bricolage Grotesque Variable", sans-serif; font-weight: 700;
+}
+
+/* Header: no rule, a pill search field. */
+.haven-header { border-bottom: 0; background: color-mix(in srgb, var(--mp-bg) 80%, transparent); }
+.haven-header .field { border-color: transparent; border-radius: 999px; background: var(--mp-panel) !important; box-shadow: var(--mp-shadow-card); }
+
+/* Cards: larger radius, hairline border, one soft shadow. */
+.haven-week-card, .haven-surface, .haven-page-content section.rounded-lg.border,
+.haven-page-content article.rounded-lg.border, .haven-page-content .rounded-lg.border.bg-panel,
+.haven-page-content .rounded-lg.border.bg-panel-raised {
+  border: 1px solid var(--mp-card-line) !important;
+  border-radius: var(--mp-radius-card) !important;
+  box-shadow: var(--mp-shadow-card) !important;
+}
+.haven-surface--solid { box-shadow: none !important; }
+.haven-metrics > li > a, .haven-metrics > div { border-radius: var(--mp-radius-card) !important; border-color: var(--mp-card-line) !important; box-shadow: var(--mp-shadow-card); }
+.haven-page-content .field, .field { border-radius: 12px; }
+[role="dialog"], [role="alertdialog"] { border-radius: 24px; }
+
+/* Tables: the header row is a soft rounded bar, rows are separated by a hairline. */
+.haven-page-content thead tr { background: var(--mp-panel-soft); }
+.haven-page-content thead th:first-child { border-top-left-radius: 14px; border-bottom-left-radius: 14px; }
+.haven-page-content thead th:last-child { border-top-right-radius: 14px; border-bottom-right-radius: 14px; }
+.haven-page-content tbody td { border-bottom-color: color-mix(in srgb, var(--mp-line) 65%, transparent); }
+
+/* Tab bars and segmented controls (Starline, weihu): used by .mp-tabs / .mp-tab. */
+.mp-tabs {
+  display: inline-flex; gap: .25rem; padding: .25rem; border-radius: 999px;
+  background: var(--mp-panel-soft); border: 1px solid var(--mp-card-line);
+}
+.mp-tab {
+  display: inline-flex; align-items: center; gap: .4rem; min-height: 2.25rem; padding: .35rem .9rem;
+  border-radius: 999px; color: var(--mp-muted); font-size: .8125rem; font-weight: 600;
+  transition: background .16s ease, color .16s ease, box-shadow .16s ease;
+}
+.mp-tab:hover { color: var(--mp-text); }
+.mp-tab[aria-pressed="true"], .mp-tab[aria-selected="true"], .mp-tab.is-active {
+  background: var(--mp-panel); color: var(--mp-accent-strong); box-shadow: var(--mp-shadow-card);
 }
