@@ -10,11 +10,19 @@ const COMMON_STEPS = [
   'Media is attached and checked',
   'Date and time confirmed',
 ]
+// What YouTube Studio's "Initial check" step looks for. YouTube runs it after upload; checking
+// first avoids a restricted video.
+export const INITIAL_CHECK_STEPS = [
+  'Copyright check: music, clips and footage are mine or cleared',
+  'Community Guidelines check: nothing likely to limit the video',
+]
 const YOUTUBE_STEPS = [
   'Title and description are final',
   'Tags and category are set',
   'Chapters are added',
   'Playlist and audience are chosen',
+  'Disclosures answered: paid promotion and altered content',
+  ...INITIAL_CHECK_STEPS,
 ]
 
 export const suggestedSteps = (platform) => (platform === 'YouTube' ? [...YOUTUBE_STEPS, ...COMMON_STEPS] : COMMON_STEPS)

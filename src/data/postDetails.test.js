@@ -31,7 +31,7 @@ describe('YouTube pre-posting details', () => {
 
   it('formats everything as copyable text, skipping empty fields', () => {
     const text = formatDetails(post({ tags: ['a', 'b'], details: { visibility: 'Public', chapters: '0:00 Intro', pinnedComment: 'Thanks!' } }))
-    expect(text).toBe('Title: My video\n\nDescription:\nAbout this\n\nTags: a, b\nVisibility: Public\n\nChapters:\n0:00 Intro\n\nPinned comment:\nThanks!')
+    expect(text).toBe('Title: My video\n\nDescription:\nAbout this\n\nDetails:\nTags: a, b\n\nVisibility:\nVisibility: Public\n\nChapters:\n0:00 Intro\n\nPinned comment:\nThanks!')
     expect(formatDetails(post({ caption: '' }))).toBe('Title: My video')
   })
 
@@ -49,8 +49,40 @@ describe('YouTube pre-posting details', () => {
     const details = { category: 'Education', visibility: 'Public', audience: '', playlist: '', language: '', comments: '', chapters: '', pinnedComment: '' }
     const { data, errors } = normalizeWorkspace(workspace([post({ details }), post({ id: 'p2', platform: 'Instagram', details })]), { now: NOW })
     expect(errors).toEqual([])
-    expect(data.posts[0].details).toEqual(details)
+    expect(data.posts[0].details).toMatchObject(details)
     expect(data.posts[1].details).toBeUndefined()
+  })
+})
+
+describe('YouTube Studio fields', () => {
+  it('keeps yes/no answers, license, date and the new notes, and drops anything invalid', () => {
+    const clean = cleanDetails({
+      ageRestricted: 'No', paidPromotion: 'Yes', alteredContent: 'maybe', allowEmbedding: 'Yes', notifySubscribers: 'No', premiere: 'Yes',
+      license: 'Creative Commons - Attribution', commentSort: 'Newest', recordingDate: '2026-12-14',
+      thumbnailPlan: ' Bold text ', relatedVideo: 'Ep 1', endScreen: 'Subscribe + next video', subtitles: 'English', location: 'Guwahati',
+    })
+    expect(clean).toMatchObject({ ageRestricted: 'No', paidPromotion: 'Yes', alteredContent: '', premiere: 'Yes', license: 'Creative Commons - Attribution', commentSort: 'Newest', recordingDate: '2026-12-14', thumbnailPlan: 'Bold text', location: 'Guwahati' })
+    expect(cleanDetails({ recordingDate: '2026-13-40', license: 'Other' })).toBeNull()
+  })
+
+  it('reports over-long notes by name', () => {
+    expect(tooLong({ thumbnailPlan: 'x'.repeat(DETAIL_LIMITS.thumbnailPlan + 1) })).toMatch(/thumbnail plan/i)
+    expect(tooLong({ location: 'x'.repeat(DETAIL_LIMITS.location + 1) })).toMatch(/location/i)
+  })
+
+  it('copies everything in the order of the YouTube Studio steps', () => {
+    const text = formatDetails({
+      title: 'Demo video', caption: 'About', tags: ['a'],
+      details: { playlist: 'Series', category: 'Education', audience: 'Not made for kids', ageRestricted: 'No', paidPromotion: 'No', alteredContent: 'No', allowEmbedding: 'Yes', license: 'Standard YouTube License', recordingDate: '2026-12-14', location: 'Guwahati', comments: 'On', commentSort: 'Top', relatedVideo: 'Ep 1', endScreen: 'Next video', subtitles: 'English', visibility: 'Private', premiere: 'No', notifySubscribers: 'Yes', thumbnailPlan: 'Bold text' },
+    })
+    expect(text.indexOf('Details:')).toBeLessThan(text.indexOf('Video elements:'))
+    expect(text.indexOf('Video elements:')).toBeLessThan(text.indexOf('Visibility:'))
+    expect(text).toContain('Paid promotion: No')
+    expect(text).toContain('Altered or synthetic content: No')
+    expect(text).toContain('Notify subscribers: Yes')
+    expect(text).toContain('Thumbnail plan:\nBold text')
+    // Empty groups are left out entirely.
+    expect(formatDetails({ title: 'T', details: { visibility: 'Public' } })).toBe('Title: T\n\nVisibility:\nVisibility: Public')
   })
 })
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { CHECKLIST_LIMITS, checklistProblem, checklistProgress, cleanChecklist, suggestedSteps } from './postChecklist.js'
+import { CHECKLIST_LIMITS, INITIAL_CHECK_STEPS, checklistProblem, checklistProgress, cleanChecklist, suggestedSteps } from './postChecklist.js'
 import { validatePost } from './validators.js'
 import { normalizeWorkspace } from './workspaceSchema.js'
 
@@ -31,6 +31,9 @@ describe('posting checklist', () => {
     expect(checklistProgress([{ done: true }, { done: false }, { done: true }])).toEqual({ done: 2, total: 3 })
     expect(checklistProgress(undefined)).toEqual({ done: 0, total: 0 })
     expect(suggestedSteps('YouTube').length).toBeGreaterThan(suggestedSteps('Instagram').length)
+    // YouTube's own post-upload checks are offered as steps to do by hand beforehand.
+    expect(suggestedSteps('YouTube')).toEqual(expect.arrayContaining(INITIAL_CHECK_STEPS))
+    expect(suggestedSteps('Instagram')).not.toEqual(expect.arrayContaining(INITIAL_CHECK_STEPS))
   })
 
   it('is validated with the post and kept through save and reload', () => {
