@@ -20,6 +20,7 @@ import {
   SNIPPET_KINDS,
   SCHEMA_VERSION,
 } from './constants.js'
+import { cleanChecklist } from './postChecklist.js'
 import { cleanDetails } from './postDetails.js'
 import { DEFAULT_BRAND_COLOUR } from '../utils/colour.js'
 import { isValidDateKey, isValidDateTimeValue } from '../utils/dates.js'
@@ -187,6 +188,7 @@ function normalizePost(input, index, seenIds, brandIds, context) {
   const media = readMedia(input.media)
   const youtube = readYouTube(input.youtube)
   // YouTube pre-posting details only belong to YouTube posts (see postDetails.js).
+  const checklist = cleanChecklist(input.checklist)
   const details = input.platform === 'YouTube' ? cleanDetails(input.details) : null
 
   return {
@@ -199,6 +201,7 @@ function normalizePost(input, index, seenIds, brandIds, context) {
     scheduledAt,
     ...(media ? { media } : {}),
     ...(details ? { details } : {}),
+    ...(checklist.length ? { checklist } : {}),
     ...(youtube ? { youtube } : {}),
     createdAt: isIsoDate(input.createdAt) ? input.createdAt : context.nowIso,
     updatedAt: isIsoDate(input.updatedAt) ? input.updatedAt : context.nowIso,

@@ -13,6 +13,7 @@ import {
   SNIPPET_KINDS,
 } from './constants.js'
 import { DEFAULT_BRAND_COLOUR } from '../utils/colour.js'
+import { checklistProblem, cleanChecklist } from './postChecklist.js'
 import { cleanDetails, tooLong } from './postDetails.js'
 import { isValidDateKey, isValidDateTimeValue } from '../utils/dates.js'
 
@@ -68,6 +69,9 @@ export function validatePost(input) {
   if (!PLATFORMS.includes(input.platform)) errors.platform = 'Choose a platform.'
   if (!POST_STATUSES.includes(input.status)) errors.status = 'Choose a status.'
 
+  const checklistError = checklistProblem(input.checklist)
+  if (checklistError) errors.checklist = checklistError
+
   if (input.platform === 'YouTube') {
     const problem = tooLong(input.details)
     if (problem) errors.details = problem
@@ -90,6 +94,7 @@ export function validatePost(input) {
       scheduledAt,
       // Only included when the form touched the attachment (null removes it).
       ...(input.media !== undefined ? { media: input.media } : {}),
+      ...(input.checklist !== undefined ? { checklist: cleanChecklist(input.checklist) } : {}),
       // Details belong to YouTube posts only; switching a post to another platform clears them.
       ...(input.platform === 'YouTube' || input.details ? { details: input.platform === 'YouTube' ? cleanDetails(input.details) : null } : {}),
     },

@@ -33,6 +33,31 @@ function renderApp(path = '/dashboard') {
 
 const saved = () => JSON.parse(window.localStorage.getItem(STORAGE_KEY))
 
+describe('posting checklist', () => {
+  it('builds a checklist in the form and ticks a step on the card', async () => {
+    const user = userEvent.setup()
+    renderApp('/content')
+    await user.click((await screen.findAllByRole('button', { name: 'New post' }))[0])
+    const dialog = await screen.findByRole('dialog')
+    await user.type(within(dialog).getByLabelText('Internal title'), 'Checklist post')
+    await user.click(within(dialog).getByRole('button', { name: 'Add suggested steps' }))
+    expect(within(dialog).getByLabelText('Step 1')).toHaveValue('Read the text one last time')
+    await user.click(within(dialog).getByRole('button', { name: 'Remove step 2' }))
+    await user.click(within(dialog).getByRole('button', { name: 'Save post' }))
+    await vi.waitFor(() => {
+      const post = saved().posts.find((item) => item.title === 'Checklist post')
+      expect(post.checklist).toHaveLength(3)
+      expect(post.checklist.every((step) => !step.done)).toBe(true)
+    })
+
+    const card = (await screen.findByRole('heading', { name: 'Checklist post' })).closest('article')
+    await user.click(within(card).getByText(/0 of 3 done/))
+    await user.click(within(card).getByRole('checkbox', { name: 'Read the text one last time' }))
+    await vi.waitFor(() => expect(saved().posts.find((item) => item.title === 'Checklist post').checklist[0].done).toBe(true))
+    expect(within(card).getByText(/1 of 3 done/)).toBeInTheDocument()
+  })
+})
+
 describe('YouTube details', () => {
   it('saves tags and other details on a YouTube post', async () => {
     const user = userEvent.setup()
