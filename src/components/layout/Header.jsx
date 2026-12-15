@@ -57,7 +57,7 @@ function Header({ onQuickActions }) {
   )
 
   return (
-    <header className="haven-header fixed left-0 right-0 top-0 z-10 flex h-18 items-center gap-3 px-4 md:left-65 sm:px-7 xl:px-10">
+    <header className="haven-header fixed left-0 right-0 top-0 z-10 flex h-18 items-center gap-3 px-4 md:left-70 sm:px-7 xl:px-10">
       {mobileSearchOpen ? (
         <form onSubmit={submitSearch} className="flex flex-1 items-center gap-2 sm:hidden">
           {searchField}

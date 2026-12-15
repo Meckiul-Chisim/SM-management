@@ -2,11 +2,15 @@ import { isAuthConfigured } from '../../services/supabase.js'
 import { Plus, Sparkles } from 'lucide-react'
 import { Link, NavLink } from 'react-router-dom'
 import { navigationItems, PRODUCT_NAME } from '../../app/navigation.js'
+import { useAuth } from '../../hooks/useAuth.js'
 import { useWorkspace } from '../../hooks/useWorkspace.js'
 import Wordmark from './Wordmark.jsx'
 
 function Sidebar() {
   const { data } = useWorkspace()
+  const { user } = useAuth()
+  // The signed-in email name when there is an account, otherwise the workspace name.
+  const displayName = user?.email ? user.email.split('@')[0] : data.workspaceName
   return (
     <aside className="haven-sidebar fixed inset-y-0 left-0 z-30 hidden w-65 flex-col md:flex">
       <Link to="/dashboard" className="haven-brand mb-8 block" aria-label="Go to dashboard">
@@ -43,7 +47,16 @@ function Sidebar() {
           <Link to="/calendar" className="haven-tip-link">View your plan <span aria-hidden="true">→</span></Link>
         </div>
         <Link to="/content?new=1" className="haven-create-button"><Plus size={17} aria-hidden="true" /> Create a post</Link>
-        <div className="haven-local-note"><span className="haven-status-dot" aria-hidden="true" /> {isAuthConfigured() ? 'Your work is saved to your account' : 'Your work is saved in this browser'}</div>
+        <div className="haven-profile">
+          <span className="haven-avatar" aria-hidden="true">{(displayName || 'M').trim().slice(0, 1).toUpperCase()}</span>
+          <span className="min-w-0">
+            <span className="block truncate text-sm font-semibold text-ink" title={displayName}>{displayName}</span>
+            <span className="flex items-center gap-1.5 text-xs text-muted">
+              <span className="haven-status-dot" aria-hidden="true" />
+              <span className="truncate">{isAuthConfigured() ? 'Saved to your account' : 'Saved in this browser'}</span>
+            </span>
+          </span>
+        </div>
       </div>
     </aside>
   )
