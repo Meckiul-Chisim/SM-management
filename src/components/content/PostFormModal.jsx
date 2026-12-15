@@ -1,9 +1,10 @@
 import { useState } from 'react'
-import { Paperclip, X } from 'lucide-react'
+import { Paperclip, Plus, X } from 'lucide-react'
 import Button from '../ui/Button.jsx'
 import { SelectField, TextField, TextareaField } from '../ui/Field.jsx'
 import Modal from '../ui/Modal.jsx'
 import { PLATFORMS, PLATFORM_CAPTION_GUIDE, POST_STATUSES, POST_STATUS_HELP } from '../../data/constants.js'
+import { CHECKLIST_LIMITS, suggestedSteps } from '../../data/postChecklist.js'
 import { hasErrors, validatePost } from '../../data/validators.js'
 import {
   TAGS_GUIDE,
@@ -38,6 +39,15 @@ function PostFormModal({ post, initial, brands, snippets = [], onSave, onClose }
   const set = (name) => (event) => setForm((current) => ({ ...current, [name]: event.target.value }))
   const setDetail = (name) => (event) => setForm((current) => ({ ...current, details: { ...current.details, [name]: event.target.value } }))
   const isYouTube = form.platform === 'YouTube'
+  const checklist = form.checklist || []
+  const setChecklist = (next) => setForm((current) => ({ ...current, checklist: next }))
+  const changeStep = (index, changes) => setChecklist(checklist.map((step, i) => (i === index ? { ...step, ...changes } : step)))
+  // Adds the suggested steps that are not already in the list (compared ignoring case).
+  const addSuggested = () => {
+    const have = new Set(checklist.map((step) => step.text.trim().toLowerCase()))
+    const fresh = suggestedSteps(form.platform).filter((text) => !have.has(text.toLowerCase()))
+    setChecklist([...checklist, ...fresh.map((text) => ({ text, done: false }))].slice(0, CHECKLIST_LIMITS.items))
+  }
   const tagCount = tagsLength(parseTags(form.details.tags))
   // Adds a saved snippet to the end of the post text, on a new line when there is already text.
   const insertSnippet = (event) => {
@@ -84,7 +94,7 @@ function PostFormModal({ post, initial, brands, snippets = [], onSave, onClose }
 
   function submit(event) {
     event.preventDefault()
-    const result = validatePost({ ...form, details: form.details })
+    const result = validatePost({ ...form, details: form.details, checklist: form.checklist })
     setErrors(result.errors)
     if (hasErrors(result.errors)) return
     // A replaced or removed attachment no longer needs its stored file.
@@ -191,6 +201,47 @@ function PostFormModal({ post, initial, brands, snippets = [], onSave, onClose }
             {errors.details && <p className="text-xs font-medium text-danger">{errors.details}</p>}
           </fieldset>
         )}
+        <fieldset className="space-y-3 rounded-xl border border-line p-4">
+          <legend className="px-1 text-sm font-semibold text-ink">Before you post</legend>
+          <p className="text-xs leading-5 text-muted">Your own checklist for this post. Tick steps here or on the post card.</p>
+          {checklist.length > 0 && (
+            <ul className="space-y-2">
+              {checklist.map((step, index) => (
+                <li key={index} className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={step.done}
+                    onChange={(event) => changeStep(index, { done: event.target.checked })}
+                    aria-label={`Done: ${step.text || `step ${index + 1}`}`}
+                    className="size-5 shrink-0 accent-brand-700"
+                  />
+                  <input
+                    value={step.text}
+                    onChange={(event) => changeStep(index, { text: event.target.value })}
+                    aria-label={`Step ${index + 1}`}
+                    maxLength={CHECKLIST_LIMITS.text}
+                    className="min-w-0 flex-1 rounded-md border border-line bg-surface px-3 py-2 text-sm text-ink focus-visible:outline-2 focus-visible:outline-brand-700"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setChecklist(checklist.filter((_, i) => i !== index))}
+                    aria-label={`Remove step ${index + 1}`}
+                    className="flex size-9 shrink-0 items-center justify-center rounded-lg text-muted hover:bg-danger-bg hover:text-danger"
+                  >
+                    <X size={15} aria-hidden="true" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+          <div className="flex flex-wrap gap-2">
+            <Button variant="secondary" size="sm" onClick={() => setChecklist([...checklist, { text: '', done: false }])} disabled={checklist.length >= CHECKLIST_LIMITS.items}>
+              <Plus size={15} aria-hidden="true" /> Add a step
+            </Button>
+            <Button variant="ghost" size="sm" onClick={addSuggested} disabled={checklist.length >= CHECKLIST_LIMITS.items}>Add suggested steps</Button>
+          </div>
+          {errors.checklist && <p className="text-xs font-medium text-danger">{errors.checklist}</p>}
+        </fieldset>
         <div>
           <span className="field-label">Video or image (optional)</span>
           {form.media ? (

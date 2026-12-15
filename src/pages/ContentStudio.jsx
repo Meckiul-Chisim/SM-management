@@ -131,6 +131,11 @@ function ContentStudio() {
     }
   }
 
+  // Ticks or unticks one checklist step straight from the card.
+  function toggleStep(post, index) {
+    updatePost(post.id, { checklist: post.checklist.map((step, i) => (i === index ? { ...step, done: !step.done } : step)) })
+  }
+
   // Title, description and every YouTube detail as one block of text to paste into YouTube Studio.
   async function copyDetails(post) {
     const ok = await copyText(formatDetails(post))
@@ -282,6 +287,7 @@ function ContentStudio() {
                 copiedDetails={copiedDetailsId === post.id}
                 onCopy={() => copy(post)}
                 onCopyDetails={() => copyDetails(post)}
+                onToggleStep={(index) => toggleStep(post, index)}
                 onEdit={() => setDialog({ post })}
                 onRepurpose={() => repurpose(post)}
                 onDuplicate={() => duplicate(post)}

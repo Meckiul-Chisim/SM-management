@@ -3,12 +3,13 @@ import Button from '../ui/Button.jsx'
 import Card from '../ui/Card.jsx'
 import Badge from '../ui/Badge.jsx'
 import { POST_STATUSES } from '../../data/constants.js'
+import { checklistProgress } from '../../data/postChecklist.js'
 import { DEFAULT_BRAND_COLOUR } from '../../utils/colour.js'
 import { formatDateTime } from '../../utils/dates.js'
 
 // One post. The status can be changed right here; moving to Planned without a date
 // opens the editor so a date can be chosen (a plan always needs a date).
-function PostCard({ post, brand, copied, copiedDetails, highlighted, onCopy, onCopyDetails, onEdit, onRepurpose, onDuplicate, onDelete, onStatusChange }) {
+function PostCard({ post, brand, copied, copiedDetails, highlighted, onCopy, onCopyDetails, onToggleStep, onEdit, onRepurpose, onDuplicate, onDelete, onStatusChange }) {
   return (
     <Card
       as="article"
@@ -50,6 +51,24 @@ function PostCard({ post, brand, copied, copiedDetails, highlighted, onCopy, onC
             post.details.chapters ? 'chapters' : '',
           ].filter(Boolean).join(' · ') || 'YouTube details saved'}
         </p>
+      )}
+
+      {post.checklist?.length > 0 && (
+        <details className="mt-3 text-sm">
+          <summary className="cursor-pointer text-xs font-medium text-muted hover:text-ink">
+            Before you post · {checklistProgress(post.checklist).done} of {post.checklist.length} done
+          </summary>
+          <ul className="mt-2 space-y-1">
+            {post.checklist.map((step, index) => (
+              <li key={index}>
+                <label className="flex min-h-8 cursor-pointer items-center gap-2">
+                  <input type="checkbox" checked={step.done} onChange={() => onToggleStep(index)} className="size-4 shrink-0 accent-brand-700" />
+                  <span className={step.done ? 'text-muted line-through' : 'text-ink'}>{step.text}</span>
+                </label>
+              </li>
+            ))}
+          </ul>
+        </details>
       )}
 
       {post.media && (
