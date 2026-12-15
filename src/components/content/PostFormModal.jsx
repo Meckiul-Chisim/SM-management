@@ -4,13 +4,17 @@ import Button from '../ui/Button.jsx'
 import { SelectField, TextField, TextareaField } from '../ui/Field.jsx'
 import Modal from '../ui/Modal.jsx'
 import { PLATFORMS, PLATFORM_CAPTION_GUIDE, POST_STATUSES, POST_STATUS_HELP } from '../../data/constants.js'
-import { CHECKLIST_LIMITS, suggestedSteps } from '../../data/postChecklist.js'
+import { CHECKLIST_LIMITS, INITIAL_CHECK_STEPS, suggestedSteps } from '../../data/postChecklist.js'
 import { hasErrors, validatePost } from '../../data/validators.js'
 import {
   TAGS_GUIDE,
   YOUTUBE_AUDIENCE,
   YOUTUBE_CATEGORIES,
+  YES_NO,
+  YES_NO_FIELDS,
+  YOUTUBE_COMMENT_SORT,
   YOUTUBE_COMMENTS,
+  YOUTUBE_LICENSES,
   YOUTUBE_VISIBILITY,
   parseTags,
   tagsLength,
@@ -43,11 +47,14 @@ function PostFormModal({ post, initial, brands, snippets = [], knownTags = [], o
   const setChecklist = (next) => setForm((current) => ({ ...current, checklist: next }))
   const changeStep = (index, changes) => setChecklist(checklist.map((step, i) => (i === index ? { ...step, ...changes } : step)))
   // Adds the suggested steps that are not already in the list (compared ignoring case).
-  const addSuggested = () => {
+  const addSteps = (steps) => {
     const have = new Set(checklist.map((step) => step.text.trim().toLowerCase()))
-    const fresh = suggestedSteps(form.platform).filter((text) => !have.has(text.toLowerCase()))
+    const fresh = steps.filter((text) => !have.has(text.toLowerCase()))
     setChecklist([...checklist, ...fresh.map((text) => ({ text, done: false }))].slice(0, CHECKLIST_LIMITS.items))
   }
+  const addSuggested = () => addSteps(suggestedSteps(form.platform))
+  // The two checks YouTube runs after upload (copyright and Community Guidelines), done by hand beforehand.
+  const addInitialCheckSteps = () => addSteps(INITIAL_CHECK_STEPS)
   const currentTags = parseTags(form.tags)
   const tagCount = tagsLength(currentTags)
   // Tags already used on other posts that are not on this one yet, offered as one-click chips.
@@ -162,39 +169,89 @@ function PostFormModal({ post, initial, brands, snippets = [], knownTags = [], o
           />
         </div>
         {isYouTube && (
-          <fieldset className="space-y-4 rounded-xl border border-line p-4">
-            <legend className="px-1 text-sm font-semibold text-ink">YouTube details</legend>
+          <fieldset className="space-y-6 rounded-xl border border-line p-4">
+            <legend className="px-1 text-sm font-semibold text-ink">YouTube Studio checklist</legend>
             <p className="text-xs leading-5 text-muted">
-              Notes to prepare before you post. The title above and the description are used as they are. Nothing here is sent to YouTube: copy it into YouTube Studio yourself.
+              The same steps YouTube Studio asks for when you upload, so you can decide everything in advance. The title above is the video title and the description is the video description. Nothing here is sent to YouTube: use "Copy all details" on the post card and paste it in yourself.
             </p>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <SelectField label="Visibility" value={form.details.visibility || ''} onChange={setDetail('visibility')}>
-                <option value="">Not decided</option>
-                {YOUTUBE_VISIBILITY.map((item) => <option key={item} value={item}>{item}</option>)}
-              </SelectField>
-              <SelectField label="Category" value={form.details.category || ''} onChange={setDetail('category')}>
-                <option value="">Not decided</option>
-                {YOUTUBE_CATEGORIES.map((item) => <option key={item} value={item}>{item}</option>)}
-              </SelectField>
-              <SelectField label="Audience" value={form.details.audience || ''} onChange={setDetail('audience')} hint="YouTube asks this for every video.">
-                <option value="">Not decided</option>
-                {YOUTUBE_AUDIENCE.map((item) => <option key={item} value={item}>{item}</option>)}
-              </SelectField>
-              <SelectField label="Comments" value={form.details.comments || ''} onChange={setDetail('comments')}>
-                <option value="">Not decided</option>
-                {YOUTUBE_COMMENTS.map((item) => <option key={item} value={item}>{item}</option>)}
-              </SelectField>
-              <TextField label="Playlist" value={form.details.playlist || ''} onChange={setDetail('playlist')} placeholder="e.g. Coding journey" />
-              <TextField label="Video language" value={form.details.language || ''} onChange={setDetail('language')} placeholder="e.g. English" />
-            </div>
-            <TextareaField
-              label="Chapters"
-              value={form.details.chapters || ''}
-              onChange={setDetail('chapters')}
-              placeholder={'0:00 Intro\n1:30 Setting up the project'}
-              hint="YouTube needs the first chapter at 0:00 and at least three chapters."
-            />
-            <TextareaField label="Pinned comment" value={form.details.pinnedComment || ''} onChange={setDetail('pinnedComment')} placeholder="A comment to pin under the video" />
+
+            <section className="space-y-4" aria-labelledby="yt-step-details">
+              <h3 id="yt-step-details" className="text-sm font-semibold text-ink">1 · Details</h3>
+              <TextareaField label="Thumbnail plan" value={form.details.thumbnailPlan || ''} onChange={setDetail('thumbnailPlan')} placeholder="Idea, text on the image, colours, face or no face" hint="A note for yourself. Thumbnail images are not stored here; upload yours in YouTube Studio." />
+              <div className="grid gap-4 sm:grid-cols-2">
+                <TextField label="Playlist" value={form.details.playlist || ''} onChange={setDetail('playlist')} placeholder="e.g. Coding journey" />
+                <SelectField label="Category" value={form.details.category || ''} onChange={setDetail('category')}>
+                  <option value="">Not decided</option>
+                  {YOUTUBE_CATEGORIES.map((item) => <option key={item} value={item}>{item}</option>)}
+                </SelectField>
+                <SelectField label="Audience" value={form.details.audience || ''} onChange={setDetail('audience')} hint="YouTube asks this for every video.">
+                  <option value="">Not decided</option>
+                  {YOUTUBE_AUDIENCE.map((item) => <option key={item} value={item}>{item}</option>)}
+                </SelectField>
+                {YES_NO_FIELDS.filter(([field]) => ['ageRestricted', 'paidPromotion', 'alteredContent', 'allowEmbedding'].includes(field)).map(([field, label]) => (
+                  <SelectField key={field} label={label} value={form.details[field] || ''} onChange={setDetail(field)}>
+                    <option value="">Not decided</option>
+                    {YES_NO.map((item) => <option key={item} value={item}>{item}</option>)}
+                  </SelectField>
+                ))}
+                <TextField label="Video language" value={form.details.language || ''} onChange={setDetail('language')} placeholder="e.g. English" />
+                <SelectField label="License" value={form.details.license || ''} onChange={setDetail('license')}>
+                  <option value="">Not decided</option>
+                  {YOUTUBE_LICENSES.map((item) => <option key={item} value={item}>{item}</option>)}
+                </SelectField>
+                <TextField label="Recording date" type="date" value={form.details.recordingDate || ''} onChange={setDetail('recordingDate')} />
+                <TextField label="Location" value={form.details.location || ''} onChange={setDetail('location')} placeholder="e.g. Guwahati, India" />
+                <SelectField label="Comments" value={form.details.comments || ''} onChange={setDetail('comments')}>
+                  <option value="">Not decided</option>
+                  {YOUTUBE_COMMENTS.map((item) => <option key={item} value={item}>{item}</option>)}
+                </SelectField>
+                <SelectField label="Sort comments by" value={form.details.commentSort || ''} onChange={setDetail('commentSort')}>
+                  <option value="">Not decided</option>
+                  {YOUTUBE_COMMENT_SORT.map((item) => <option key={item} value={item}>{item}</option>)}
+                </SelectField>
+              </div>
+              <TextareaField
+                label="Chapters"
+                value={form.details.chapters || ''}
+                onChange={setDetail('chapters')}
+                placeholder={'0:00 Intro\n1:30 Setting up the project'}
+                hint="YouTube needs the first chapter at 0:00 and at least three chapters."
+              />
+              <TextareaField label="Pinned comment" value={form.details.pinnedComment || ''} onChange={setDetail('pinnedComment')} placeholder="A comment to pin under the video" />
+              <p className="text-xs text-muted">Tags are in the Tags field below the date and time.</p>
+            </section>
+
+            <section className="space-y-4" aria-labelledby="yt-step-elements">
+              <h3 id="yt-step-elements" className="text-sm font-semibold text-ink">2 · Video elements</h3>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <TextField label="Related video" value={form.details.relatedVideo || ''} onChange={setDetail('relatedVideo')} placeholder="Which of your videos to link to" />
+                <TextField label="Subtitles" value={form.details.subtitles || ''} onChange={setDetail('subtitles')} placeholder="e.g. English and Hindi, uploading an .srt" />
+              </div>
+              <TextareaField label="End screen and cards" value={form.details.endScreen || ''} onChange={setDetail('endScreen')} placeholder="What to show in the last 20 seconds, and which cards to add" />
+            </section>
+
+            <section className="space-y-3" aria-labelledby="yt-step-check">
+              <h3 id="yt-step-check" className="text-sm font-semibold text-ink">3 · Initial check</h3>
+              <p className="text-xs leading-5 text-muted">YouTube checks copyright and Community Guidelines after you upload. Check these yourself first and tick them in "Before you post" below.</p>
+              <Button variant="secondary" size="sm" onClick={addInitialCheckSteps}>Add the initial-check steps to my checklist</Button>
+            </section>
+
+            <section className="space-y-4" aria-labelledby="yt-step-visibility">
+              <h3 id="yt-step-visibility" className="text-sm font-semibold text-ink">4 · Visibility</h3>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <SelectField label="Visibility" value={form.details.visibility || ''} onChange={setDetail('visibility')}>
+                  <option value="">Not decided</option>
+                  {YOUTUBE_VISIBILITY.map((item) => <option key={item} value={item}>{item}</option>)}
+                </SelectField>
+                {YES_NO_FIELDS.filter(([field]) => ['premiere', 'notifySubscribers'].includes(field)).map(([field, label]) => (
+                  <SelectField key={field} label={label} value={form.details[field] || ''} onChange={setDetail(field)}>
+                    <option value="">Not decided</option>
+                    {YES_NO.map((item) => <option key={item} value={item}>{item}</option>)}
+                  </SelectField>
+                ))}
+              </div>
+              <p className="text-xs text-muted">The publish date and time is the planned date above.</p>
+            </section>
             {errors.details && <p className="text-xs font-medium text-danger">{errors.details}</p>}
           </fieldset>
         )}
