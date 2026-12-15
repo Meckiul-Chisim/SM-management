@@ -8,6 +8,7 @@ import { WorkspaceProvider } from '../context/WorkspaceProvider.jsx'
 import { STORAGE_KEY } from '../data/constants.js'
 import { buildBackup } from '../data/backup.js'
 import { createSampleWorkspace } from '../data/sampleData.js'
+import { createEmptyWorkspace } from '../data/workspaceSchema.js'
 
 beforeAll(() => {
   // jsdom has no canvas or matchMedia; the animated background and theme code need both.
@@ -32,6 +33,25 @@ function renderApp(path = '/dashboard') {
 }
 
 const saved = () => JSON.parse(window.localStorage.getItem(STORAGE_KEY))
+
+describe('week view', () => {
+  it('shows the week, offers to plan free days and moves between weeks', async () => {
+    const user = userEvent.setup()
+    // Start from an empty workspace so no sample post lands in this week.
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(createEmptyWorkspace()))
+    renderApp('/calendar')
+    const heading = await screen.findByRole('heading', { name: /^This week/ })
+    expect(screen.getByText(/0 of 7 days have a post/)).toBeInTheDocument()
+    // Today and the days after it each offer a way to plan a post.
+    expect(screen.getAllByRole('link', { name: /^Plan a post for [A-Z]/ }).length).toBeGreaterThan(0)
+    await user.click(screen.getByRole('button', { name: 'Next week' }))
+    expect(screen.getByRole('heading', { name: /^Week of/ })).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: /^This week/ })).not.toBeInTheDocument()
+    expect(screen.getAllByRole('link', { name: /^Plan a post for [A-Z]/ })).toHaveLength(7)
+    await user.click(screen.getByRole('button', { name: 'This week' }))
+    expect(heading).toBeInTheDocument()
+  })
+})
 
 describe('post tags', () => {
   it('tags a post on any platform, offers existing tags, and filters by tag', async () => {

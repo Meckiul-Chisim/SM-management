@@ -6,6 +6,7 @@ import Button from '../components/ui/Button.jsx'
 import ButtonLink from '../components/ui/ButtonLink.jsx'
 import Card from '../components/ui/Card.jsx'
 import Notice from '../components/ui/Notice.jsx'
+import WeekStrip from '../components/calendar/WeekStrip.jsx'
 import PageHeader from '../components/ui/PageHeader.jsx'
 import StatusBadge from '../components/ui/StatusBadge.jsx'
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js'
@@ -60,6 +61,8 @@ function MarketingCalendar() {
       <Notice tone="info" className="mb-5">
         This is your MultiPublish planning calendar, not a platform scheduler. Planned dates are reminders only. Copy your prepared content to the social platform and publish it yourself.
       </Notice>
+
+      <WeekStrip postsByDate={postsByDate} brands={data.brands} weekStart={weekStart} today={today} />
 
       <Card className="overflow-hidden">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-3 sm:px-5">

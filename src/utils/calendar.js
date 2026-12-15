@@ -3,7 +3,7 @@
 // Everything is built from local year/month/day numbers, never from UTC, so a
 // post planned for the 1st of a month always appears on the 1st.
 
-import { dateKeyOf, toDateKey } from './dates.js'
+import { dateKeyOf, fromDateKey, toDateKey } from './dates.js'
 
 // 0 = Sunday ... 6 = Saturday. Uses the browser's locale when it reports one, else Monday.
 export function getWeekStart(locale) {
@@ -65,4 +65,26 @@ export function groupPostsByDate(posts) {
     groups[key].sort((a, b) => a.scheduledAt.localeCompare(b.scheduledAt))
   }
   return groups
+}
+
+// The seven date keys of the week that contains `anchorKey`, starting on `weekStart`.
+export function getWeekDays(anchorKey, weekStart = 1) {
+  const anchor = fromDateKey(anchorKey)
+  if (!anchor) return []
+  const offset = (anchor.getDay() - weekStart + 7) % 7
+  return Array.from({ length: 7 }, (_, index) => toDateKey(new Date(anchor.getFullYear(), anchor.getMonth(), anchor.getDate() - offset + index)))
+}
+
+// The same weekday `delta` weeks later (or earlier, when negative).
+export function shiftWeek(key, delta) {
+  const date = fromDateKey(key)
+  return date ? toDateKey(new Date(date.getFullYear(), date.getMonth(), date.getDate() + delta * 7)) : key
+}
+
+// For one week: how many days already have a post, and which days are still free.
+// Days before today are never "free", they are simply past.
+export function summariseWeek(days, postsByDate, today) {
+  const withPosts = days.filter((key) => (postsByDate[key] || []).length > 0)
+  const free = days.filter((key) => key >= today && !(postsByDate[key] || []).length)
+  return { daysWithPosts: withPosts.length, free }
 }
