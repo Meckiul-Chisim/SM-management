@@ -53,6 +53,40 @@ describe('week view', () => {
   })
 })
 
+describe('post tags', () => {
+  it('tags a post on any platform, offers existing tags, and filters by tag', async () => {
+    const user = userEvent.setup()
+    renderApp('/content')
+    const create = async (title, tags) => {
+      await user.click((await screen.findAllByRole('button', { name: 'New post' }))[0])
+      const dialog = await screen.findByRole('dialog')
+      await user.type(within(dialog).getByLabelText('Internal title'), title)
+      if (tags) await user.type(within(dialog).getByLabelText(/^Tags/), tags)
+      return dialog
+    }
+
+    let dialog = await create('Launch reel', 'launch, tutorial')
+    expect(within(dialog).queryByText('YouTube details')).not.toBeInTheDocument()
+    await user.click(within(dialog).getByRole('button', { name: 'Save post' }))
+    await vi.waitFor(() => expect(saved().posts.find((item) => item.title === 'Launch reel').tags).toEqual(['launch', 'tutorial']))
+
+    // The second post can reuse an existing tag with one click.
+    dialog = await create('Plain post')
+    await user.click(within(dialog).getByRole('button', { name: 'Add tag launch' }))
+    expect(within(dialog).getByLabelText(/^Tags/)).toHaveValue('launch')
+    await user.click(within(dialog).getByRole('button', { name: 'Save post' }))
+    await vi.waitFor(() => expect(saved().posts.find((item) => item.title === 'Plain post').tags).toEqual(['launch']))
+
+    // A third post without that tag disappears when filtering by it.
+    dialog = await create('Other post')
+    await user.click(within(dialog).getByRole('button', { name: 'Save post' }))
+    await screen.findByRole('heading', { name: 'Other post' })
+    await user.selectOptions(screen.getByLabelText('Tag'), 'launch')
+    expect(screen.queryByRole('heading', { name: 'Other post' })).not.toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Launch reel' })).toBeInTheDocument()
+  })
+})
+
 describe('posting checklist', () => {
   it('builds a checklist in the form and ticks a step on the card', async () => {
     const user = userEvent.setup()
@@ -88,12 +122,13 @@ describe('YouTube details', () => {
     await user.type(within(dialog).getByLabelText('Internal title'), 'Coding journey episode 1')
     await user.selectOptions(within(dialog).getByLabelText('Platform'), 'YouTube')
     expect(within(dialog).getByText('YouTube details')).toBeInTheDocument()
-    await user.type(within(dialog).getByLabelText('Tags'), 'coding, #startup')
+    await user.type(within(dialog).getByLabelText(/^Tags/), 'coding, #startup')
     await user.selectOptions(within(dialog).getByLabelText('Visibility'), 'Unlisted')
     await user.click(within(dialog).getByRole('button', { name: 'Save post' }))
     await vi.waitFor(() => {
       const post = saved().posts.find((item) => item.title === 'Coding journey episode 1')
-      expect(post.details).toMatchObject({ tags: ['coding', 'startup'], visibility: 'Unlisted' })
+      expect(post.tags).toEqual(['coding', 'startup'])
+      expect(post.details).toMatchObject({ visibility: 'Unlisted' })
     })
     expect(await screen.findByRole('button', { name: 'Copy all details' })).toBeInTheDocument()
   })
