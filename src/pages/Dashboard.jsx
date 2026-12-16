@@ -19,6 +19,7 @@ import { addDays, dateKeyOf, formatDay, formatTime, toDateKey } from '../utils/d
 import { countFollowUps, isOverdue, isOpen, sortFollowUps } from '../utils/followUps.js'
 import { groupPostsByDate } from '../utils/calendar.js'
 import { buildReminders, pipelineCounts } from '../utils/dashboard.js'
+import PlatformName from '../components/ui/PlatformName.jsx'
 
 // "Good morning", "Good afternoon" or "Good evening" from the person's own clock.
 function greeting(date) {
@@ -66,17 +67,19 @@ function Dashboard() {
   const sampleCount = countSampleRecords(data)
   const todayPlanned = (postsByDay[today] || []).filter((post) => post.status === 'Planned').length
 
-  const displayName = user?.email ? user.email.split('@')[0] : data.workspaceName
+  // Only a real signed-in name is used for greetings; a local workspace has none.
+  const personName = user?.email ? user.email.split('@')[0] : ''
+  const displayName = personName || data.workspaceName
   const stages = pipelineCounts({ ideas: data.ideas || [], posts: data.posts })
   const reminders = buildReminders(data, now)
   // Days in the next seven with nothing planned: a quick "room to plan" number.
   const freeDays = week.filter((day) => !(postsByDay[day.key] || []).length).length
 
   const tiles = [
-    { label: 'Planned this week', value: counts.plannedThisWeek, to: '/calendar', icon: CalendarDays },
-    { label: 'Drafts', value: counts.drafts, to: '/content?status=Draft', icon: ClipboardPenLine },
-    { label: 'Ready for review', value: counts.ready, to: '/content?status=Ready', icon: FileCheck2 },
-    { label: 'Marked as published', value: counts.published, to: '/content?status=Published', icon: Send },
+    { label: 'Planned this week', value: counts.plannedThisWeek, to: '/calendar', icon: CalendarDays, tone: 'blue' },
+    { label: 'Drafts', value: counts.drafts, to: '/content?status=Draft', icon: ClipboardPenLine, tone: 'amber' },
+    { label: 'Ready for review', value: counts.ready, to: '/content?status=Ready', icon: FileCheck2, tone: 'green' },
+    { label: 'Marked as published', value: counts.published, to: '/content?status=Published', icon: Send, tone: 'red' },
     { label: 'Free days, next 7', value: freeDays, to: '/calendar', icon: Sparkles, accent: true },
   ]
 
@@ -101,7 +104,7 @@ function Dashboard() {
 
       <WelcomeCard
         greeting={greeting(now)}
-        name={displayName}
+        name={personName}
         workspaceName={data.workspaceName}
         plannedThisWeek={counts.plannedThisWeek}
         dueToday={followUpCounts.dueToday}
@@ -125,10 +128,10 @@ function Dashboard() {
 
       {/* Bento tiles. Each one links to the matching list. */}
       <ul className="mp-bento mb-6">
-        {tiles.map(({ label, value, to, icon: Icon, accent }) => (
+        {tiles.map(({ label, value, to, icon: Icon, accent, tone }) => (
           <li key={label}>
             <Link to={to} className="mp-bento__tile lift" data-accent={accent || undefined}>
-              <span className="mp-bento__icon">
+              <span className="mp-bento__icon" data-tone={tone}>
                 <Icon size={18} strokeWidth={1.75} aria-hidden="true" />
               </span>
               <span>
@@ -170,7 +173,7 @@ function Dashboard() {
                           style={{ '--spine-colour': colourFor(post.brandId) }}
                         >
                           <span className="block text-sm font-medium leading-snug text-ink">{post.title}</span>
-                          <span className="mt-0.5 block text-xs text-muted">{formatTime(post.scheduledAt)} on {post.platform}</span>
+                          <span className="mt-0.5 block text-xs text-muted">{formatTime(post.scheduledAt)} on <PlatformName platform={post.platform} /></span>
                           {post.status === 'Published' && <Badge tone="success" className="mt-1.5">Published</Badge>}
                         </Link>
                       </li>
@@ -204,7 +207,7 @@ function Dashboard() {
                   >
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-sm font-medium text-ink">{post.title}</span>
-                      <span className="block truncate text-xs text-muted">{brandFor(post.brandId)?.name || 'General workspace'}, {post.platform}</span>
+                      <span className="block truncate text-xs text-muted">{brandFor(post.brandId)?.name || 'General workspace'}, <PlatformName platform={post.platform} /></span>
                     </span>
                     <StatusBadge status={post.status} />
                   </Link>

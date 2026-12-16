@@ -607,3 +607,68 @@ button:disabled, [aria-disabled="true"], select:disabled, input:disabled { curso
   .haven-sidebar { -webkit-backdrop-filter: blur(18px) saturate(1.15); backdrop-filter: blur(18px) saturate(1.15); }
   .mp-mobile-tabbar { -webkit-backdrop-filter: blur(18px) saturate(1.2); backdrop-filter: blur(18px) saturate(1.2); }
 }
+
+/* ==========================================================================
+   Background: soft off-white with faint pastel glows (lavender, pink, blue),
+   so white cards and the frosted sidebar and header float on it.
+   ========================================================================== */
+:root {
+  --mp-bg: #f4f2f9;
+  --mp-glow:
+    radial-gradient(42rem 30rem at 6% -8%, rgba(188, 174, 255, .50), transparent 70%),
+    radial-gradient(38rem 26rem at 98% 0%, rgba(255, 192, 214, .46), transparent 70%),
+    radial-gradient(46rem 32rem at 68% 110%, rgba(166, 206, 255, .46), transparent 70%);
+}
+:root[data-theme="dark"] {
+  --mp-bg: #0e0f17;
+  --mp-glow:
+    radial-gradient(42rem 30rem at 6% -8%, rgba(112, 87, 232, .30), transparent 70%),
+    radial-gradient(38rem 26rem at 98% 0%, rgba(214, 96, 150, .12), transparent 70%),
+    radial-gradient(46rem 32rem at 68% 110%, rgba(70, 120, 220, .16), transparent 70%);
+}
+.haven-app { background-color: var(--mp-bg); background-image: var(--mp-glow); background-attachment: fixed; }
+
+/* ==========================================================================
+   Social-app palette: Facebook blue, Instagram pink and purple, YouTube red,
+   WhatsApp green, Snapchat yellow. Used for glows, tiles, stages and platform
+   dots. The violet brand accent stays for buttons and navigation.
+   ========================================================================== */
+:root {
+  --mp-glow:
+    radial-gradient(42rem 30rem at 4% -8%, rgba(24, 119, 242, .20), transparent 70%),
+    radial-gradient(38rem 26rem at 98% 0%, rgba(225, 48, 108, .20), transparent 70%),
+    radial-gradient(46rem 32rem at 70% 110%, rgba(252, 176, 69, .22), transparent 70%);
+}
+:root[data-theme="dark"] {
+  --mp-glow:
+    radial-gradient(42rem 30rem at 4% -8%, rgba(24, 119, 242, .20), transparent 70%),
+    radial-gradient(38rem 26rem at 98% 0%, rgba(225, 48, 108, .16), transparent 70%),
+    radial-gradient(46rem 32rem at 70% 110%, rgba(245, 133, 41, .12), transparent 70%);
+}
+
+/* Welcome card and accent tile use an Instagram-style gradient, softened. */
+.mp-hero { background: linear-gradient(120deg, #5b4bd6 0%, #b5398a 55%, #ee8a4a 100%); }
+.mp-bento__tile[data-accent] { background: linear-gradient(135deg, #7057e8 0%, #d6307a 60%, #f0883e 100%); }
+
+/* Tile icons, one colour each. */
+.mp-bento__icon[data-tone="blue"] { background: #e3eeff; color: #1877f2; }
+.mp-bento__icon[data-tone="amber"] { background: #fff3d1; color: #b7791f; }
+.mp-bento__icon[data-tone="green"] { background: #dcf8e6; color: #1da851; }
+.mp-bento__icon[data-tone="red"] { background: #ffe3e3; color: #e11d1d; }
+:root[data-theme="dark"] .mp-bento__icon[data-tone="blue"] { background: rgba(24, 119, 242, .18); color: #6aa8ff; }
+:root[data-theme="dark"] .mp-bento__icon[data-tone="amber"] { background: rgba(252, 176, 69, .16); color: #f5c06b; }
+:root[data-theme="dark"] .mp-bento__icon[data-tone="green"] { background: rgba(37, 211, 102, .16); color: #5fdc90; }
+:root[data-theme="dark"] .mp-bento__icon[data-tone="red"] { background: rgba(255, 70, 70, .16); color: #ff8080; }
+.mp-bento__tile[data-accent] .mp-bento__icon { background: rgba(255, 255, 255, .22); color: #fff; }
+
+/* Pipeline stages. */
+.mp-pipeline__stage[data-stage="ideas"] { --stage-bg: #f1e6ff; --stage-bar: #8a4dff; }
+.mp-pipeline__stage[data-stage="draft"] { --stage-bg: #fff6d0; --stage-bar: #e0a800; }
+.mp-pipeline__stage[data-stage="ready"] { --stage-bg: #dcf8e6; --stage-bar: #1da851; }
+.mp-pipeline__stage[data-stage="planned"] { --stage-bg: #e0ecff; --stage-bar: #1877f2; }
+.mp-pipeline__stage[data-stage="published"] { --stage-bg: #ffe2e2; --stage-bar: #e11d1d; }
+.mp-pipeline__bar > span { background: var(--stage-bar, #7057e8); }
+
+/* Platform name with a coloured dot. */
+.mp-platform { display: inline-flex; align-items: center; gap: .35rem; }
+.mp-platform i { width: .5rem; height: .5rem; border-radius: 999px; flex-shrink: 0; }

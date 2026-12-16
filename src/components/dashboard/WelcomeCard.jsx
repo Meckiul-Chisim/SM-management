@@ -14,7 +14,7 @@ function WelcomeCard({ greeting, name, workspaceName, plannedThisWeek, dueToday,
     <section className="mp-hero mb-6" aria-label="Welcome">
       <div className="relative z-[1] max-w-xl">
         <p className="mp-hero__eyebrow">{workspaceName}</p>
-        <p className="mp-hero__title">{greeting}, {name}</p>
+        <p className="mp-hero__title">{name ? `${greeting}, ${name}` : greeting}</p>
         <p className="mp-hero__text">{parts.join(' · ')}.</p>
         <p className="mp-hero__sub">A live view of your drafts, planned dates and manual follow-ups. Counts come from this workspace, not from any social platform.</p>
         <ButtonLink to="/content?new=1" className="mp-hero__cta mt-5"><Plus size={16} aria-hidden="true" /> New post</ButtonLink>

@@ -4,6 +4,7 @@ import Badge from '../ui/Badge.jsx'
 import { POST_STATUSES } from '../../data/constants.js'
 import { DEFAULT_BRAND_COLOUR } from '../../utils/colour.js'
 import { formatDateTime } from '../../utils/dates.js'
+import PlatformName from '../ui/PlatformName.jsx'
 
 // A compact post for the pipeline board. Posts move between columns with the arrow
 // buttons (no drag and drop, so it works the same with a keyboard or a touch screen).
@@ -24,7 +25,7 @@ function BoardCard({ post, brand, onEdit, onStatusChange }) {
       <p className="mt-1 flex flex-wrap items-center gap-x-2 text-xs text-muted">
         <span className="truncate">{brand?.name || 'General workspace'}</span>
         <span aria-hidden="true">·</span>
-        <span>{post.platform}</span>
+        <PlatformName platform={post.platform} />
         {post.isSample && <Badge tone="neutral">Sample</Badge>}
       </p>
       {post.caption && <p className="mt-2 line-clamp-2 text-xs leading-5 text-muted">{post.caption}</p>}
