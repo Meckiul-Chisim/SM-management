@@ -628,6 +628,7 @@ button:disabled, [aria-disabled="true"], select:disabled, input:disabled { curso
 }
 .haven-app { background-color: var(--mp-bg); background-image: var(--mp-glow); background-attachment: fixed; }
 
+/* ==========================================================================
    Social-app palette: Facebook blue, Instagram pink and purple, YouTube red,
    WhatsApp green, Snapchat yellow. Used for glows, tiles, stages and platform
    dots. The violet brand accent stays for buttons and navigation.
