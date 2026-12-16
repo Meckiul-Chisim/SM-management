@@ -12,7 +12,7 @@ function WelcomeCard({ greeting, name, workspaceName, plannedThisWeek, dueToday,
 
   return (
     <section className="mp-hero mb-6" aria-label="Welcome">
-      <div className="relative z-10 max-w-xl">
+      <div className="relative z-[1] max-w-xl">
         <p className="mp-hero__eyebrow">{workspaceName}</p>
         <p className="mp-hero__title">{greeting}, {name}</p>
         <p className="mp-hero__text">{parts.join(' · ')}.</p>
