@@ -6,6 +6,7 @@ import { POST_STATUSES } from '../../data/constants.js'
 import { checklistProgress } from '../../data/postChecklist.js'
 import { DEFAULT_BRAND_COLOUR } from '../../utils/colour.js'
 import { formatDateTime } from '../../utils/dates.js'
+import PlatformName from '../ui/PlatformName.jsx'
 
 // One post. The status can be changed right here; moving to Planned without a date
 // opens the editor so a date can be chosen (a plan always needs a date).
@@ -24,7 +25,7 @@ function PostCard({ post, brand, copied, copiedDetails, highlighted, onCopy, onC
           <p className="mt-1 flex flex-wrap items-center gap-x-2 text-xs text-muted">
             <span className="truncate">{brand?.name || 'General workspace'}</span>
             <span aria-hidden="true">·</span>
-            <span>{post.platform}</span>
+            <PlatformName platform={post.platform} />
             {post.isSample && <Badge tone="neutral">Sample</Badge>}
           </p>
         </div>

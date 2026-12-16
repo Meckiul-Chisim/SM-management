@@ -14,6 +14,7 @@ import { useWorkspace } from '../hooks/useWorkspace.js'
 import { getMonthGrid, getWeekdayLabels, getWeekStart, groupPostsByDate, shiftMonth } from '../utils/calendar.js'
 import { DEFAULT_BRAND_COLOUR } from '../utils/colour.js'
 import { formatTime, fromDateKey, isPast, toDateKey } from '../utils/dates.js'
+import PlatformName from '../components/ui/PlatformName.jsx'
 
 const monthKey = ({ year, month }) => `${year}-${String(month + 1).padStart(2, '0')}`
 
@@ -156,7 +157,7 @@ function MarketingCalendar() {
                   <span className="w-16 shrink-0 text-sm font-semibold text-ink">{formatTime(post.scheduledAt)}</span>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-sm font-semibold text-ink">{post.title}</span>
-                    <span className="block truncate text-xs text-muted">{brandName(post.brandId)} · {post.platform}</span>
+                    <span className="block truncate text-xs text-muted">{brandName(post.brandId)} · <PlatformName platform={post.platform} /></span>
                   </span>
                   {post.status === 'Planned' && isPast(post.scheduledAt) && <Badge tone="warning">Date passed</Badge>}
                   <StatusBadge status={post.status} />
