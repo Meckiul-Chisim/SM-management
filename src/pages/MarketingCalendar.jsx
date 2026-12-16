@@ -54,12 +54,12 @@ function MarketingCalendar() {
     <div className="haven-route haven-route--calendar">
       <PageHeader
         title="Planning calendar"
-        description="Organise planned dates and keep your posting rhythm visible. MultiPublish will not publish a post when its date arrives."
+        description="Organise planned dates and keep your posting rhythm visible. Creators Space will not publish a post when its date arrives."
         actions={<ButtonLink to={`/content?new=1&date=${selected}`}><Plus size={17} aria-hidden="true" /> Plan a post</ButtonLink>}
       />
 
       <Notice tone="info" className="mb-5">
-        This is your MultiPublish planning calendar, not a platform scheduler. Planned dates are reminders only. Copy your prepared content to the social platform and publish it yourself.
+        This is your Creators Space planning calendar, not a platform scheduler. Planned dates are reminders only. Copy your prepared content to the social platform and publish it yourself.
       </Notice>
 
       <WeekStrip postsByDate={postsByDate} brands={data.brands} weekStart={weekStart} today={today} />

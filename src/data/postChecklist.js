@@ -1,5 +1,5 @@
 // A short "before you post" checklist on each post, so nothing is forgotten when the person
-// posts by hand. Steps are plain notes the person ticks off; MultiPublish checks nothing for them.
+// posts by hand. Steps are plain notes the person ticks off; Creators Space checks nothing for them.
 
 export const CHECKLIST_LIMITS = { items: 20, text: 120 }
 
