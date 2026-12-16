@@ -1,4 +1,4 @@
-const CACHE_NAME = 'multipublish-shell-v1'
+const CACHE_NAME = 'creators-space-shell-v1'
 const APP_SHELL = ['/', '/manifest.webmanifest', '/pwa-icon.svg', '/favicon.svg']
 const API_PREFIXES = ['/api/', '/auth/', '/rest/', '/storage/', '/functions/']
 

@@ -1,3 +1,5 @@
+// The Creators Space mark: a "C" with a small dot in its opening, on the accent colour.
+// Original artwork. Colours come from CSS so it follows the theme.
 function BrandLogo({ className = '' }) {
   return (
     <svg
@@ -6,15 +8,9 @@ function BrandLogo({ className = '' }) {
       role="img"
       aria-label="Creators Space"
     >
-      <path
-        className="haven-logo-frame"
-        d="M5 33V7h8.5L20 14l6.5-7H35v26h-8V19l-7 7-7-7v14H5Z"
-      />
-      <path
-        className="haven-logo-window"
-        d="M10 12v16h1V16l9 9 9-9v12h1V12h-1.5L20 21l-8.5-9H10Z"
-      />
-      <path className="haven-logo-line" d="M15 33h10" />
+      <rect className="haven-logo-frame" width="40" height="40" rx="12" />
+      <path className="haven-logo-letter" d="M25.9 14.1A9 9 0 1 0 25.9 26.9" />
+      <circle className="haven-logo-dot" cx="29.5" cy="20.5" r="2.4" />
     </svg>
   )
 }
