@@ -239,14 +239,14 @@ function ContentStudio() {
           {filtersActive && (
             <Button variant="ghost" size="sm" onClick={() => { const next = new URLSearchParams(); if (view === 'board') next.set('view', 'board'); setParams(next, { replace: true }) }}>Clear filters</Button>
           )}
-          <div role="group" aria-label="Layout" className="inline-flex rounded-full border border-line bg-surface p-0.5">
+          <div role="group" aria-label="Layout" className="mp-tabs">
             {[['list', 'List', LayoutList], ['board', 'Board', Columns3]].map(([value, label, Icon]) => (
               <button
                 key={value}
                 type="button"
                 aria-pressed={view === value}
                 onClick={() => setView(value)}
-                className={`inline-flex min-h-10 items-center gap-1.5 rounded-full px-3 text-xs font-semibold transition-colors sm:min-h-8 ${view === value ? 'bg-panel text-ink shadow-sm' : 'text-muted hover:text-ink'}`}
+                className="mp-tab"
               >
                 <Icon size={14} aria-hidden="true" /> {label}
               </button>
@@ -260,9 +260,9 @@ function ContentStudio() {
           {POST_STATUSES.map((status) => {
             const column = posts.filter((post) => post.status === status)
             return (
-              <section key={status} aria-labelledby={`col-${status}`} className="min-w-0 rounded-2xl border border-line bg-surface/50 p-3">
+              <section key={status} aria-labelledby={`col-${status}`} data-status={status} className="mp-column min-w-0 p-3">
                 <h2 id={`col-${status}`} className="mb-3 flex items-center justify-between px-1 font-sans text-sm font-semibold tracking-normal text-ink">
-                  {status}
+                  <span className="inline-flex items-center gap-2"><i className="mp-column__dot" aria-hidden="true" />{status}</span>
                   <span className="rounded-full bg-panel px-2 py-0.5 text-xs font-medium text-muted">{column.length}</span>
                 </h2>
                 {column.length ? (
