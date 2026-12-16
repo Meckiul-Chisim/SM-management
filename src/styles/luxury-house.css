@@ -607,3 +607,23 @@ button:disabled, [aria-disabled="true"], select:disabled, input:disabled { curso
   .haven-sidebar { -webkit-backdrop-filter: blur(18px) saturate(1.15); backdrop-filter: blur(18px) saturate(1.15); }
   .mp-mobile-tabbar { -webkit-backdrop-filter: blur(18px) saturate(1.2); backdrop-filter: blur(18px) saturate(1.2); }
 }
+
+/* ==========================================================================
+   Background: soft off-white with faint pastel glows (lavender, pink, blue),
+   so white cards and the frosted sidebar and header float on it.
+   ========================================================================== */
+:root {
+  --mp-bg: #f4f2f9;
+  --mp-glow:
+    radial-gradient(42rem 30rem at 6% -8%, rgba(188, 174, 255, .50), transparent 70%),
+    radial-gradient(38rem 26rem at 98% 0%, rgba(255, 192, 214, .46), transparent 70%),
+    radial-gradient(46rem 32rem at 68% 110%, rgba(166, 206, 255, .46), transparent 70%);
+}
+:root[data-theme="dark"] {
+  --mp-bg: #0e0f17;
+  --mp-glow:
+    radial-gradient(42rem 30rem at 6% -8%, rgba(112, 87, 232, .30), transparent 70%),
+    radial-gradient(38rem 26rem at 98% 0%, rgba(214, 96, 150, .12), transparent 70%),
+    radial-gradient(46rem 32rem at 68% 110%, rgba(70, 120, 220, .16), transparent 70%);
+}
+.haven-app { background-color: var(--mp-bg); background-image: var(--mp-glow); background-attachment: fixed; }

@@ -66,7 +66,9 @@ function Dashboard() {
   const sampleCount = countSampleRecords(data)
   const todayPlanned = (postsByDay[today] || []).filter((post) => post.status === 'Planned').length
 
-  const displayName = user?.email ? user.email.split('@')[0] : data.workspaceName
+  // Only a real signed-in name is used for greetings; a local workspace has none.
+  const personName = user?.email ? user.email.split('@')[0] : ''
+  const displayName = personName || data.workspaceName
   const stages = pipelineCounts({ ideas: data.ideas || [], posts: data.posts })
   const reminders = buildReminders(data, now)
   // Days in the next seven with nothing planned: a quick "room to plan" number.
@@ -101,7 +103,7 @@ function Dashboard() {
 
       <WelcomeCard
         greeting={greeting(now)}
-        name={displayName}
+        name={personName}
         workspaceName={data.workspaceName}
         plannedThisWeek={counts.plannedThisWeek}
         dueToday={followUpCounts.dueToday}
