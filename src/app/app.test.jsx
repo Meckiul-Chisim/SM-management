@@ -183,6 +183,23 @@ describe('idea bank', () => {
   })
 })
 
+describe('content board', () => {
+  it('shows tags and checklist progress on board cards, grouped by stage', async () => {
+    const workspace = createEmptyWorkspace()
+    workspace.posts = [{
+      id: 'board-1', title: 'Board post', platform: 'YouTube', status: 'Ready', caption: '', brandId: '', scheduledAt: '',
+      tags: ['launch'], checklist: [{ text: 'Thumbnail', done: true }, { text: 'Title', done: false }],
+      createdAt: '2026-12-01T00:00:00.000Z', updatedAt: '2026-12-01T00:00:00.000Z',
+    }]
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(workspace))
+    renderApp('/content?view=board')
+    const card = (await screen.findByRole('article', { name: 'Board post' }))
+    expect(card).toHaveAttribute('data-status', 'Ready')
+    expect(within(card).getByText('#launch')).toBeInTheDocument()
+    expect(within(card).getByText('1/2')).toBeInTheDocument()
+  })
+})
+
 describe('dashboard', () => {
   it('shows the pipeline, mini calendar and reminders from the workspace', async () => {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(createEmptyWorkspace()))
