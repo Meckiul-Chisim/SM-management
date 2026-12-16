@@ -17,7 +17,7 @@ export const POST_STATUS_HELP = {
   Published: 'You posted it on the platform yourself and marked it here.',
 }
 
-export const DEFAULT_WORKSPACE_NAME = 'MultiPublish'
+export const DEFAULT_WORKSPACE_NAME = 'Creators Space'
 
 // Keep the existing app and storage identifiers so existing Haven-era browser
 // data and exported backups remain readable after this visual rebrand.

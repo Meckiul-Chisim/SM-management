@@ -65,7 +65,7 @@ function Header({ onQuickActions }) {
         </form>
       ) : (
         <span className="font-display text-base font-semibold tracking-tight text-ink sm:hidden">
-          {pageNames[location.pathname] || 'MultiPublish'}
+          {pageNames[location.pathname] || 'Creators Space'}
         </span>
       )}
 
@@ -85,7 +85,7 @@ function Header({ onQuickActions }) {
             type="button"
             onClick={() => window.dispatchEvent(new Event('multipublish:open-install'))}
             className="inline-flex h-9 items-center justify-center gap-2 rounded-lg border border-line bg-surface px-3 text-xs font-semibold text-ink transition-colors hover:bg-surface-muted"
-            aria-label="Install MultiPublish"
+            aria-label="Install Creators Space"
           >
             <Download size={16} aria-hidden="true" />
             <span className="hidden sm:inline">Install</span>

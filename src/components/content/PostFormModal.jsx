@@ -116,7 +116,7 @@ function PostFormModal({ post, initial, brands, snippets = [], knownTags = [], o
   return (
     <Modal
       title={post ? 'Edit post' : 'New post'}
-      description={cloud ? 'Posts and attached files are saved to your account. MultiPublish never posts anything to a social platform.' : 'Posts and attached files are saved in this browser. MultiPublish never posts anything to a social platform.'}
+      description={cloud ? 'Posts and attached files are saved to your account. Creators Space never posts anything to a social platform.' : 'Posts and attached files are saved in this browser. Creators Space never posts anything to a social platform.'}
       onClose={close}
       wide
     >

@@ -1,10 +1,10 @@
-function MultiPublishLogo({ className = '' }) {
+function BrandLogo({ className = '' }) {
   return (
     <svg
       className={`haven-logo ${className}`}
       viewBox="0 0 40 40"
       role="img"
-      aria-label="MultiPublish"
+      aria-label="Creators Space"
     >
       <path
         className="haven-logo-frame"
@@ -19,4 +19,4 @@ function MultiPublishLogo({ className = '' }) {
   )
 }
 
-export default MultiPublishLogo
+export default BrandLogo

@@ -85,9 +85,9 @@ function PWAInstallPrompt() {
           <Download size={22} />
         </div>
         <span className="pwa-install-modal__eyebrow">MULTIPUBLISH FOR YOUR DEVICE</span>
-        <h2 id="pwa-install-title">Install MultiPublish</h2>
+        <h2 id="pwa-install-title">Install Creators Space</h2>
         <p id="pwa-install-description">
-          Add MultiPublish to your device for quick access in its own app window.
+          Add Creators Space to your device for quick access in its own app window.
         </p>
         {installPrompt ? (
           <button className="pwa-install-modal__action" type="button" onClick={handleInstall}>

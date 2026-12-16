@@ -15,7 +15,7 @@ function setMeta(attribute, key, content) {
 export function useDocumentTitle(title, description, { indexable = false } = {}) {
   useEffect(() => {
     const fullTitle = title ? `${title} · ${PRODUCT_NAME}` : `${PRODUCT_NAME} — Social media workspace`
-    const pageDescription = description || 'Organise social content, plan dates and track manual follow-ups with MultiPublish. You publish on each platform yourself.'
+    const pageDescription = description || 'Organise social content, plan dates and track manual follow-ups with Creators Space. You publish on each platform yourself.'
     document.title = fullTitle
     setMeta('name', 'description', pageDescription)
     setMeta('name', 'robots', indexable ? 'index,follow,max-image-preview:large' : 'noindex,nofollow')

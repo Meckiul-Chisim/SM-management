@@ -73,7 +73,7 @@ function Dashboard() {
       <PageHeader
         eyebrow={`${greeting(now)} · ${data.workspaceName}`}
         title="Dashboard"
-        description="A live view of your drafts, planned dates and manual follow-ups. Counts reflect your MultiPublish workspace—not social-platform performance."
+        description="A live view of your drafts, planned dates and manual follow-ups. Counts reflect your Creators Space workspace—not social-platform performance."
         actions={<ButtonLink to="/content?new=1"><Plus size={16} aria-hidden="true" /> New post</ButtonLink>}
       />
 
