@@ -706,3 +706,17 @@ article.mp-board-card[data-status="Published"] { --tint: #ffe2e2; --col: #e11d1d
 .mp-dots i[data-on] { background: var(--col, #7057e8); }
 :root[data-theme="dark"] .mp-dots i { background: rgba(255, 255, 255, .16); }
 :root[data-theme="dark"] .mp-dots i[data-on] { background: var(--col, #a99cf0); }
+
+/* ==========================================================================
+   Redesign, stage 4: finishing touches across the other pages
+   ========================================================================== */
+
+/* Calendar: a "hover:bg-brand-50" class name was matching an older rule that tinted every
+   day cell lavender. Cells stay clear; only the chosen day and hover are tinted. */
+.haven-page-content table td > button.h-16:not([aria-pressed="true"]), .haven-page-content table td > button[aria-pressed="false"] { background: transparent; }
+.haven-page-content table td > button[aria-pressed="false"]:hover { background: var(--mp-accent-soft); }
+
+/* On shorter screens the tip card would cover the lower links (Billing, Settings). */
+@media (max-height: 980px) {
+  .haven-sidebar-bottom .haven-tip { display: none; }
+}
