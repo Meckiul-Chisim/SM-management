@@ -183,6 +183,29 @@ describe('idea bank', () => {
   })
 })
 
+describe('dashboard', () => {
+  it('shows the pipeline, mini calendar and reminders from the workspace', async () => {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(createEmptyWorkspace()))
+    renderApp('/dashboard')
+    expect(await screen.findByRole('heading', { level: 1, name: 'Dashboard' })).toBeInTheDocument()
+    const pipeline = screen.getByRole('heading', { name: 'Content pipeline' }).closest('section')
+    expect(within(pipeline).getByRole('link', { name: /Draft/ })).toHaveAttribute('href', '/content?status=Draft')
+    expect(screen.getByRole('region', { name: 'Mini calendar' })).toBeInTheDocument()
+    // An empty workspace has nothing to remind about, and says so honestly.
+    expect(screen.getByText('Nothing needs you right now.')).toBeInTheDocument()
+  })
+
+  it('moves the mini calendar to the next month', async () => {
+    const user = userEvent.setup()
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(createEmptyWorkspace()))
+    renderApp('/dashboard')
+    const calendar = await screen.findByRole('region', { name: 'Mini calendar' })
+    const before = within(calendar).getByRole('heading', { level: 2 }).textContent
+    await user.click(within(calendar).getByRole('button', { name: 'Next month' }))
+    expect(within(calendar).getByRole('heading', { level: 2 }).textContent).not.toBe(before)
+  })
+})
+
 describe('navigation', () => {
   it('opens each page from the sidebar and sets the tab title', async () => {
     const user = userEvent.setup()
