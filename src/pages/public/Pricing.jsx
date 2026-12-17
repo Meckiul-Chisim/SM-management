@@ -61,11 +61,11 @@ function Pricing() {
 
   return (
     <div className="py-10 sm:py-16">
-      <div className="mx-auto max-w-2xl text-center">
-        <p className="haven-page-eyebrow mb-3">PRICING</p>
-        <h1 className="text-4xl font-semibold tracking-[-0.035em] sm:text-5xl">Plans that grow with your content</h1>
-        <p className="mt-4 text-muted">Start free. Upgrade for higher workspace limits as your content workspace grows.</p>
-        <p className="mt-2 text-xs leading-5 text-muted">Every plan supports content preparation and planning. Social handles are saved as notes only. No plan includes social account connections, access checks, publishing, inbox syncing or live platform analytics.</p>
+      <div className="mp-banner mp-banner--hero text-center" data-tone="blue">
+        <p className="haven-page-eyebrow mp-banner__eyebrow relative z-[1] mb-3">PRICING</p>
+        <h1 className="mp-banner__title relative z-[1] mx-auto max-w-2xl text-4xl font-semibold tracking-[-0.035em] sm:text-5xl">Plans that grow with your content</h1>
+        <p className="mp-banner__text relative z-[1] mx-auto mt-4 max-w-2xl">Start free. Upgrade for higher workspace limits as your content workspace grows.</p>
+        <p className="mp-banner__text relative z-[1] mx-auto mt-2 max-w-2xl text-xs leading-5">Every plan supports content preparation and planning. Social handles are saved as notes only. No plan includes social account connections, access checks, publishing, inbox syncing or live platform analytics.</p>
       </div>
 
       {params.get('checkout') === 'cancelled' && <Notice tone="info" className="mx-auto mt-6 max-w-xl">Checkout was cancelled. You have not been charged.</Notice>}

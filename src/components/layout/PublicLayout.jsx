@@ -18,7 +18,7 @@ function PublicLayout() {
       <div className="relative z-1 flex min-h-screen flex-col">
         <header className="sticky top-0 z-30 w-full border-b border-line bg-canvas/90 backdrop-blur-xl">
           <div className="mx-auto flex w-full max-w-6xl items-center gap-2 px-4 py-4 sm:px-6">
-            <Link to="/" aria-label="Creators Space home"><Wordmark /></Link>
+            <Link to="/" aria-label="Creators Space home"><Wordmark compactOnPhones /></Link>
             <nav aria-label="Site" className="ml-auto flex items-center gap-1">
               <NavLink to="/pricing" className={link}>Pricing</NavLink>
               {!user && <NavLink to="/login" className={`${link({ isActive: false })} hidden sm:inline-block`}>Sign in</NavLink>}
