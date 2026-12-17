@@ -740,3 +740,40 @@ article.mp-board-card[data-status="Published"] { --tint: #ffe2e2; --col: #e11d1d
   .haven-header .field { background: var(--mp-panel-soft) !important; box-shadow: none; }
   .mp-dash__rail { top: 7rem; }
 }
+
+/* ==========================================================================
+   Page banners: every page header shares the dashboard's gradient-card look.
+   ========================================================================== */
+.mp-banner {
+  --g1: #5b4bd6; --g2: #7a56e0; --g3: #a06ae8;
+  position: relative; overflow: hidden; border-radius: 24px; padding: 1.5rem 1.4rem;
+  color: #fff; background: linear-gradient(120deg, var(--g1) 0%, var(--g2) 55%, var(--g3) 100%);
+  box-shadow: var(--mp-shadow-card);
+}
+.mp-banner[data-tone="sunset"] { --g1: #5b4bd6; --g2: #b5398a; --g3: #ee8a4a; }
+.mp-banner[data-tone="blue"]   { --g1: #1877f2; --g2: #4a63e6; --g3: #8a5cf0; }
+.mp-banner[data-tone="green"]  { --g1: #12a150; --g2: #139e8a; --g3: #1877f2; }
+.mp-banner[data-tone="warm"]   { --g1: #e11d1d; --g2: #e1306c; --g3: #f0883e; }
+.mp-banner[data-tone="violet"] { --g1: #5b4bd6; --g2: #7a56e0; --g3: #a06ae8; }
+@media (min-width: 640px) { .mp-banner { padding: 1.9rem 2.25rem; } }
+/* Soft decorative circles, no extra markup. */
+.mp-banner::after {
+  content: ""; position: absolute; right: -2rem; top: -3rem; width: 14rem; height: 14rem; border-radius: 999px;
+  background: radial-gradient(circle at 30% 30%, rgba(255,255,255,.28), rgba(255,255,255,0) 70%); pointer-events: none;
+}
+.mp-banner--hero { padding: 3rem 1.5rem; }
+@media (min-width: 640px) { .mp-banner--hero { padding: 4.5rem 2.5rem; } }
+
+.haven-page-content .mp-banner h1, .mp-banner h1 { color: #fff; margin-bottom: 0; }
+.mp-banner .mp-banner__eyebrow { color: rgba(255,255,255,.8) !important; }
+.mp-banner .mp-banner__text { color: rgba(255,255,255,.88) !important; }
+
+/* Buttons sitting on a banner: primary becomes white, secondary stays light. */
+.mp-banner a[class*="bg-brand-700"], .mp-banner button[class*="bg-brand-700"],
+.haven-page-content .mp-banner a[class*="bg-brand-700"], .haven-page-content .mp-banner button[class*="bg-brand-700"] {
+  background: #fff !important; color: #3b2fa0 !important; box-shadow: none !important;
+}
+.mp-banner a[class*="bg-brand-700"]:hover, .mp-banner button[class*="bg-brand-700"]:hover { background: #f1eeff !important; }
+.mp-banner a[class*="bg-panel"], .mp-banner button[class*="bg-panel"], .mp-banner a[class*="bg-surface"], .mp-banner button[class*="bg-surface"] {
+  background: rgba(255,255,255,.18) !important; color: #fff !important; border-color: rgba(255,255,255,.4) !important;
+}

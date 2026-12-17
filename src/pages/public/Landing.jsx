@@ -22,19 +22,19 @@ function Landing() {
 
   return (
     <>
-      <section className="py-14 text-center sm:py-24">
-        <p className="haven-page-eyebrow mb-4">YOUR CONTENT WORKSPACE</p>
-        <h1 className="mx-auto max-w-3xl text-4xl font-semibold leading-[1.08] tracking-[-0.035em] sm:text-6xl">
+      <section className="mp-banner mp-banner--hero mb-12 mt-6 text-center" data-tone="sunset">
+        <p className="haven-page-eyebrow mp-banner__eyebrow relative z-[1] mb-4">YOUR CONTENT WORKSPACE</p>
+        <h1 className="mp-banner__title relative z-[1] mx-auto max-w-3xl text-4xl font-semibold leading-[1.08] tracking-[-0.035em] sm:text-6xl">
           Plan your content. Publish on your own terms.
         </h1>
-        <p className="mx-auto mt-5 max-w-2xl text-base leading-7 text-muted sm:text-lg">
+        <p className="mp-banner__text relative z-[1] mx-auto mt-5 max-w-2xl text-base leading-7 sm:text-lg">
           Creators Space brings your brands, content drafts, calendar and follow-ups into one organised workspace. Prepare everything here, then publish manually on the platforms you use.
         </p>
-        <div className="mt-8 flex flex-wrap justify-center gap-3">
+        <div className="relative z-[1] mt-8 flex flex-wrap justify-center gap-3">
           <ButtonLink to="/dashboard">Open workspace</ButtonLink>
           <ButtonLink to="/pricing" variant="secondary">Compare plans</ButtonLink>
         </div>
-        <p className="mx-auto mt-5 max-w-2xl text-xs leading-5 text-muted">
+        <p className="mp-banner__text relative z-[1] mx-auto mt-5 max-w-2xl text-xs leading-5">
           Social handles are saved as notes only. Creators Space does not connect to social accounts, check access or publish content.
         </p>
       </section>
@@ -45,9 +45,9 @@ function Landing() {
           <h2 id="features-heading" className="text-2xl font-semibold tracking-tight">A clearer workflow, from idea to plan</h2>
         </div>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {features.map(({ icon: Icon, title, text }) => (
+          {features.map(({ icon: Icon, title, text }, index) => (
             <Card key={title} className="p-5">
-              <span className="mb-3 flex size-10 items-center justify-center rounded-xl bg-brand-50 text-brand-800"><Icon size={19} aria-hidden="true" /></span>
+              <span className="mp-bento__icon mb-3" data-tone={['blue', 'red', 'amber', 'green', 'blue', 'red'][index % 6]}><Icon size={19} aria-hidden="true" /></span>
               <h3 className="text-base font-semibold">{title}</h3>
               <p className="mt-1.5 text-sm leading-6 text-muted">{text}</p>
             </Card>
