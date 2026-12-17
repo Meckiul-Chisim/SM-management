@@ -9,19 +9,20 @@ import PageHeader from '../components/ui/PageHeader.jsx'
 import { POST_STATUSES } from '../data/constants.js'
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js'
 import { useWorkspace } from '../hooks/useWorkspace.js'
+import { platformColour } from '../utils/platformColours.js'
 import { countBy, countByStatus, longestGap, overduePlans, upcomingLoad } from '../utils/insights.js'
 
 // Bar colours come from theme tokens, so they follow light and dark.
 const STATUS_COLOURS = {
-  Draft: 'var(--color-faint)',
-  Ready: 'var(--color-info)',
-  Planned: 'var(--color-brand-700)',
-  Published: 'var(--color-gold)',
+  Draft: '#e0a800',
+  Ready: '#1da851',
+  Planned: '#1877f2',
+  Published: '#e11d1d',
 }
 
 // A horizontal bar list. The number sits in text next to each bar, so the chart
 // never relies on colour or length alone.
-function BarList({ rows, colour = 'var(--color-brand-700)' }) {
+function BarList({ rows, colour = 'var(--color-brand-700)', colourFor }) {
   const max = Math.max(1, ...rows.map((row) => row.count))
   if (!rows.length) return <p className="text-sm text-muted">Nothing to show yet.</p>
   return (
@@ -32,7 +33,7 @@ function BarList({ rows, colour = 'var(--color-brand-700)' }) {
           <span className="h-2 overflow-hidden rounded-full bg-surface" aria-hidden="true">
             <span
               className="block h-full origin-left rounded-full"
-              style={{ width: `${(row.count / max) * 100}%`, background: colour, animation: 'grow 900ms var(--ease-luxe) both' }}
+              style={{ width: `${(row.count / max) * 100}%`, background: colourFor ? colourFor(row.label) : colour, animation: 'grow 900ms var(--ease-luxe) both' }}
             />
           </span>
           <span className="text-right font-medium tabular-nums text-muted">{row.count}</span>
@@ -117,7 +118,7 @@ function Insights() {
           <div className="grid gap-6 lg:grid-cols-2">
             <Card className="p-5 sm:p-6">
               <h2 className="text-lg font-medium text-ink">By platform</h2>
-              <div className="mt-4"><BarList rows={stats.platforms} /></div>
+              <div className="mt-4"><BarList rows={stats.platforms} colourFor={platformColour} /></div>
             </Card>
             <Card className="p-5 sm:p-6">
               <h2 className="text-lg font-medium text-ink">By brand</h2>
