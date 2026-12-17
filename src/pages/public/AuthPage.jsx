@@ -53,10 +53,12 @@ function AuthPage({ mode }) {
 
   return (
     <div className="mx-auto max-w-md py-10 sm:py-16">
-      <h1 className="text-3xl font-semibold tracking-[-0.03em]">{signingUp ? 'Create your account' : 'Welcome back'}</h1>
-      <p className="mt-2 text-sm text-muted">
-        {signingUp ? 'An account lets you subscribe and manage billing.' : 'Sign in to manage your plan.'}
-      </p>
+      <div className="mp-banner mp-banner--compact" data-tone="sunset">
+        <h1 className="mp-banner__title relative z-[1] text-3xl font-semibold tracking-[-0.03em]">{signingUp ? 'Create your account' : 'Welcome back'}</h1>
+        <p className="mp-banner__text relative z-[1] mt-2 text-sm">
+          {signingUp ? 'An account lets you subscribe and manage billing.' : 'Sign in to manage your plan.'}
+        </p>
+      </div>
       <Card className="mt-6 p-5 sm:p-6">
         {!configured ? (
           <Notice tone="info">Accounts are not set up on this site yet, so there is nothing to sign in to. The workspace still works without one.</Notice>

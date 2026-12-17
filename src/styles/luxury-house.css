@@ -777,3 +777,6 @@ article.mp-board-card[data-status="Published"] { --tint: #ffe2e2; --col: #e11d1d
 .mp-banner a[class*="bg-panel"], .mp-banner button[class*="bg-panel"], .mp-banner a[class*="bg-surface"], .mp-banner button[class*="bg-surface"] {
   background: rgba(255,255,255,.18) !important; color: #fff !important; border-color: rgba(255,255,255,.4) !important;
 }
+
+/* Smaller banner for the narrow sign-in and password pages. */
+.mp-banner--compact { padding: 1.5rem 1.5rem; }
