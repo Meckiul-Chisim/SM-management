@@ -54,7 +54,9 @@ function PasswordPage({ mode }) {
 
   return (
     <div className="mx-auto max-w-md py-10 sm:py-16">
-      <h1 className="text-3xl font-semibold tracking-[-0.03em]">{resetting ? 'Choose a new password' : 'Reset your password'}</h1>
+      <div className="mp-banner mp-banner--compact" data-tone="sunset">
+        <h1 className="mp-banner__title relative z-[1] text-3xl font-semibold tracking-[-0.03em]">{resetting ? 'Choose a new password' : 'Reset your password'}</h1>
+      </div>
       <Card className="mt-6 p-5 sm:p-6">{body}</Card>
       <p className="mt-5 text-center text-sm text-muted"><Link className="font-semibold text-ink underline underline-offset-4" to="/login">Back to sign in</Link></p>
     </div>
