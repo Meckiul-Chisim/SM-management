@@ -516,7 +516,7 @@ button:disabled, [aria-disabled="true"], select:disabled, input:disabled { curso
 @media (min-width: 768px) { .mp-dash__rail { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 1536px) {
   .mp-dash { grid-template-columns: minmax(0, 1fr) 20rem; }
-  .mp-dash__rail { grid-template-columns: minmax(0, 1fr); position: sticky; top: 5.5rem; }
+  .mp-dash__rail { grid-template-columns: minmax(0, 1fr); position: sticky; top: 7rem; }
 }
 
 /* Welcome card */
@@ -719,4 +719,24 @@ article.mp-board-card[data-status="Published"] { --tint: #ffe2e2; --col: #e11d1d
 /* On shorter screens the tip card would cover the lower links (Billing, Settings). */
 @media (max-height: 980px) {
   .haven-sidebar-bottom .haven-tip { display: none; }
+}
+
+/* ==========================================================================
+   Header, same style as the sidebar: a floating frosted rounded panel.
+   Desktop only; on phones the header stays a plain full-width bar.
+   ========================================================================== */
+@media (min-width: 768px) {
+  .haven-header {
+    top: 1rem !important;
+    left: calc(var(--mp-sidebar-w) + 2rem) !important;
+    right: 1rem !important;
+    height: 4rem;
+    padding-inline: 1.25rem;
+    border: 1px solid var(--mp-card-line);
+    border-radius: 26px;
+    background: color-mix(in srgb, var(--mp-panel) 78%, transparent);
+    box-shadow: var(--mp-shadow-card);
+  }
+  .haven-header .field { background: var(--mp-panel-soft) !important; box-shadow: none; }
+  .mp-dash__rail { top: 7rem; }
 }
