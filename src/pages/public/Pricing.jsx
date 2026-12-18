@@ -15,7 +15,7 @@ import { requestPlanChange, startCheckout } from '../../services/billingApi.js'
 const hasAnnual = PLAN_ORDER.some((id) => PLANS[id].paid && PLANS[id].displayPrice.annual)
 
 function Pricing() {
-  useDocumentTitle('Creators Space Pricing & Plans', 'Compare Creators Space Free, Creator, Pro, Business and Agency plans for organising brands, preparing content and planning social media.', { indexable: true })
+  useDocumentTitle('MultiPublish Pricing & Plans', 'Compare MultiPublish Free, Creator, Pro, Business and Agency plans for organising brands, preparing content and planning social media.', { indexable: true })
   const { configured, user, getToken } = useAuth()
   const { planId, subscription, refresh } = useBilling()
   const toast = useToast()

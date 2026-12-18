@@ -1,6 +1,6 @@
 {
   "appId": "com.multipublish.app",
-  "appName": "Creators Space",
+  "appName": "MultiPublish",
   "webDir": "dist",
   "android": {
     "allowMixedContent": false

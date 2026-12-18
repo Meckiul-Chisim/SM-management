@@ -1,7 +1,7 @@
 import BrandLogo from './HavenLogo.jsx'
 
 // `compactOnPhones` shows only the logo on very narrow screens, to leave room for a nav.
-function Wordmark({ name = 'Creators Space', compactOnPhones = false }) {
+function Wordmark({ name = 'MultiPublish', compactOnPhones = false }) {
   return (
     <span className="flex items-center gap-2.5">
       <BrandLogo />

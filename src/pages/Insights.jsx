@@ -71,7 +71,7 @@ function Insights() {
     <>
       <PageHeader
         title="Planning insights"
-        description="Understand your content pipeline and upcoming workload using the posts saved in Creators Space."
+        description="Understand your content pipeline and upcoming workload using the posts saved in MultiPublish."
       />
 
       <Notice tone="info" className="mb-6">

@@ -1,13 +1,13 @@
-# Creators Space
+# MultiPublish
 
-Creators Space is a content planning and organisation workspace for creators, freelancers and businesses. It helps users organise brands and social profile notes, prepare content, plan dates, track manual follow-ups and review activity recorded in their own workspace.
+MultiPublish is a content planning and organisation workspace for creators, freelancers and businesses. It helps users organise brands and social profile notes, prepare content, plan dates, track manual follow-ups and review activity recorded in their own workspace.
 
 ## What works today
 
 - **Workspace and accounts:** users can sign in and sync workspace records through Supabase. Backups and restore are available in Settings.
 - **Brands and profiles:** create brand records and save social handles as notes for reference only.
 - **Content studio:** create and edit drafts, attach media, organise posts by platform and status, duplicate or repurpose content, and copy text for manual publishing.
-- **Planning calendar:** organise planned dates and review the posting schedule. A planned date is a reminder in Creators Space; it is not sent to a social platform.
+- **Planning calendar:** organise planned dates and review the posting schedule. A planned date is a reminder in MultiPublish; it is not sent to a social platform.
 - **Manual follow-ups:** log comments or messages yourself, set follow-up dates and track completion. This is not a live inbox and does not import or send messages.
 - **Planning insights:** see counts and patterns calculated from your own workspace posts. These are not live platform analytics.
 - **Starter draft helper:** creates editable starter copy from built-in templates. It is not connected to a generative-AI model.
@@ -15,7 +15,7 @@ Creators Space is a content planning and organisation workspace for creators, fr
 
 ## Product boundaries
 
-Social handles are saved as notes only. Connecting social accounts, checking account access or permissions, importing platform activity, and publishing or scheduling posts through social platforms are not part of Creators Space. Users prepare content in the app, then copy it and publish it themselves.
+Social handles are saved as notes only. Connecting social accounts, checking account access or permissions, importing platform activity, and publishing or scheduling posts through social platforms are not part of MultiPublish. Users prepare content in the app, then copy it and publish it themselves.
 
 ## Future improvements
 
@@ -50,9 +50,9 @@ Never expose server-only secrets in browser-prefixed variables. Use separate tes
 ## Important product limits
 
 - The current Supabase media storage path enforces a 50 MB per-file limit.
-- Social platform choices are used to organise content only. Creators Space does not connect to platforms, check access, import platform activity or publish content.
+- Social platform choices are used to organise content only. MultiPublish does not connect to platforms, check access, import platform activity or publish content.
 - Brand and post usage limits are currently primarily enforced in the browser. Do not treat browser-only limits as security controls.
-- There is no desktop app yet. Creators Space is a web app. The earlier `desktop` and `dist` scripts pointed at an Electron folder that was never part of the project, so they were removed. A desktop version would need an Electron (or similar) shell, packaging, signing and an authentication flow built from scratch.
+- There is no desktop app yet. MultiPublish is a web app. The earlier `desktop` and `dist` scripts pointed at an Electron folder that was never part of the project, so they were removed. A desktop version would need an Electron (or similar) shell, packaging, signing and an authentication flow built from scratch.
 
 ## Plans
 
@@ -60,7 +60,7 @@ Plan definitions, limits and feature flags live in `src/config/plans.js`. Server
 
 ## Android app (APK)
 
-Creators Space can also be packaged as an Android app using Capacitor. The Android wrapper loads the same locally bundled React application; it does not create a separate native rewrite.
+MultiPublish can also be packaged as an Android app using Capacitor. The Android wrapper loads the same locally bundled React application; it does not create a separate native rewrite.
 
 ### Build an installable debug APK
 

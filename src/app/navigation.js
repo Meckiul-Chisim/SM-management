@@ -11,7 +11,7 @@ import {
 } from 'lucide-react'
 
 // The product name is used for the sidebar, tab titles and page metadata.
-export const PRODUCT_NAME = 'Creators Space'
+export const PRODUCT_NAME = 'MultiPublish'
 
 // One list drives the sidebar, the mobile menu, the header title and the page title.
 export const navigationItems = [

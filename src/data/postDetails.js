@@ -2,7 +2,7 @@ import { isValidDateKey } from '../utils/dates.js'
 
 // Tags (every platform) and pre-posting details for a YouTube video: the extra fields YouTube Studio asks for.
 //
-// These are PLANNING NOTES. Creators Space never sends them to YouTube. The person prepares them
+// These are PLANNING NOTES. MultiPublish never sends them to YouTube. The person prepares them
 // here, then copies them into YouTube Studio themselves ("Copy all details" on the post card).
 // The post's own title and text are used as the video title and description.
 

@@ -1,4 +1,4 @@
-// The Creators Space mark: a "C" with a small dot in its opening, on the accent colour.
+// The MultiPublish mark: a "C" with a small dot in its opening, on the accent colour.
 // Original artwork. Colours come from CSS so it follows the theme.
 function BrandLogo({ className = '' }) {
   return (
@@ -6,7 +6,7 @@ function BrandLogo({ className = '' }) {
       className={`haven-logo ${className}`}
       viewBox="0 0 40 40"
       role="img"
-      aria-label="Creators Space"
+      aria-label="MultiPublish"
     >
       <rect className="haven-logo-frame" width="40" height="40" rx="12" />
       <path className="haven-logo-letter" d="M25.9 14.1A9 9 0 1 0 25.9 26.9" />

@@ -95,7 +95,7 @@ function AuthPage({ mode }) {
         )}
       </Card>
       <p className="mt-5 text-center text-sm text-muted">
-        {signingUp ? 'Already have an account? ' : 'New to Creators Space? '}
+        {signingUp ? 'Already have an account? ' : 'New to MultiPublish? '}
         <Link className="font-semibold text-ink underline underline-offset-4" to={signingUp ? `/login${params.toString() ? `?${params}` : ''}` : `/signup${params.toString() ? `?${params}` : ''}`}>
           {signingUp ? 'Sign in' : 'Create an account'}
         </Link>
