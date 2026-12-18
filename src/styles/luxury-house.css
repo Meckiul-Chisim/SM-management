@@ -141,11 +141,11 @@ h3 { font-weight: 650; }
   border-right: 1px solid var(--mp-line);
   box-shadow: 8px 0 32px -30px rgba(18,18,40,.28);
 }
-.haven-brand { padding: .45rem .65rem 1.1rem; margin-bottom: 1.15rem !important; border-radius: 12px; }
-.haven-logo { width: 38px; height: 38px; flex: 0 0 38px; transition: transform 220ms var(--mp-ease); }
+.haven-brand { padding: .7rem .75rem; margin-bottom: 1.15rem !important; border-radius: 20px; border: 1px solid var(--mp-card-line); background: linear-gradient(135deg, color-mix(in srgb, var(--mp-accent) 9%, transparent), color-mix(in srgb, #ff5c93 6%, transparent) 60%, transparent); transition: border-color 200ms var(--mp-ease), box-shadow 200ms var(--mp-ease); }
+.haven-brand:hover { border-color: color-mix(in srgb, var(--mp-accent) 35%, var(--mp-card-line)); box-shadow: 0 8px 24px -12px color-mix(in srgb, var(--mp-accent) 45%, transparent); }
+.haven-logo { width: 42px; height: 42px; flex: 0 0 42px; transition: transform 220ms var(--mp-ease); }
 .haven-brand:hover .haven-logo { transform: translateY(-2px) rotate(-4deg); }
 .haven-logo-letter { fill: none; stroke: #fff; stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; }
-.haven-brand-caption { margin: .55rem 0 0 2.8rem; color: var(--mp-muted); font-size: .61rem; font-weight: 700; letter-spacing: .13em; }
 .haven-nav-label { margin: 0 0 .55rem; padding: 0 .7rem; color: var(--mp-muted); font-size: .65rem; font-weight: 750; letter-spacing: .12em; }
 .haven-nav { gap: .22rem; }
 .haven-nav-link {
@@ -802,3 +802,10 @@ article.mp-board-card[data-status="Published"] { --tint: #ffe2e2; --col: #e11d1d
   .mp-logo-shine, .mp-logo-glow, .mp-loading .mp-logo-draw, .mp-loading .mp-logo-edge, .haven-brand:hover .mp-logo-shine { animation: none !important; }
   .mp-logo-shine { opacity: 0; }
 }
+
+/* Brand lockup: logo, split-colour name and caption, left aligned as one block. */
+.mp-wordmark { display: flex; align-items: center; gap: .7rem; min-width: 0; }
+.mp-wordmark__text { display: flex; min-width: 0; flex-direction: column; gap: .2rem; }
+.mp-wordmark__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--mp-text, var(--color-ink, inherit)); font-family: var(--font-display, inherit); font-size: 1.15rem; font-weight: 700; letter-spacing: -.035em; line-height: 1.05; }
+.mp-wordmark__accent { background: linear-gradient(100deg, #7a5cf2, #ff5c93 70%, #ff8a4c); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; font-weight: 600; }
+.mp-wordmark__caption { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--mp-muted); font-size: .6rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; line-height: 1; }

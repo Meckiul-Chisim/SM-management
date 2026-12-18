@@ -14,11 +14,12 @@ function Sidebar() {
   return (
     <aside className="haven-sidebar fixed inset-y-0 left-0 z-30 hidden w-65 flex-col md:flex">
       <Link to="/dashboard" className="haven-brand mb-8 block" aria-label="Go to dashboard">
-        <Wordmark name={PRODUCT_NAME} />
-        <span className="haven-brand-caption" title={data.workspaceName}>
-          {/* Avoid repeating the app name when the workspace still has its default name. */}
-          {data.workspaceName === PRODUCT_NAME ? 'Content workspace' : data.workspaceName}
-        </span>
+        {/* Avoid repeating the app name when the workspace still has its default name. */}
+        <Wordmark
+          name={PRODUCT_NAME}
+          caption={data.workspaceName === PRODUCT_NAME ? 'Content workspace' : data.workspaceName}
+          captionTitle={data.workspaceName}
+        />
       </Link>
 
       <div className="haven-nav-label">WORKSPACE</div>
