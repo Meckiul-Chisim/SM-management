@@ -15,7 +15,7 @@ on:
       - 'index.html'
 
 permissions:
-  contents: read
+  contents: write
 
 env:
   CI: true
@@ -59,7 +59,20 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: Creators-Space-Android-APK
+          name: MultiPublish-Android-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
+
+      # Publishes the APK under a fixed link the app can point to:
+      # https://github.com/Meckiul-Chisim/SM-management/releases/download/android-latest/MultiPublish.apk
+      - name: Publish APK to the android-latest release
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk MultiPublish.apk
+          if ! gh release view android-latest >/dev/null 2>&1; then
+            gh release create android-latest --title "MultiPublish for Android" --notes "Latest Android build. Updated automatically on every release of the app." --latest=false
+          fi
+          gh release upload android-latest MultiPublish.apk --clobber
