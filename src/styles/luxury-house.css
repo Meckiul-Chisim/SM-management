@@ -785,3 +785,20 @@ article.mp-board-card[data-status="Published"] { --tint: #ffe2e2; --col: #e11d1d
 .mp-loading p { margin: 0; }
 @keyframes mp-loading-pulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(.94); opacity: .8; } }
 @media (prefers-reduced-motion: reduce) { .mp-loading .haven-logo { animation: none; } }
+
+/* Logo effects: a light sweep across the tile, a breathing glow, and (on the loading screen) the M drawing itself in. */
+.mp-logo-shine { animation: mp-logo-sweep 6s ease-in-out infinite; }
+.mp-logo-glow { animation: mp-logo-breathe 3.4s ease-in-out infinite; }
+.haven-brand:hover .mp-logo-shine { animation: mp-logo-sweep 900ms ease-out 1; }
+.mp-loading .mp-logo-shine { animation-duration: 2.4s; }
+.mp-loading .mp-logo-draw, .mp-loading .mp-logo-glow { stroke-dasharray: 1; animation: mp-logo-draw 1.1s cubic-bezier(.5, 0, .2, 1) both; }
+.mp-loading .mp-logo-glow { animation: mp-logo-draw 1.1s cubic-bezier(.5, 0, .2, 1) both, mp-logo-breathe 3.4s ease-in-out 1.1s infinite; }
+.mp-loading .mp-logo-edge { animation: mp-logo-fade 500ms ease-out 900ms both; }
+@keyframes mp-logo-sweep { 0%, 55% { transform: translateX(0); } 100% { transform: translateX(82px); } }
+@keyframes mp-logo-breathe { 0%, 100% { opacity: .5; } 50% { opacity: .95; } }
+@keyframes mp-logo-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes mp-logo-fade { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .mp-logo-shine, .mp-logo-glow, .mp-loading .mp-logo-draw, .mp-loading .mp-logo-edge, .haven-brand:hover .mp-logo-shine { animation: none !important; }
+  .mp-logo-shine { opacity: 0; }
+}
