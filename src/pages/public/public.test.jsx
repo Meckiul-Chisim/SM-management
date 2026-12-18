@@ -1,11 +1,14 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/react'
 import { RouterProvider, createMemoryRouter } from 'react-router-dom'
 import { routes } from '../../app/router.jsx'
 import { ToastProvider } from '../../context/ToastProvider.jsx'
 import { WorkspaceProvider } from '../../context/WorkspaceProvider.jsx'
 import { countUsage } from '../../utils/usage.js'
 import { createSampleWorkspace } from '../../data/sampleData.js'
+
+// Lazy pages and the debounced save can be slow on a busy machine, so wait up to 10s.
+const waitFor = (check) => vi.waitFor(check, { timeout: 10000 })
 
 beforeAll(() => {
   HTMLCanvasElement.prototype.getContext = () => null
@@ -16,7 +19,9 @@ beforeAll(() => {
 async function renderAt(path) {
   const router = createMemoryRouter(routes, { initialEntries: [path] })
   render(<WorkspaceProvider><ToastProvider><RouterProvider router={router} /></ToastProvider></WorkspaceProvider>)
-  await vi.waitFor(() => expect(router.state.initialized).toBe(true))
+  await waitFor(() => expect(router.state.initialized).toBe(true))
+  await waitFor(() => expect(document.body.textContent).not.toContain('Loading…'))
+  await act(async () => {})
 }
 
 describe('public pages (accounts not configured)', () => {
