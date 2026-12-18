@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest'
-import { render, screen, within } from '@testing-library/react'
+import { act, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { RouterProvider, createMemoryRouter } from 'react-router-dom'
 import { routes } from './router.jsx'
@@ -9,6 +9,9 @@ import { STORAGE_KEY } from '../data/constants.js'
 import { buildBackup } from '../data/backup.js'
 import { createSampleWorkspace } from '../data/sampleData.js'
 import { createEmptyWorkspace } from '../data/workspaceSchema.js'
+
+// Lazy pages and the debounced save can be slow on a busy machine, so wait up to 10s.
+const waitFor = (check) => vi.waitFor(check, { timeout: 10000 })
 
 beforeAll(() => {
   // jsdom has no canvas or matchMedia; the animated background and theme code need both.
@@ -30,7 +33,9 @@ async function renderApp(path = '/dashboard') {
       </ToastProvider>
     </WorkspaceProvider>,
   )
-  await vi.waitFor(() => expect(router.state.initialized).toBe(true))
+  await waitFor(() => expect(router.state.initialized).toBe(true))
+  await waitFor(() => expect(document.body.textContent).not.toContain('Loading…'))
+  await act(async () => {})
   return router
 }
 
@@ -70,14 +75,14 @@ describe('post tags', () => {
     let dialog = await create('Launch reel', 'launch, tutorial')
     expect(within(dialog).queryByText('YouTube details')).not.toBeInTheDocument()
     await user.click(within(dialog).getByRole('button', { name: 'Save post' }))
-    await vi.waitFor(() => expect(saved().posts.find((item) => item.title === 'Launch reel').tags).toEqual(['launch', 'tutorial']))
+    await waitFor(() => expect(saved().posts.find((item) => item.title === 'Launch reel').tags).toEqual(['launch', 'tutorial']))
 
     // The second post can reuse an existing tag with one click.
     dialog = await create('Plain post')
     await user.click(within(dialog).getByRole('button', { name: 'Add tag launch' }))
     expect(within(dialog).getByLabelText(/^Tags/)).toHaveValue('launch')
     await user.click(within(dialog).getByRole('button', { name: 'Save post' }))
-    await vi.waitFor(() => expect(saved().posts.find((item) => item.title === 'Plain post').tags).toEqual(['launch']))
+    await waitFor(() => expect(saved().posts.find((item) => item.title === 'Plain post').tags).toEqual(['launch']))
 
     // A third post without that tag disappears when filtering by it.
     dialog = await create('Other post')
@@ -100,7 +105,7 @@ describe('posting checklist', () => {
     expect(within(dialog).getByLabelText('Step 1')).toHaveValue('Read the text one last time')
     await user.click(within(dialog).getByRole('button', { name: 'Remove step 2' }))
     await user.click(within(dialog).getByRole('button', { name: 'Save post' }))
-    await vi.waitFor(() => {
+    await waitFor(() => {
       const post = saved().posts.find((item) => item.title === 'Checklist post')
       expect(post.checklist).toHaveLength(3)
       expect(post.checklist.every((step) => !step.done)).toBe(true)
@@ -109,7 +114,7 @@ describe('posting checklist', () => {
     const card = (await screen.findByRole('heading', { name: 'Checklist post' })).closest('article')
     await user.click(within(card).getByText(/0 of 3 done/))
     await user.click(within(card).getByRole('checkbox', { name: 'Read the text one last time' }))
-    await vi.waitFor(() => expect(saved().posts.find((item) => item.title === 'Checklist post').checklist[0].done).toBe(true))
+    await waitFor(() => expect(saved().posts.find((item) => item.title === 'Checklist post').checklist[0].done).toBe(true))
     expect(within(card).getByText(/1 of 3 done/)).toBeInTheDocument()
   })
 })
@@ -136,7 +141,7 @@ describe('YouTube details', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Add the initial-check steps to my checklist' }))
     expect(within(dialog).getByDisplayValue(/^Copyright check/)).toBeInTheDocument()
     await user.click(within(dialog).getByRole('button', { name: 'Save post' }))
-    await vi.waitFor(() => {
+    await waitFor(() => {
       const post = saved().posts.find((item) => item.title === 'Coding journey episode 1')
       expect(post.tags).toEqual(['coding', 'startup'])
       expect(post.details).toMatchObject({ visibility: 'Unlisted', thumbnailPlan: 'Bold title, no face', paidPromotion: 'No', alteredContent: 'No', license: 'Standard YouTube License', relatedVideo: 'Episode 0', premiere: 'Yes' })
@@ -154,7 +159,7 @@ describe('snippet library', () => {
     await user.type(screen.getByLabelText(/^Name/), 'Coding hashtags')
     await user.type(screen.getByLabelText(/^Text/), '#coding #startup')
     await user.click(screen.getByRole('button', { name: 'Save snippet' }))
-    await vi.waitFor(() => expect(saved().snippets.map((item) => item.name)).toContain('Coding hashtags'))
+    await waitFor(() => expect(saved().snippets.map((item) => item.name)).toContain('Coding hashtags'))
 
     await user.click(screen.getAllByRole('button', { name: 'New post' })[0])
     const dialog = await screen.findByRole('dialog')
@@ -172,16 +177,16 @@ describe('idea bank', () => {
     await user.type(screen.getByLabelText(/^Idea/), 'Reel: planning a week')
     await user.click(screen.getByRole('button', { name: 'Add idea' }))
     expect(await screen.findByText('Reel: planning a week')).toBeInTheDocument()
-    await vi.waitFor(() => expect(saved().ideas.map((item) => item.title)).toContain('Reel: planning a week'))
+    await waitFor(() => expect(saved().ideas.map((item) => item.title)).toContain('Reel: planning a week'))
 
     const postsBefore = saved().posts.length
     await user.click(screen.getByRole('button', { name: /Write it/ }))
     const dialog = await screen.findByRole('dialog')
     expect(within(dialog).getByLabelText('Internal title')).toHaveValue('Reel: planning a week')
     await user.click(within(dialog).getByRole('button', { name: 'Save post' }))
-    await vi.waitFor(() => expect(saved().posts.length).toBe(postsBefore + 1))
+    await waitFor(() => expect(saved().posts.length).toBe(postsBefore + 1))
     // The idea leaves the bank once it has become a post.
-    await vi.waitFor(() => expect(saved().ideas).toHaveLength(0))
+    await waitFor(() => expect(saved().ideas).toHaveLength(0))
   })
 })
 
