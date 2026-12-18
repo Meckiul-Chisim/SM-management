@@ -128,7 +128,7 @@ function Billing() {
             <div>
               <p className="haven-page-eyebrow mb-1">CURRENT PLAN</p>
               <h2 className="text-2xl font-semibold tracking-[-0.02em]">{plan.name}</h2>
-              {entitlement.isManual ? <p className="mt-1 text-sm text-muted">Agency access granted by Creators Space administration. No payment is required for this access.</p> : paid && subscription?.currentPeriodEnd && !entitlement.cancelsAt && <p className="mt-1 text-sm text-muted">Renews on {date(subscription.currentPeriodEnd)}.</p>}
+              {entitlement.isManual ? <p className="mt-1 text-sm text-muted">Agency access granted by MultiPublish administration. No payment is required for this access.</p> : paid && subscription?.currentPeriodEnd && !entitlement.cancelsAt && <p className="mt-1 text-sm text-muted">Renews on {date(subscription.currentPeriodEnd)}.</p>}
             </div>
             <div className="flex flex-wrap gap-2">
               {!entitlement.isManual && <ButtonLink to="/pricing" variant={paid ? 'secondary' : 'primary'}>{paid ? 'Change plan' : 'See paid plans'}</ButtonLink>}
@@ -144,7 +144,7 @@ function Billing() {
             <div>
               <p className="haven-page-eyebrow mb-1">PLANS</p>
               <h2 id="available-plans-heading" className="text-xl font-semibold tracking-tight">Choose the right plan</h2>
-              <p className="mt-1 text-sm text-muted">Compare every Creators Space plan and switch whenever your needs change.</p>
+              <p className="mt-1 text-sm text-muted">Compare every MultiPublish plan and switch whenever your needs change.</p>
             </div>
             {hasAnnual && (
               <div className="flex rounded-full border border-line p-1" role="group" aria-label="Billing period">

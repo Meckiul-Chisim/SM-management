@@ -82,7 +82,7 @@ function Settings() {
           <div className="flex items-center gap-3 rounded-xl border border-line bg-surface/70 p-4">
             <div className="flex size-10 items-center justify-center rounded-xl bg-brand-50 font-semibold text-brand-800" aria-hidden="true">M</div>
             <div>
-              <p className="font-semibold text-ink">Creators Space</p>
+              <p className="font-semibold text-ink">MultiPublish</p>
               <p className="text-xs text-muted">Official app name and brand</p>
             </div>
           </div>
@@ -134,7 +134,7 @@ function Settings() {
       </div>
 
       <p className="mt-6 max-w-3xl text-xs leading-5 text-muted">
-        Privacy: when you are signed in, workspace and account data are stored with your Creators Space account. Attached media may be stored in private account storage or remain on the device where it was added, depending on the upload and recovery flow; backups do not include video bytes. Creators Space does not send your content to social platforms.
+        Privacy: when you are signed in, workspace and account data are stored with your MultiPublish account. Attached media may be stored in private account storage or remain on the device where it was added, depending on the upload and recovery flow; backups do not include video bytes. MultiPublish does not send your content to social platforms.
       </p>
 
       {confirm && (

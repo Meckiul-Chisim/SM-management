@@ -1,5 +1,5 @@
 // @vitest-environment node
-// Guards the product scope: Creators Space plans and organises content. It does not connect
+// Guards the product scope: MultiPublish plans and organises content. It does not connect
 // social accounts, publish, or upload to platforms. These tests fail if that code or those
 // claims come back by accident.
 
@@ -45,7 +45,7 @@ describe('product scope', () => {
     const hits = []
     for (const file of sourceFiles) {
       const text = readFileSync(file, 'utf8')
-      // "Sign in with Google/GitHub" for the person's own Creators Space login is allowed.
+      // "Sign in with Google/GitHub" for the person's own MultiPublish login is allowed.
       if (file.endsWith('AuthProvider.jsx') || file.endsWith('authProviders.js')) continue
       for (const pattern of MISLEADING) if (pattern.test(text)) hits.push(`${file.replace(root, '')}: ${pattern}`)
     }

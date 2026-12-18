@@ -7,16 +7,16 @@ import { useDocumentTitle } from '../../hooks/useDocumentTitle.js'
 const features = [
   { icon: PanelsTopLeft, title: 'Organise brands and content', text: 'Keep brand details, profile references, drafts and planning work together in one workspace.' },
   { icon: CalendarDays, title: 'Plan your content calendar', text: 'Choose dates, organise a posting rhythm and see what is coming up. A planned date is a reminder, not an automatic platform booking.' },
-  { icon: ImagePlus, title: 'Attach images and videos', text: 'Keep the media for each post with its draft, so everything you need to publish is in one place. Files stay in your workspace; Creators Space never uploads them to a social platform.' },
+  { icon: ImagePlus, title: 'Attach images and videos', text: 'Keep the media for each post with its draft, so everything you need to publish is in one place. Files stay in your workspace; MultiPublish never uploads them to a social platform.' },
   { icon: MessageSquareText, title: 'Track follow-ups', text: 'Log comments or messages yourself, add a due date and keep track of what still needs a reply.' },
   { icon: Cloud, title: 'Keep your workspace in sync', text: 'Sign in to save your workspace to your account and access it across devices. Media may have separate device or storage requirements.' },
-  { icon: StickyNote, title: 'Profiles are notes, not connections', text: 'Save the handles you use for each brand as reference notes. Creators Space never signs in to your social accounts.' },
+  { icon: StickyNote, title: 'Profiles are notes, not connections', text: 'Save the handles you use for each brand as reference notes. MultiPublish never signs in to your social accounts.' },
 ]
 
 function Landing() {
   useDocumentTitle(
     'Social Media Content Planner & Calendar Workspace',
-    'Organise brands, draft social content, plan a calendar and track manual engagement follow-ups with Creators Space. You publish on each platform yourself.',
+    'Organise brands, draft social content, plan a calendar and track manual engagement follow-ups with MultiPublish. You publish on each platform yourself.',
     { indexable: true },
   )
 
@@ -28,14 +28,14 @@ function Landing() {
           Plan your content. Publish on your own terms.
         </h1>
         <p className="mp-banner__text relative z-[1] mx-auto mt-5 max-w-2xl text-base leading-7 sm:text-lg">
-          Creators Space brings your brands, content drafts, calendar and follow-ups into one organised workspace. Prepare everything here, then publish manually on the platforms you use.
+          MultiPublish brings your brands, content drafts, calendar and follow-ups into one organised workspace. Prepare everything here, then publish manually on the platforms you use.
         </p>
         <div className="relative z-[1] mt-8 flex flex-wrap justify-center gap-3">
           <ButtonLink to="/dashboard">Open workspace</ButtonLink>
           <ButtonLink to="/pricing" variant="secondary">Compare plans</ButtonLink>
         </div>
         <p className="mp-banner__text relative z-[1] mx-auto mt-5 max-w-2xl text-xs leading-5">
-          Social handles are saved as notes only. Creators Space does not connect to social accounts, check access or publish content.
+          Social handles are saved as notes only. MultiPublish does not connect to social accounts, check access or publish content.
         </p>
       </section>
 
@@ -57,7 +57,7 @@ function Landing() {
 
       <section aria-labelledby="scope-heading" className="mb-8 rounded-2xl border border-line bg-surface/70 p-6 sm:p-8">
         <p className="haven-page-eyebrow mb-2">NO SURPRISES</p>
-        <h2 id="scope-heading" className="text-xl font-semibold tracking-tight">What Creators Space does—and does not do</h2>
+        <h2 id="scope-heading" className="text-xl font-semibold tracking-tight">What MultiPublish does—and does not do</h2>
         <div className="mt-5 grid gap-6 sm:grid-cols-2">
           <div>
             <h3 className="text-sm font-semibold text-ink">Available now</h3>

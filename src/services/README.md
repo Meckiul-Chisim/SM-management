@@ -6,7 +6,7 @@ UI components.
 
 The server-side API lives in `api/`. It owns privileged operations such as billing and
 subscription entitlement checks. Never move service-role credentials or Dodo secrets
-into browser code. (Creators Space does not connect to social platforms, so there is no
+into browser code. (MultiPublish does not connect to social platforms, so there is no
 social sign-in or publishing code here.)
 
 When adding a new service:

@@ -420,7 +420,7 @@ describe('settings: import and persistence', () => {
     const backup = buildBackup({ ...createSampleWorkspace(), workspaceName: 'Imported', brands: [], posts: [], interactions: [] })
     await chooseFile(user, JSON.stringify(backup))
     expect(await screen.findByText(/Ready to import/)).toBeInTheDocument()
-    expect(saved().workspaceName).toBe('Creators Space') // nothing replaced yet
+    expect(saved().workspaceName).toBe('MultiPublish') // nothing replaced yet
     await user.click(screen.getByRole('button', { name: 'Replace my workspace' }))
     await user.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Replace workspace' }))
     expect(saved().workspaceName).toBe('Imported')
