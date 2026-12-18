@@ -234,7 +234,6 @@ describe('navigation', () => {
   it('opens each page from the sidebar and sets the tab title', async () => {
     const user = userEvent.setup()
     await renderApp()
-    const nav = screen.getByRole('navigation', { name: 'Main navigation' })
     for (const [name, heading] of [
       ['Brands & profiles', 'Brands & profiles'],
       ['Content studio', 'Content studio'],
@@ -243,9 +242,10 @@ describe('navigation', () => {
       ['Settings', 'Settings'],
       ['Dashboard', 'Dashboard'],
     ]) {
+      const nav = await screen.findByRole('navigation', { name: 'Main navigation' })
       await user.click(within(nav).getByRole('link', { name }))
       expect(await screen.findByRole('heading', { level: 1, name: heading })).toBeInTheDocument()
-      expect(document.title).toContain(heading)
+      await waitFor(() => expect(document.title).toContain(heading))
     }
   })
 
