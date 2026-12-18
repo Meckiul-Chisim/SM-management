@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Navigate, Outlet, ScrollRestoration, useLocation } from 'react-router-dom'
+import LoadingScreen from '../ui/LoadingScreen.jsx'
 import Notice from '../ui/Notice.jsx'
 import Button from '../ui/Button.jsx'
 import { useAuth } from '../../hooks/useAuth.js'
@@ -45,7 +46,7 @@ function AppLayout() {
   if (configured) {
     if (!authLoading && !user) return <Navigate to={`/login?next=${encodeURIComponent(location.pathname + location.search)}`} replace />
     if (authLoading || status === 'loading') {
-      return <div className="flex min-h-screen items-center justify-center bg-canvas text-sm text-muted" role="status">Loading your workspace…</div>
+      return <LoadingScreen message="Loading your workspace…" />
     }
     if (status === 'error') {
       return (

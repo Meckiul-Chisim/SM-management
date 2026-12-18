@@ -1,5 +1,6 @@
 import { createBrowserRouter } from 'react-router-dom'
 import AppLayout from '../components/layout/AppLayout.jsx'
+import LoadingScreen from '../components/ui/LoadingScreen.jsx'
 import NotFound from '../pages/NotFound.jsx'
 import PublicLayout from '../components/layout/PublicLayout.jsx'
 import RouteError from '../pages/RouteError.jsx'
@@ -14,7 +15,7 @@ const lazyPage = (load, props = {}) => ({
 })
 
 // Shown for a moment on the very first load, while the first page's code arrives.
-const loadingScreen = <div role="status" className="p-6 text-sm text-muted">Loading…</div>
+const loadingScreen = <LoadingScreen />
 
 // Old addresses from earlier versions still work and redirect to the current pages.
 export const routes = [
@@ -22,6 +23,7 @@ export const routes = [
     // Pages anyone can open.
     element: <PublicLayout />,
     errorElement: <RouteError />,
+    hydrateFallbackElement: loadingScreen,
     children: [
       { path: '/', ...lazyPage(() => import('../pages/public/Landing.jsx')) },
       { path: 'pricing', ...lazyPage(() => import('../pages/public/Pricing.jsx')) },
@@ -35,6 +37,7 @@ export const routes = [
     path: '/',
     element: <AppLayout />,
     errorElement: <RouteError />,
+    hydrateFallbackElement: loadingScreen,
     children: [
       { path: 'dashboard', ...lazyPage(() => import('../pages/Dashboard.jsx')) },
       { path: 'brands', ...lazyPage(() => import('../pages/Brands.jsx')) },
@@ -52,4 +55,4 @@ export const routes = [
   },
 ]
 
-export const router = createBrowserRouter(routes, { hydrateFallbackElement: loadingScreen })
+export const router = createBrowserRouter(routes)

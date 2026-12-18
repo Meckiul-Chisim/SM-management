@@ -778,3 +778,10 @@ article.mp-board-card[data-status="Published"] { --tint: #ffe2e2; --col: #e11d1d
 
 /* Smaller banner for the narrow sign-in and password pages. */
 .mp-banner--compact { padding: 1.5rem 1.5rem; }
+
+/* Loading screen: the logo, gently pulsing, centred on the page background. */
+.mp-loading { display: flex; min-height: 100vh; min-height: 100dvh; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; color: var(--mp-muted); font-size: .8rem; }
+.mp-loading .haven-logo { width: 72px; height: 72px; flex-basis: 72px; border-radius: 22px; filter: drop-shadow(0 10px 22px rgba(90, 70, 200, .28)); animation: mp-loading-pulse 1.6s ease-in-out infinite; }
+.mp-loading p { margin: 0; }
+@keyframes mp-loading-pulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(.94); opacity: .8; } }
+@media (prefers-reduced-motion: reduce) { .mp-loading .haven-logo { animation: none; } }
