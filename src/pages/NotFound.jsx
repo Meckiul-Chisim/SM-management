@@ -6,12 +6,15 @@ import { useDocumentTitle } from '../hooks/useDocumentTitle.js'
 function NotFound() {
   useDocumentTitle('Page not found')
   return (
-    <EmptyState
-      icon={Compass}
-      title="Page not found"
+    <>
+      <h1 className="sr-only">Error 404</h1>
+      <EmptyState
+        icon={Compass}
+        title="Page not found"
       description="This address does not match a page in the workspace."
       action={<Link to="/dashboard" className="text-sm font-semibold text-brand-800 underline underline-offset-4">Go to dashboard</Link>}
-    />
+      />
+    </>
   )
 }
 

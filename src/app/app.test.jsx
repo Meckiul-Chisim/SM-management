@@ -19,7 +19,8 @@ beforeAll(() => {
   window.scrollTo = vi.fn()
 })
 
-function renderApp(path = '/dashboard') {
+// Pages load on demand, so wait until the first page's code has arrived before the test goes on.
+async function renderApp(path = '/dashboard') {
   if (!window.localStorage.getItem(STORAGE_KEY)) window.localStorage.setItem(STORAGE_KEY, JSON.stringify(createSampleWorkspace()))
   const router = createMemoryRouter(routes, { initialEntries: [path] })
   render(
@@ -29,6 +30,7 @@ function renderApp(path = '/dashboard') {
       </ToastProvider>
     </WorkspaceProvider>,
   )
+  await vi.waitFor(() => expect(router.state.initialized).toBe(true))
   return router
 }
 
@@ -39,7 +41,7 @@ describe('week view', () => {
     const user = userEvent.setup()
     // Start from an empty workspace so no sample post lands in this week.
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(createEmptyWorkspace()))
-    renderApp('/calendar')
+    await renderApp('/calendar')
     const heading = await screen.findByRole('heading', { name: /^This week/ })
     expect(screen.getByText(/0 of 7 days have a post/)).toBeInTheDocument()
     // Today and the days after it each offer a way to plan a post.
@@ -56,7 +58,7 @@ describe('week view', () => {
 describe('post tags', () => {
   it('tags a post on any platform, offers existing tags, and filters by tag', async () => {
     const user = userEvent.setup()
-    renderApp('/content')
+    await renderApp('/content')
     const create = async (title, tags) => {
       await user.click((await screen.findAllByRole('button', { name: 'New post' }))[0])
       const dialog = await screen.findByRole('dialog')
@@ -90,7 +92,7 @@ describe('post tags', () => {
 describe('posting checklist', () => {
   it('builds a checklist in the form and ticks a step on the card', async () => {
     const user = userEvent.setup()
-    renderApp('/content')
+    await renderApp('/content')
     await user.click((await screen.findAllByRole('button', { name: 'New post' }))[0])
     const dialog = await screen.findByRole('dialog')
     await user.type(within(dialog).getByLabelText('Internal title'), 'Checklist post')
@@ -115,7 +117,7 @@ describe('posting checklist', () => {
 describe('YouTube details', () => {
   it('saves tags and other details on a YouTube post', async () => {
     const user = userEvent.setup()
-    renderApp('/content')
+    await renderApp('/content')
     await user.click((await screen.findAllByRole('button', { name: 'New post' }))[0])
     const dialog = await screen.findByRole('dialog')
     expect(within(dialog).queryByText('YouTube Studio checklist')).not.toBeInTheDocument()
@@ -147,7 +149,7 @@ describe('YouTube details', () => {
 describe('snippet library', () => {
   it('saves a snippet and inserts it into a new post', async () => {
     const user = userEvent.setup()
-    renderApp('/content')
+    await renderApp('/content')
     await user.click(await screen.findByRole('button', { name: /Snippets/ }))
     await user.type(screen.getByLabelText(/^Name/), 'Coding hashtags')
     await user.type(screen.getByLabelText(/^Text/), '#coding #startup')
@@ -165,7 +167,7 @@ describe('snippet library', () => {
 describe('idea bank', () => {
   it('saves an idea and turns it into a draft post', async () => {
     const user = userEvent.setup()
-    renderApp('/content')
+    await renderApp('/content')
     await user.click(await screen.findByRole('button', { name: /Idea bank/ }))
     await user.type(screen.getByLabelText(/^Idea/), 'Reel: planning a week')
     await user.click(screen.getByRole('button', { name: 'Add idea' }))
@@ -192,7 +194,7 @@ describe('content board', () => {
       createdAt: '2026-12-01T00:00:00.000Z', updatedAt: '2026-12-01T00:00:00.000Z',
     }]
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(workspace))
-    renderApp('/content?view=board')
+    await renderApp('/content?view=board')
     const card = (await screen.findByRole('article', { name: 'Board post' }))
     expect(card).toHaveAttribute('data-status', 'Ready')
     expect(within(card).getByText('#launch')).toBeInTheDocument()
@@ -203,7 +205,7 @@ describe('content board', () => {
 describe('dashboard', () => {
   it('shows the pipeline, mini calendar and reminders from the workspace', async () => {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(createEmptyWorkspace()))
-    renderApp('/dashboard')
+    await renderApp('/dashboard')
     expect(await screen.findByRole('heading', { level: 1, name: 'Dashboard' })).toBeInTheDocument()
     const pipeline = screen.getByRole('heading', { name: 'Content pipeline' }).closest('section')
     expect(within(pipeline).getByRole('link', { name: /Draft/ })).toHaveAttribute('href', '/content?status=Draft')
@@ -215,7 +217,7 @@ describe('dashboard', () => {
   it('moves the mini calendar to the next month', async () => {
     const user = userEvent.setup()
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(createEmptyWorkspace()))
-    renderApp('/dashboard')
+    await renderApp('/dashboard')
     const calendar = await screen.findByRole('region', { name: 'Mini calendar' })
     const before = within(calendar).getByRole('heading', { level: 2 }).textContent
     await user.click(within(calendar).getByRole('button', { name: 'Next month' }))
@@ -226,7 +228,7 @@ describe('dashboard', () => {
 describe('navigation', () => {
   it('opens each page from the sidebar and sets the tab title', async () => {
     const user = userEvent.setup()
-    renderApp()
+    await renderApp()
     const nav = screen.getByRole('navigation', { name: 'Main navigation' })
     for (const [name, heading] of [
       ['Brands & profiles', 'Brands & profiles'],
@@ -243,7 +245,7 @@ describe('navigation', () => {
   })
 
   it('shows a not-found page for unknown addresses and keeps old addresses working', async () => {
-    const router = renderApp('/nope')
+    const router = await renderApp('/nope')
     expect(await screen.findByRole('heading', { name: 'Page not found' })).toBeInTheDocument()
     await router.navigate('/inquiries')
     expect(await screen.findByRole('heading', { level: 1, name: 'Manual follow-ups' })).toBeInTheDocument()
@@ -254,7 +256,7 @@ describe('theme', () => {
   it('switches theme, updates the page and remembers the choice', async () => {
     const user = userEvent.setup()
     document.documentElement.dataset.theme = 'light'
-    renderApp()
+    await renderApp()
     await user.click(screen.getByRole('button', { name: 'Switch to dark theme' }))
     expect(document.documentElement.dataset.theme).toBe('dark')
     expect(window.localStorage.getItem('haven-theme')).toBe('dark')
@@ -266,7 +268,7 @@ describe('theme', () => {
 describe('brands', () => {
   it('creates a brand, rejects a duplicate, and saves it', async () => {
     const user = userEvent.setup()
-    renderApp('/brands')
+    await renderApp('/brands')
     await user.click(screen.getByRole('button', { name: /add brand/i }))
     const dialog = screen.getByRole('dialog')
     await user.click(within(dialog).getByRole('button', { name: 'Create brand' }))
@@ -286,7 +288,7 @@ describe('brands', () => {
 
   it('warns about linked records and keeps them by default when deleting', async () => {
     const user = userEvent.setup()
-    renderApp('/brands')
+    await renderApp('/brands')
     await user.click(screen.getByRole('button', { name: 'Delete Northstar Studio' }))
     const dialog = screen.getByRole('alertdialog')
     expect(within(dialog).getByText(/This brand has/)).toHaveTextContent('2 posts and 1 follow-up')
@@ -300,7 +302,7 @@ describe('brands', () => {
 
   it('can delete a brand together with its records', async () => {
     const user = userEvent.setup()
-    renderApp('/brands')
+    await renderApp('/brands')
     await user.click(screen.getByRole('button', { name: 'Delete Northstar Studio' }))
     const dialog = screen.getByRole('alertdialog')
     await user.click(within(dialog).getByRole('checkbox'))
@@ -313,7 +315,7 @@ describe('brands', () => {
 describe('modal accessibility', () => {
   it('closes with Escape and returns focus to the button that opened it', async () => {
     const user = userEvent.setup()
-    renderApp('/brands')
+    await renderApp('/brands')
     const opener = screen.getByRole('button', { name: /add brand/i })
     await user.click(opener)
     expect(screen.getByRole('dialog')).toBeInTheDocument()
@@ -325,7 +327,7 @@ describe('modal accessibility', () => {
 
   it('keeps Tab inside the dialog', async () => {
     const user = userEvent.setup()
-    renderApp('/brands')
+    await renderApp('/brands')
     await user.click(screen.getByRole('button', { name: /add brand/i }))
     const dialog = screen.getByRole('dialog')
     for (let index = 0; index < 30; index += 1) {
@@ -338,7 +340,7 @@ describe('modal accessibility', () => {
 describe('posts', () => {
   it('creates a post with validation, then finds it with search and filters', async () => {
     const user = userEvent.setup()
-    renderApp('/content')
+    await renderApp('/content')
     await user.click(screen.getAllByRole('button', { name: /new post/i })[0])
     const dialog = screen.getByRole('dialog')
 
@@ -365,7 +367,7 @@ describe('posts', () => {
 
   it('changes a status in place and edits a post', async () => {
     const user = userEvent.setup()
-    renderApp('/content')
+    await renderApp('/content')
     await user.selectOptions(screen.getByLabelText('Status of Weekend edit'), 'Published')
     expect(saved().posts.find((post) => post.id === 'post-weekend').status).toBe('Published')
   })
@@ -374,7 +376,7 @@ describe('posts', () => {
 describe('follow-ups', () => {
   it('shows overdue items first, and marks done and reopens', async () => {
     const user = userEvent.setup()
-    renderApp('/engagement')
+    await renderApp('/engagement')
     const articles = screen.getAllByRole('article')
     expect(within(articles[0]).getByText('Jordan Lee')).toBeInTheDocument()
     expect(within(articles[0]).getByText(/Overdue by 1 day/)).toBeInTheDocument()
@@ -390,7 +392,7 @@ describe('follow-ups', () => {
 describe('calendar', () => {
   it('moves between months and across the year boundary', async () => {
     const user = userEvent.setup()
-    renderApp('/calendar')
+    await renderApp('/calendar')
     const title = () => screen.getByRole('heading', { level: 2, name: /\d{4}/ }).textContent
     const start = title()
     await user.click(screen.getByRole('button', { name: 'Next month' }))
@@ -408,7 +410,7 @@ describe('settings: import and persistence', () => {
 
   it('rejects an invalid backup and leaves the workspace unchanged', async () => {
     const user = userEvent.setup()
-    renderApp('/settings')
+    await renderApp('/settings')
     await chooseFile(user, JSON.stringify({ brands: [], posts: [], interactions: [] }))
     await screen.findByText(/was not imported/)
     expect(saved().brands).toHaveLength(2)
@@ -416,7 +418,7 @@ describe('settings: import and persistence', () => {
 
   it('previews a valid backup and replaces the workspace only after confirming', async () => {
     const user = userEvent.setup()
-    renderApp('/settings')
+    await renderApp('/settings')
     const backup = buildBackup({ ...createSampleWorkspace(), workspaceName: 'Imported', brands: [], posts: [], interactions: [] })
     await chooseFile(user, JSON.stringify(backup))
     expect(await screen.findByText(/Ready to import/)).toBeInTheDocument()
@@ -429,7 +431,7 @@ describe('settings: import and persistence', () => {
 
   it('removes only sample data and then deletes everything on request', async () => {
     const user = userEvent.setup()
-    renderApp('/settings')
+    await renderApp('/settings')
     await user.click(screen.getByRole('button', { name: 'Remove sample data' }))
     await user.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Remove sample data' }))
     expect(saved().brands).toHaveLength(0)
@@ -440,7 +442,7 @@ describe('settings: import and persistence', () => {
 describe('upgrade: new pages and quick actions', () => {
   it('opens the new Insights and Roadmap pages from the sidebar', async () => {
     const user = userEvent.setup()
-    renderApp()
+    await renderApp()
     const nav = screen.getByRole('navigation', { name: 'Main navigation' })
     await user.click(within(nav).getByRole('link', { name: 'Planning insights' }))
     expect(await screen.findByRole('heading', { level: 1, name: 'Planning insights' })).toBeInTheDocument()
@@ -454,7 +456,7 @@ describe('upgrade: new pages and quick actions', () => {
 
   it('opens quick actions with Ctrl+K and navigates with the keyboard', async () => {
     const user = userEvent.setup()
-    renderApp()
+    await renderApp()
     await user.keyboard('{Control>}k{/Control}')
     const box = await screen.findByRole('combobox', { name: /search actions/i })
     expect(box).toHaveFocus()
@@ -466,7 +468,7 @@ describe('upgrade: new pages and quick actions', () => {
 
   it('finds a post from quick actions', async () => {
     const user = userEvent.setup()
-    renderApp()
+    await renderApp()
     await user.keyboard('{Control>}k{/Control}')
     await user.type(await screen.findByRole('combobox'), 'weekend')
     await user.click(await screen.findByRole('option', { name: /Weekend edit/ }))
@@ -477,7 +479,7 @@ describe('upgrade: new pages and quick actions', () => {
 describe('upgrade: content studio', () => {
   it('shows the pipeline board and moves a post forward a stage', async () => {
     const user = userEvent.setup()
-    renderApp('/content?view=board')
+    await renderApp('/content?view=board')
     const draftColumn = screen.getByRole('region', { name: /Draft/ })
     expect(within(draftColumn).getByText('A little introduction')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: /Move A little introduction forward to Ready/ }))
@@ -487,7 +489,7 @@ describe('upgrade: content studio', () => {
 
   it('duplicates a post as a new draft with no date', async () => {
     const user = userEvent.setup()
-    renderApp('/content')
+    await renderApp('/content')
     await user.click(screen.getAllByRole('button', { name: /Duplicate/ })[0])
     const copies = saved().posts.filter((post) => post.title.endsWith('(copy)'))
     expect(copies).toHaveLength(1)
@@ -496,7 +498,7 @@ describe('upgrade: content studio', () => {
 
   it('undoes a deleted post', async () => {
     const user = userEvent.setup()
-    renderApp('/content')
+    await renderApp('/content')
     const before = saved().posts.length
     await user.click(screen.getByRole('button', { name: 'Delete Weekend edit' }))
     await user.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Delete' }))

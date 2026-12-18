@@ -1,21 +1,20 @@
 import { createBrowserRouter } from 'react-router-dom'
 import AppLayout from '../components/layout/AppLayout.jsx'
-import Calendar from '../pages/MarketingCalendar.jsx'
-import ContentStudio from '../pages/ContentStudio.jsx'
-import Dashboard from '../pages/Dashboard.jsx'
-import Engagement from '../pages/Engagement.jsx'
 import NotFound from '../pages/NotFound.jsx'
-import Brands from '../pages/Brands.jsx'
-import Settings from '../pages/Settings.jsx'
-import Insights from '../pages/Insights.jsx'
-import Roadmap from '../pages/Roadmap.jsx'
-import Billing from '../pages/Billing.jsx'
-import AuthPage from '../pages/public/AuthPage.jsx'
-import PasswordPage from '../pages/public/PasswordPage.jsx'
-import Landing from '../pages/public/Landing.jsx'
-import Pricing from '../pages/public/Pricing.jsx'
 import PublicLayout from '../components/layout/PublicLayout.jsx'
 import RouteError from '../pages/RouteError.jsx'
+
+// Each page is loaded when it is first opened, so the first visit downloads less code.
+// `props` are passed to the page (for example the sign-in / sign-up mode).
+const lazyPage = (load, props = {}) => ({
+  lazy: async () => {
+    const { default: Page } = await load()
+    return { Component: () => <Page {...props} /> }
+  },
+})
+
+// Shown for a moment on the very first load, while the first page's code arrives.
+const loadingScreen = <div role="status" className="p-6 text-sm text-muted">Loading…</div>
 
 // Old addresses from earlier versions still work and redirect to the current pages.
 export const routes = [
@@ -24,12 +23,12 @@ export const routes = [
     element: <PublicLayout />,
     errorElement: <RouteError />,
     children: [
-      { path: '/', element: <Landing /> },
-      { path: 'pricing', element: <Pricing /> },
-      { path: 'login', element: <AuthPage mode="login" /> },
-      { path: 'signup', element: <AuthPage mode="signup" /> },
-      { path: 'forgot-password', element: <PasswordPage mode="forgot" /> },
-      { path: 'reset-password', element: <PasswordPage mode="reset" /> },
+      { path: '/', ...lazyPage(() => import('../pages/public/Landing.jsx')) },
+      { path: 'pricing', ...lazyPage(() => import('../pages/public/Pricing.jsx')) },
+      { path: 'login', ...lazyPage(() => import('../pages/public/AuthPage.jsx'), { mode: 'login' }) },
+      { path: 'signup', ...lazyPage(() => import('../pages/public/AuthPage.jsx'), { mode: 'signup' }) },
+      { path: 'forgot-password', ...lazyPage(() => import('../pages/public/PasswordPage.jsx'), { mode: 'forgot' }) },
+      { path: 'reset-password', ...lazyPage(() => import('../pages/public/PasswordPage.jsx'), { mode: 'reset' }) },
     ],
   },
   {
@@ -37,20 +36,20 @@ export const routes = [
     element: <AppLayout />,
     errorElement: <RouteError />,
     children: [
-      { path: 'dashboard', element: <Dashboard /> },
-      { path: 'brands', element: <Brands /> },
-      { path: 'properties', element: <Brands /> },
-      { path: 'content', element: <ContentStudio /> },
-      { path: 'calendar', element: <Calendar /> },
-      { path: 'engagement', element: <Engagement /> },
-      { path: 'inquiries', element: <Engagement /> },
-      { path: 'insights', element: <Insights /> },
-      { path: 'roadmap', element: <Roadmap /> },
-      { path: 'billing', element: <Billing /> },
-      { path: 'settings', element: <Settings /> },
+      { path: 'dashboard', ...lazyPage(() => import('../pages/Dashboard.jsx')) },
+      { path: 'brands', ...lazyPage(() => import('../pages/Brands.jsx')) },
+      { path: 'properties', ...lazyPage(() => import('../pages/Brands.jsx')) },
+      { path: 'content', ...lazyPage(() => import('../pages/ContentStudio.jsx')) },
+      { path: 'calendar', ...lazyPage(() => import('../pages/MarketingCalendar.jsx')) },
+      { path: 'engagement', ...lazyPage(() => import('../pages/Engagement.jsx')) },
+      { path: 'inquiries', ...lazyPage(() => import('../pages/Engagement.jsx')) },
+      { path: 'insights', ...lazyPage(() => import('../pages/Insights.jsx')) },
+      { path: 'roadmap', ...lazyPage(() => import('../pages/Roadmap.jsx')) },
+      { path: 'billing', ...lazyPage(() => import('../pages/Billing.jsx')) },
+      { path: 'settings', ...lazyPage(() => import('../pages/Settings.jsx')) },
       { path: '*', element: <NotFound /> },
     ],
   },
 ]
 
-export const router = createBrowserRouter(routes)
+export const router = createBrowserRouter(routes, { hydrateFallbackElement: loadingScreen })

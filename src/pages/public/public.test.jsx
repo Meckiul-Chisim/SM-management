@@ -13,26 +13,27 @@ beforeAll(() => {
   window.scrollTo = vi.fn()
 })
 
-function renderAt(path) {
+async function renderAt(path) {
   const router = createMemoryRouter(routes, { initialEntries: [path] })
   render(<WorkspaceProvider><ToastProvider><RouterProvider router={router} /></ToastProvider></WorkspaceProvider>)
+  await vi.waitFor(() => expect(router.state.initialized).toBe(true))
 }
 
 describe('public pages (accounts not configured)', () => {
-  it('shows the landing page at the root', () => {
-    renderAt('/')
+  it('shows the landing page at the root', async () => {
+    await renderAt('/')
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/plan your content/i)
   })
 
-  it('explains the current publishing scope without implying automatic or multi-platform publishing', () => {
-    renderAt('/')
+  it('explains the current publishing scope without implying automatic or multi-platform publishing', async () => {
+    await renderAt('/')
     expect(screen.getByRole('heading', { name: /plan your content\. publish on your own terms/i })).toBeInTheDocument()
     expect(screen.getByText(/does not connect to social accounts, check access or publish content/i)).toBeInTheDocument()
     expect(screen.getByText(/automatic or scheduled publishing/i)).toBeInTheDocument()
   })
 
-  it('lists every plan and shows the configured prices', () => {
-    renderAt('/pricing')
+  it('lists every plan and shows the configured prices', async () => {
+    await renderAt('/pricing')
     for (const name of ['Free', 'Creator', 'Pro', 'Business', 'Agency']) expect(screen.getByRole('heading', { name })).toBeInTheDocument()
     expect(screen.queryByText('Shown at checkout')).not.toBeInTheDocument()
     expect(screen.getByText(/no plan includes social account connections, access checks, publishing/i)).toBeInTheDocument()
@@ -40,20 +41,20 @@ describe('public pages (accounts not configured)', () => {
     expect(screen.getAllByRole('button', { name: 'Not available yet' })).toHaveLength(4)
   })
 
-  it('explains that sign in is unavailable instead of showing a dead form', () => {
-    renderAt('/login')
+  it('explains that sign in is unavailable instead of showing a dead form', async () => {
+    await renderAt('/login')
     expect(screen.getByText(/accounts are not set up/i)).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Sign in' })).not.toBeInTheDocument()
   })
 
-  it('opens billing inside the workspace with an honest message', () => {
-    renderAt('/billing')
+  it('opens billing inside the workspace with an honest message', async () => {
+    await renderAt('/billing')
     expect(screen.getByText(/not set up on this site/i)).toBeInTheDocument()
   })
 })
 
 describe('usage', () => {
-  it('counts brands, accounts and this month\'s posts', () => {
+  it('counts brands, accounts and this month\'s posts', async () => {
     const data = createSampleWorkspace()
     const usage = countUsage(data)
     expect(usage.brands).toBe(data.brands.length)
