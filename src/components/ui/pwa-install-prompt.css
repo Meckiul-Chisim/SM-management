@@ -13,7 +13,7 @@
 .pwa-install-modal {
   position: relative;
   display: flex;
-  width: min(360px, 100%);
+  width: min(460px, 100%);
   flex-direction: column;
   align-items: center;
   padding: 30px 28px 26px;
@@ -41,16 +41,6 @@
   cursor: pointer;
 }
 
-.pwa-install-modal__icon {
-  display: grid;
-  width: 48px;
-  height: 48px;
-  margin-bottom: 17px;
-  place-items: center;
-  border-radius: 14px;
-  background: var(--brand-50, #f0edff);
-  color: var(--brand-700, #7052e8);
-}
 
 .pwa-install-modal__eyebrow {
   color: var(--muted, #77746d);
@@ -117,4 +107,44 @@
 
 @media (prefers-reduced-motion: reduce) {
   .pwa-install-modal { animation: none; }
+}
+
+.pwa-install-modal__action { text-decoration: none; }
+
+.pwa-install-options {
+  display: grid;
+  width: 100%;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+@media (min-width: 520px) {
+  .pwa-install-options { grid-template-columns: 1fr 1fr; }
+}
+
+.pwa-install-option {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 16px 14px;
+  border: 1px solid var(--border, rgba(30, 30, 28, 0.12));
+  border-radius: 14px;
+  background: var(--canvas, #f7f6fb);
+  color: var(--brand-700, #7052e8);
+}
+
+.pwa-install-option h3 {
+  margin: 6px 0 0;
+  color: var(--text, #171715);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.pwa-install-option .pwa-install-modal__action { margin-top: 12px; }
+
+.pwa-install-option p {
+  margin: 10px 0 0;
+  color: var(--muted, #77746d);
+  font-size: 11.5px;
+  line-height: 1.5;
 }

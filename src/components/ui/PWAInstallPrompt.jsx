@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { Download, X } from 'lucide-react'
+import { Download, Monitor, Smartphone, X } from 'lucide-react'
+import { ANDROID_APK_URL } from '../../config/downloads.js'
 import './pwa-install-prompt.css'
 
 function PWAInstallPrompt() {
@@ -81,26 +82,38 @@ function PWAInstallPrompt() {
         >
           <X size={17} aria-hidden="true" />
         </button>
-        <div className="pwa-install-modal__icon" aria-hidden="true">
-          <Download size={22} />
-        </div>
         <span className="pwa-install-modal__eyebrow">MULTIPUBLISH FOR YOUR DEVICE</span>
-        <h2 id="pwa-install-title">Install MultiPublish</h2>
-        <p id="pwa-install-description">
-          Add MultiPublish to your device for quick access in its own app window.
-        </p>
-        {installPrompt ? (
-          <button className="pwa-install-modal__action" type="button" onClick={handleInstall}>
-            <Download size={16} aria-hidden="true" />
-            Install app
-          </button>
-        ) : (
-          <p className="pwa-install-modal__help">
-            { /iPhone|iPad|iPod/i.test(window.navigator.userAgent)
-              ? 'In Safari, tap Share, then choose “Add to Home Screen”.'
-              : 'If your browser supports installation, use its Install app option in the address bar or browser menu.'}
-          </p>
-        )}
+        <h2 id="pwa-install-title">Get MultiPublish</h2>
+        <p id="pwa-install-description">Choose the version that fits the device you are on.</p>
+
+        <div className="pwa-install-options">
+          <section className="pwa-install-option" aria-labelledby="pwa-option-mobile">
+            <Smartphone size={20} aria-hidden="true" />
+            <h3 id="pwa-option-mobile">Mobile</h3>
+            <a className="pwa-install-modal__action" href={ANDROID_APK_URL} download="MultiPublish.apk">
+              <Download size={16} aria-hidden="true" />
+              Download for Android
+            </a>
+            <p>Open the downloaded file and allow the install when Android asks.</p>
+            <p>
+              iPhone or iPad: open this site in Safari, tap Share, then “Add to Home Screen”.
+            </p>
+          </section>
+
+          <section className="pwa-install-option" aria-labelledby="pwa-option-desktop">
+            <Monitor size={20} aria-hidden="true" />
+            <h3 id="pwa-option-desktop">Desktop</h3>
+            {installPrompt ? (
+              <button className="pwa-install-modal__action" type="button" onClick={handleInstall}>
+                <Download size={16} aria-hidden="true" />
+                Install desktop app
+              </button>
+            ) : (
+              <p>In Chrome or Edge, use “Install app” in the address bar or the browser menu.</p>
+            )}
+            <p>Opens in its own window, with no browser tabs.</p>
+          </section>
+        </div>
       </section>
     </div>
   )
