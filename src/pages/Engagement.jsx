@@ -109,7 +109,7 @@ function Engagement() {
       />
 
       <Notice tone="info" className="mb-5">
-        This is a manual tracker, not a connected inbox. Add comments or messages yourself; MultiPublish does not import, send or reply to social messages.
+        This is a manual tracker, not a connected inbox. Add comments or messages yourself; TSOMA does not import, send or reply to social messages.
       </Notice>
 
       {counts.overdue > 0 && view !== 'Overdue' && (

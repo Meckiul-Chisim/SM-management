@@ -14,10 +14,10 @@ import { countBy, countByStatus, longestGap, overduePlans, upcomingLoad } from '
 
 // Bar colours come from theme tokens, so they follow light and dark.
 const STATUS_COLOURS = {
-  Draft: '#e0a800',
-  Ready: '#1da851',
-  Planned: '#1877f2',
-  Published: '#e11d1d',
+  Draft: '#b5822a',
+  Ready: '#3d8b6a',
+  Planned: '#4a7ba0',
+  Published: '#5a6168',
 }
 
 // A horizontal bar list. The number sits in text next to each bar, so the chart
@@ -33,7 +33,7 @@ function BarList({ rows, colour = 'var(--color-brand-700)', colourFor }) {
           <span className="h-2 overflow-hidden rounded-full bg-surface" aria-hidden="true">
             <span
               className="block h-full origin-left rounded-full"
-              style={{ width: `${(row.count / max) * 100}%`, background: colourFor ? colourFor(row.label) : colour, animation: 'grow 900ms var(--ease-luxe) both' }}
+              style={{ width: `${(row.count / max) * 100}%`, background: colourFor ? colourFor(row.label) : colour, animation: 'grow 600ms var(--ease-out) both' }}
             />
           </span>
           <span className="text-right font-medium tabular-nums text-muted">{row.count}</span>
@@ -71,7 +71,7 @@ function Insights() {
     <>
       <PageHeader
         title="Planning insights"
-        description="Understand your content pipeline and upcoming workload using the posts saved in MultiPublish."
+        description="Understand your content pipeline and upcoming workload using the posts saved in TSOMA."
       />
 
       <Notice tone="info" className="mb-6">

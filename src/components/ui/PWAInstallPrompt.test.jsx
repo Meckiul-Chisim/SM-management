@@ -9,7 +9,7 @@ describe('install dialog', () => {
     render(<PWAInstallPrompt />)
     act(() => { window.dispatchEvent(new Event('multipublish:open-install')) })
 
-    const dialog = await screen.findByRole('dialog', { name: 'Get MultiPublish' })
+    const dialog = await screen.findByRole('dialog', { name: 'Get TSOMA' })
     expect(dialog).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Mobile' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Desktop' })).toBeInTheDocument()

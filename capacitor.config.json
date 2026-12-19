@@ -1,6 +1,6 @@
 {
   "appId": "com.multipublish.app",
-  "appName": "MultiPublish",
+  "appName": "TSOMA",
   "webDir": "dist",
   "android": {
     "allowMixedContent": false

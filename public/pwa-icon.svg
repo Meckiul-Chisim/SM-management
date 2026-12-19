@@ -1,18 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <g transform="scale(12.8)"><defs>
-    <linearGradient id="tile" x1="6" y1="0" x2="34" y2="40" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#2b2850"/><stop offset="1" stop-color="#0b0a16"/></linearGradient>
-    <radialGradient id="glow" cx="12" cy="36" r="26" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#7a5cf2" stop-opacity=".55"/><stop offset="1" stop-color="#7a5cf2" stop-opacity="0"/></radialGradient>
-    <radialGradient id="glow2" cx="34" cy="6" r="20" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ff7a59" stop-opacity=".22"/><stop offset="1" stop-color="#ff7a59" stop-opacity="0"/></radialGradient>
-    <linearGradient id="ribbon" x1="9" y1="0" x2="31" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#9b7bff"/><stop offset=".5" stop-color="#ff5c93"/><stop offset="1" stop-color="#ffb23e"/></linearGradient>
-    <linearGradient id="shade" x1="0" y1="12" x2="0" y2="30" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></linearGradient>
-    <filter id="blur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.2"/></filter>
-  </defs>
-  <rect width="40" height="40" rx="12" fill="url(#tile)"/>
-  <rect width="40" height="40" rx="12" fill="url(#glow)"/>
-  <rect width="40" height="40" rx="12" fill="url(#glow2)"/>
-  <path d="M10.5 29.5V13.5L20 23L29.5 13.5V29.5" fill="none" stroke="url(#ribbon)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".75" filter="url(#blur)"/>
-  <path d="M10.5 29.5V13.5L20 23L29.5 13.5V29.5" fill="none" stroke="url(#ribbon)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M10.5 29.5V13.5L20 23L29.5 13.5V29.5" fill="none" stroke="url(#shade)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M9.6 27V14.6M11 13.6L20 22.2L29 13.6" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width=".9" stroke-linecap="round" stroke-linejoin="round" transform="translate(.4 -.5)"/>
-  </g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="TSOMA"><g transform="translate(0 0) scale(12.8)"><rect width="40" height="40" rx="112" fill="#14171a"/><path d="M9.5 13.2H30.5M20 13.2V29" fill="none" stroke="#f3f0e8" stroke-width="4.4" stroke-linecap="round"/><circle cx="29.6" cy="27" r="2.5" fill="#79c4a0"/></g></svg>

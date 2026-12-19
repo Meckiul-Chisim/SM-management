@@ -36,7 +36,7 @@ const PAYMENT_STATUS = {
 // Works out which of our people a Dodo object belongs to. In order of trust:
 //  1. the user_id we attached to the checkout ourselves,
 //  2. a Dodo customer we have already linked to a person,
-//  3. the customer's email, but only if that email is confirmed on a MultiPublish account.
+//  3. the customer's email, but only if that email is confirmed on a TSOMA account.
 async function resolveUser(data, store) {
   const fromMetadata = data?.metadata?.user_id
   if (typeof fromMetadata === 'string' && UUID.test(fromMetadata)) return fromMetadata
@@ -151,7 +151,7 @@ export async function handleWebhook(request, deps) {
     await deps.store.finishEvent(webhookId, {
       status: result.status,
       userId: result.userId || null,
-      error: result.status === 'unmatched' ? 'No MultiPublish account matched this customer.' : null,
+      error: result.status === 'unmatched' ? 'No TSOMA account matched this customer.' : null,
     })
     return json(200, { received: true, result: result.status })
   } catch (error) {

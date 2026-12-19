@@ -59,20 +59,20 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: MultiPublish-Android-APK
+          name: TSOMA-Android-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
 
       # Publishes the APK under a fixed link the app can point to:
-      # https://github.com/Meckiul-Chisim/SM-management/releases/download/android-latest/MultiPublish.apk
+      # https://github.com/Meckiul-Chisim/SM-management/releases/download/android-latest/TSOMA.apk
       - name: Publish APK to the android-latest release
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp android/app/build/outputs/apk/debug/app-debug.apk MultiPublish.apk
+          cp android/app/build/outputs/apk/debug/app-debug.apk TSOMA.apk
           if ! gh release view android-latest >/dev/null 2>&1; then
-            gh release create android-latest --title "MultiPublish for Android" --notes "Latest Android build. Updated automatically on every release of the app." --latest=false
+            gh release create android-latest --title "TSOMA for Android" --notes "Latest Android build. Updated automatically on every release of the app." --latest=false
           fi
-          gh release upload android-latest MultiPublish.apk --clobber
+          gh release upload android-latest TSOMA.apk --clobber
