@@ -1,12 +1,19 @@
 import BrandLogo from './HavenLogo.jsx'
 
-// `compactOnPhones` shows only the logo on very narrow screens, to leave room for a nav.
-function Wordmark({ name = 'MultiPublish', compactOnPhones = false }) {
+// The brand lockup: symbol, the TSOMA name and an optional caption line, aligned as one block.
+// The name is the fixed product name; callers pass a caption, never a different name.
+// `compactOnPhones` shows only the symbol on very narrow screens, to leave room for a nav.
+function Wordmark({ name = 'TSOMA', caption = '', captionTitle, compactOnPhones = false }) {
   return (
-    <span className="flex items-center gap-2.5">
+    <span className="mp-wordmark">
       <BrandLogo />
-      <span className={`truncate font-display text-[1.2rem] font-semibold tracking-[-0.03em] text-ink ${compactOnPhones ? 'hidden min-[480px]:inline' : ''}`}>
-        {name}
+      <span className={`mp-wordmark__text ${compactOnPhones ? 'hidden min-[480px]:flex' : ''}`}>
+        <span className="mp-wordmark__name">{name}</span>
+        {caption && (
+          <span className="mp-wordmark__caption" title={captionTitle}>
+            {caption}
+          </span>
+        )}
       </span>
     </span>
   )

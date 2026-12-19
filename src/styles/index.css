@@ -10,44 +10,45 @@
   Naming is by role, not by colour:
     canvas / surface / panel   page, quiet fills, raised surfaces
     ink / muted / faint        text, from strongest to weakest
-    brand-*                    the graphite and champagne used for actions and selection
+    brand-*                    the sage accent used for actions and selection
     on-brand                   text that sits on a brand-700 fill
 */
 @theme {
-  --color-canvas: #f6f7fb;
-  --color-surface: #fbfbfe;
-  --color-panel: #ffffff;
+  --color-canvas: #f5f3ee;
+  --color-surface: #f0ede6;
+  --color-panel: #fdfcf9;
   --color-panel-raised: #ffffff;
-  --color-line: #e8e9f1;
-  --color-ink: #171827;
-  --color-muted: #6d7083;
-  --color-faint: #989bad;
+  --color-line: #e2ded3;
+  --color-ink: #17191c;
+  --color-muted: #5f646b;
+  --color-faint: #686c72;
 
-  --color-brand-50: #f0edff;
-  --color-brand-100: #e4dfff;
-  --color-brand-700: #7057e8;
-  --color-brand-800: #5b43d1;
-  --color-brand-900: #4933b8;
+  /* Sage / emerald accent. brand-700 is the action colour (5:1 on white). */
+  --color-brand-50: #e6efe9;
+  --color-brand-100: #d2e4d9;
+  --color-brand-700: #2f7a5b;
+  --color-brand-800: #256148;
+  --color-brand-900: #1b4a37;
   --color-on-brand: #ffffff;
 
-  --color-info-bg: #edf1ff;
-  --color-info: #4b5eb5;
-  --color-success-bg: #e3f7f1;
-  --color-success: #087e62;
-  --color-warning-bg: #fff4df;
-  --color-warning: #95600c;
-  --color-danger-bg: #ffeded;
-  --color-danger: #b83c4a;
-  --color-gold: #7057e8;
-  --color-gold-ink: #5b43d1;
-  --color-gold-soft: #f0edff;
-  --color-gold-soft-line: #d9d2ff;
-  --color-scrim: rgb(8 9 18 / 0.58);
-  --color-glass: rgb(255 255 255 / 0.78);
-  --color-glass-line: rgb(255 255 255 / 0.9);
-  --shadow-soft: 0 12px 34px -24px rgb(28 27 58 / 0.22);
-  --glass-highlight: rgb(255 255 255 / 0.9);
-  --glass-shadow: rgb(24 24 48 / 0.12);
+  --color-info-bg: #e8eef3;
+  --color-info: #3d5f7a;
+  --color-success-bg: #e4efe8;
+  --color-success: #2c6f52;
+  --color-warning-bg: #f6ecd8;
+  --color-warning: #8a5d12;
+  --color-danger-bg: #f6e4e1;
+  --color-danger: #a8403a;
+  --color-gold: #2f7a5b;
+  --color-gold-ink: #256148;
+  --color-gold-soft: #e6efe9;
+  --color-gold-soft-line: #cfe0d6;
+  --color-scrim: rgb(14 16 18 / 0.55);
+  --color-glass: #fdfcf9;
+  --color-glass-line: #e2ded3;
+  --shadow-soft: 0 1px 2px rgb(23 25 28 / 0.05), 0 8px 24px -16px rgb(23 25 28 / 0.14);
+  --glass-highlight: transparent;
+  --glass-shadow: rgb(23 25 28 / 0.08);
 
   --font-sans: "Instrument Sans Variable", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Bricolage Grotesque Variable", "Instrument Sans Variable", ui-sans-serif, system-ui, sans-serif;
@@ -56,40 +57,40 @@
 :root[data-theme="dark"] {
   color-scheme: dark;
 
-  --color-canvas: #10111a;
-  --color-surface: #1c1f2d;
-  --color-panel: #171925;
-  --color-panel-raised: #202333;
-  --color-line: #2a2d3c;
-  --color-ink: #f3f4fb;
-  --color-muted: #a2a5b8;
-  --color-faint: #777b91;
+  --color-canvas: #101214;
+  --color-surface: #1a1d20;
+  --color-panel: #151819;
+  --color-panel-raised: #1e2226;
+  --color-line: #2b3035;
+  --color-ink: #eceae4;
+  --color-muted: #a1a6a3;
+  --color-faint: #8a8f90;
 
-  --color-brand-50: rgba(132, 111, 255, .14);
-  --color-brand-100: rgba(163, 148, 255, .2);
-  --color-brand-700: #a394ff;
-  --color-brand-800: #b6aaff;
-  --color-brand-900: #d0c8ff;
-  --color-on-brand: #ffffff;
+  --color-brand-50: rgba(124, 196, 160, .12);
+  --color-brand-100: rgba(124, 196, 160, .2);
+  --color-brand-700: #7cc4a0;
+  --color-brand-800: #93d1b2;
+  --color-brand-900: #b3e1ca;
+  --color-on-brand: #0c1611;
 
-  --color-info-bg: rgba(108, 130, 255, .13);
-  --color-info: #b5c1ff;
-  --color-success-bg: rgba(48, 190, 151, .13);
-  --color-success: #70dfbf;
-  --color-warning-bg: rgba(234, 174, 73, .13);
-  --color-warning: #f2c675;
-  --color-danger-bg: rgba(239, 104, 120, .13);
-  --color-danger: #ff9eaa;
-  --color-gold: #a394ff;
-  --color-gold-ink: #c8bfff;
-  --color-gold-soft: rgba(132, 111, 255, .14);
-  --color-gold-soft-line: rgba(163, 148, 255, .22);
-  --color-scrim: rgb(0 0 0 / 0.65);
-  --color-glass: rgba(23, 25, 37, .88);
-  --color-glass-line: rgba(255, 255, 255, .06);
-  --shadow-soft: 0 18px 44px -26px rgba(0, 0, 0, .62);
-  --glass-highlight: rgba(255, 255, 255, .045);
-  --glass-shadow: rgba(0, 0, 0, .5);
+  --color-info-bg: rgba(120, 165, 205, .12);
+  --color-info: #a9c4dc;
+  --color-success-bg: rgba(124, 196, 160, .12);
+  --color-success: #8fd1ae;
+  --color-warning-bg: rgba(224, 170, 80, .12);
+  --color-warning: #e6c071;
+  --color-danger-bg: rgba(230, 120, 110, .12);
+  --color-danger: #f0a39b;
+  --color-gold: #7cc4a0;
+  --color-gold-ink: #93d1b2;
+  --color-gold-soft: rgba(124, 196, 160, .12);
+  --color-gold-soft-line: rgba(124, 196, 160, .22);
+  --color-scrim: rgb(0 0 0 / 0.62);
+  --color-glass: #151819;
+  --color-glass-line: #2b3035;
+  --shadow-soft: 0 1px 2px rgb(0 0 0 / 0.3), 0 12px 28px -18px rgb(0 0 0 / 0.6);
+  --glass-highlight: transparent;
+  --glass-shadow: rgb(0 0 0 / 0.4);
 }
 
 :root {
@@ -196,39 +197,11 @@ button { font: inherit; }
   .notice-success { border-color: transparent; background: var(--color-success-bg); color: var(--color-success); }
   .notice-danger { border-color: transparent; background: var(--color-danger-bg); color: var(--color-danger); }
 
-  /*
-    Frosted surface. The panel colour is mostly opaque (so text keeps 4.5:1 contrast
-    over the animated scene) with a light blur and a 1px inner highlight.
-    Falls back to a solid panel where backdrop-filter is not supported.
-  */
-  .glass {
-    background: var(--color-panel);
-    box-shadow: inset 0 1px 0 var(--glass-highlight), 0 10px 30px -22px var(--glass-shadow);
-  }
-  @supports (backdrop-filter: blur(1px)) {
-    .glass {
-      background: color-mix(in srgb, var(--color-panel) 86%, transparent);
-      backdrop-filter: blur(14px) saturate(1.1);
-    }
-  }
-
-
-  /*
-    Frosted glass surface (from the saved 3D-glass style): translucent panel, blur,
-    a 1px light inner edge and one soft shadow. Falls back to a solid panel when the
-    browser has no backdrop-filter, and text sits on a 66-74% fill to stay readable.
-  */
+  /* Raised surface used by toasts: a solid panel with a hairline border and one soft shadow. */
   .glass {
     border: 1px solid var(--color-line);
     background: var(--color-panel);
-    box-shadow: var(--shadow-soft), inset 0 1px 0 var(--color-glass-line);
-  }
-  @supports (backdrop-filter: blur(1px)) {
-    .glass {
-      background: var(--color-glass);
-      -webkit-backdrop-filter: blur(18px) saturate(1.15);
-      backdrop-filter: blur(18px) saturate(1.15);
-    }
+    box-shadow: var(--shadow-soft);
   }
 
   .eyebrow {
@@ -260,92 +233,62 @@ html.theme-transition *::after {
 
 
 /* ---- Motion -------------------------------------------------------------
-   One easing curve and a few durations keep every animation feeling related:
-   a gentle ease-out that starts quickly and settles softly. Transform and
-   opacity only, so animations stay on the GPU and never cause layout shifts. */
+   One easing curve and a few short durations keep every animation related.
+   Only transform and opacity are animated, so it stays on the GPU and never
+   shifts layout. Everything is switched off by prefers-reduced-motion below. */
 :root {
-  --ease-luxe: cubic-bezier(0.22, 0.7, 0.2, 1);
+  --ease-out: cubic-bezier(0.22, 0.7, 0.2, 1);
+  --ease-luxe: var(--ease-out);
+  --dur-fast: 140ms;
+  --dur-base: 220ms;
 }
 
 @keyframes rise {
-  from { opacity: 0; transform: translateY(14px); }
+  from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: translateY(0); }
 }
-
-@keyframes fade-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pop-in {
+  from { opacity: 0; transform: translateY(6px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
 }
-
-@keyframes grow {
-  from { transform: scaleX(0); }
-  to { transform: scaleX(1); }
-}
-
-@keyframes sheen {
-  from { transform: translateX(-120%); }
-  to { transform: translateX(220%); }
-}
+@keyframes grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes skeleton { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
 
 /* Page content settles in when a route opens. */
-.workspace-enter { animation: rise 460ms var(--ease-luxe) both; }
+.workspace-enter { animation: rise 320ms var(--ease-out) both; }
 
-/* Children of a .stagger container rise one after another (up to 12). */
-.stagger > * { animation: rise 560ms var(--ease-luxe) both; animation-delay: calc(var(--i, 0) * 70ms + 80ms); }
+/* Children of a .stagger container (cards, tiles, list rows) enter one after another. */
+.stagger > * { animation: rise 360ms var(--ease-out) both; animation-delay: calc(var(--i, 0) * 45ms); }
 .stagger > :nth-child(1) { --i: 0; }
 .stagger > :nth-child(2) { --i: 1; }
 .stagger > :nth-child(3) { --i: 2; }
 .stagger > :nth-child(4) { --i: 3; }
 .stagger > :nth-child(5) { --i: 4; }
 .stagger > :nth-child(6) { --i: 5; }
-.stagger > :nth-child(7) { --i: 6; }
-.stagger > :nth-child(8) { --i: 7; }
-.stagger > :nth-child(9) { --i: 8; }
-.stagger > :nth-child(10) { --i: 9; }
-.stagger > :nth-child(11) { --i: 10; }
-.stagger > :nth-child(12) { --i: 11; }
+.stagger > :nth-child(n+7) { --i: 6; }
 
 /* Cards that open something lift slightly on hover. */
-.lift {
-  transition: transform 260ms var(--ease-luxe), box-shadow 260ms var(--ease-luxe), border-color 260ms ease;
-}
-.lift:hover {
-  transform: translateY(-3px);
-  border-color: var(--color-gold-soft-line);
-  box-shadow: 0 1px 2px rgb(52 36 12 / 0.06), 0 22px 44px -18px rgb(52 36 12 / 0.3);
-}
+.lift { transition: transform var(--dur-base) var(--ease-out), border-color var(--dur-base) ease, box-shadow var(--dur-base) ease; }
+.lift:hover { transform: translateY(-2px); border-color: var(--color-gold-soft-line); box-shadow: var(--shadow-soft); }
 
+/* Buttons and links give a small press response. */
 button:not(:disabled):active, a.press:active { transform: scale(0.985); }
 
-/* A faint film grain gives surfaces a printed, warm texture. It is one fixed,
-   static layer (no animation) and never receives clicks. */
-body::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: 60;
-  pointer-events: none;
-  opacity: 0.045;
-  mix-blend-mode: multiply;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .35  0 0 0 0 .25  0 0 0 0 .1  0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
-}
-:root[data-theme="dark"] body::after { mix-blend-mode: screen; opacity: 0.03; }
+/* Loading placeholder: a calm pulse, no shimmer. */
+.skeleton { border-radius: 0.5rem; background: var(--color-line); animation: skeleton 1.4s ease-in-out infinite; }
 
-/* A thin gold rule used under section titles and on active items. */
-.gold-rule { height: 1px; background: linear-gradient(90deg, var(--color-gold), transparent); opacity: 0.7; }
+/* Modals and menus. */
+[role="dialog"], [role="alertdialog"] { animation: pop-in var(--dur-base) var(--ease-out) both; }
 
-
-/* Children of .stagger fade up one after another (60ms apart). Disabled by reduced motion below. */
-.stagger > * { animation: rise-in 360ms ease-out both; }
-.stagger > :nth-child(2) { animation-delay: 60ms; }
-.stagger > :nth-child(3) { animation-delay: 120ms; }
-.stagger > :nth-child(4) { animation-delay: 180ms; }
-.stagger > :nth-child(n+5) { animation-delay: 240ms; }
+/* A thin rule used under section titles. */
+.gold-rule { height: 1px; background: var(--color-line); }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     scroll-behavior: auto !important;
     animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }

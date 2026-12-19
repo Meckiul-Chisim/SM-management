@@ -15,3 +15,6 @@ Disallow: /login
 Disallow: /signup
 Disallow: /forgot-password
 Disallow: /reset-password
+Disallow: /api/
+
+Sitemap: https://multipublish.vercel.app/sitemap.xml

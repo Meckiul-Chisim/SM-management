@@ -27,12 +27,12 @@ async function renderAt(path) {
 describe('public pages (accounts not configured)', () => {
   it('shows the landing page at the root', async () => {
     await renderAt('/')
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/plan your content/i)
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/your social media workflow, all in one workspace/i)
   })
 
   it('explains the current publishing scope without implying automatic or multi-platform publishing', async () => {
     await renderAt('/')
-    expect(screen.getByRole('heading', { name: /plan your content\. publish on your own terms/i })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: /your social media workflow, all in one workspace/i })).toBeInTheDocument()
     expect(screen.getByText(/does not connect to social accounts, check access or publish content/i)).toBeInTheDocument()
     expect(screen.getByText(/automatic or scheduled publishing/i)).toBeInTheDocument()
   })

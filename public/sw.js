@@ -1,5 +1,5 @@
-const CACHE_NAME = 'multipublish-shell-v2'
-const APP_SHELL = ['/', '/manifest.webmanifest', '/pwa-icon.svg', '/favicon.svg']
+const CACHE_NAME = 'tsoma-shell-v1'
+const APP_SHELL = ['/', '/manifest.webmanifest', '/pwa-icon.svg', '/favicon.svg', '/brand/icon-192.png']
 const API_PREFIXES = ['/api/', '/auth/', '/rest/', '/storage/', '/functions/']
 
 self.addEventListener('install', (event) => {

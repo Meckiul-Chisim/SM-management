@@ -196,7 +196,7 @@ function ContentStudio() {
       <DraftHelper brands={data.brands} onUseDraft={(initial) => setDialog({ initial })} />
 
       <Notice tone="info" className="mb-5">
-        Prepare content here, then copy it to the social platform yourself. MultiPublish does not connect to social accounts, verify access or publish content. Planned dates are reminders only. The starter draft helper uses templates, not AI.
+        Prepare content here, then copy it to the social platform yourself. TSOMA does not connect to social accounts, verify access or publish content. Planned dates are reminders only. The starter draft helper uses templates, not AI.
       </Notice>
 
       <form role="search" onSubmit={(event) => event.preventDefault()} className={`mb-4 grid gap-3 sm:grid-cols-2 ${allTags.length ? 'lg:grid-cols-[1fr_11rem_10rem_10rem_10rem]' : 'lg:grid-cols-[1fr_11rem_10rem_10rem]'}`}>

@@ -5,9 +5,7 @@
   display: grid;
   place-items: center;
   padding: 20px;
-  background: rgba(20, 22, 32, 0.42);
-  backdrop-filter: blur(3px);
-  -webkit-backdrop-filter: blur(3px);
+  background: var(--color-scrim);
 }
 
 .pwa-install-modal {
@@ -17,12 +15,12 @@
   flex-direction: column;
   align-items: center;
   padding: 30px 28px 26px;
-  border: 1px solid var(--border, rgba(30, 30, 28, 0.12));
-  border-radius: 18px;
-  background: var(--surface, #fff);
-  color: var(--text, #171715);
+  border: 1px solid var(--color-line);
+  border-radius: 16px;
+  background: var(--color-panel);
+  color: var(--color-ink);
   text-align: center;
-  box-shadow: 0 22px 70px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 24px 60px -28px rgba(0, 0, 0, 0.45);
   animation: pwa-modal-enter 160ms ease-out;
 }
 
@@ -37,13 +35,13 @@
   border: 0;
   border-radius: 8px;
   background: transparent;
-  color: var(--muted, #77746d);
+  color: var(--color-muted);
   cursor: pointer;
 }
 
 
 .pwa-install-modal__eyebrow {
-  color: var(--muted, #77746d);
+  color: var(--color-muted);
   font-size: 9px;
   font-weight: 750;
   letter-spacing: 0.13em;
@@ -59,7 +57,7 @@
 .pwa-install-modal > p {
   max-width: 270px;
   margin: 8px 0 0;
-  color: var(--muted, #77746d);
+  color: var(--color-muted);
   font-size: 12px;
   line-height: 1.55;
 }
@@ -74,8 +72,8 @@
   padding: 0 18px;
   border: 0;
   border-radius: 10px;
-  background: var(--brand-600, #7052e8);
-  color: #fff;
+  background: var(--color-brand-700);
+  color: var(--color-on-brand);
   font: inherit;
   font-size: 12px;
   font-weight: 650;
@@ -91,12 +89,12 @@
 .pwa-install-modal__help {
   padding: 10px 12px;
   border-radius: 10px;
-  background: var(--canvas, #f7f6fb);
+  background: var(--color-surface);
 }
 
 .pwa-install-modal__close:focus-visible,
 .pwa-install-modal__action:focus-visible {
-  outline: 2px solid var(--accent, #a88a5b);
+  outline: 2px solid var(--color-brand-700);
   outline-offset: 3px;
 }
 
@@ -127,15 +125,15 @@
   flex-direction: column;
   align-items: center;
   padding: 16px 14px;
-  border: 1px solid var(--border, rgba(30, 30, 28, 0.12));
+  border: 1px solid var(--color-line);
   border-radius: 14px;
-  background: var(--canvas, #f7f6fb);
-  color: var(--brand-700, #7052e8);
+  background: var(--color-surface);
+  color: var(--color-brand-700);
 }
 
 .pwa-install-option h3 {
   margin: 6px 0 0;
-  color: var(--text, #171715);
+  color: var(--color-ink);
   font-size: 14px;
   font-weight: 700;
 }
@@ -144,7 +142,7 @@
 
 .pwa-install-option p {
   margin: 10px 0 0;
-  color: var(--muted, #77746d);
+  color: var(--color-muted);
   font-size: 11.5px;
   line-height: 1.5;
 }

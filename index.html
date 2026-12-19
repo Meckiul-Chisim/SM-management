@@ -3,31 +3,58 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Plan social content, organise brand profile references, manage drafts and a planning calendar, and log manual follow-ups. You publish on each platform yourself. MultiPublish does not connect to social accounts or provide live social analytics." />
+    <meta name="description" content="Plan, create, organize and manage your social media presence with TSOMA. Your unified workspace for content planning, publishing workflow, brand management and insights." />
     <meta name="robots" content="index,follow,max-image-preview:large" />
-    <meta name="application-name" content="MultiPublish" />
-    <meta name="apple-mobile-web-app-title" content="MultiPublish" />
+    <meta name="application-name" content="TSOMA" />
+    <meta name="apple-mobile-web-app-title" content="TSOMA" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
-    <meta name="theme-color" content="#f4f2f9" />
+    <meta name="theme-color" content="#f5f3ee" />
+    <link rel="canonical" href="https://multipublish.vercel.app/" />
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="MultiPublish" />
-    <meta property="og:title" content="MultiPublish — Social Media Content Planner" />
-    <meta property="og:description" content="Plan content, organise brands, track manual follow-ups. Calendar dates are planning reminders, not automatic publishing." />
-    <meta name="twitter:card" content="summary" />
-    <meta name="twitter:title" content="MultiPublish — Social Media Content Planner" />
-    <meta name="twitter:description" content="Plan content, organise brands and manage your social media workflow in one focused workspace." />
+    <meta property="og:site_name" content="TSOMA" />
+    <meta property="og:url" content="https://multipublish.vercel.app/" />
+    <meta property="og:title" content="TSOMA – Social Media Management &amp; Content Publishing Workspace" />
+    <meta property="og:description" content="One workspace to plan, create, manage and grow your social presence." />
+    <meta property="og:image" content="https://multipublish.vercel.app/brand/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="TSOMA. Create. Organize. Publish." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="TSOMA – Social Media Management &amp; Content Publishing Workspace" />
+    <meta name="twitter:description" content="One workspace to plan, create, manage and grow your social presence." />
+    <meta name="twitter:image" content="https://multipublish.vercel.app/brand/og-image.png" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/brand/favicon-32.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
-    <link rel="apple-touch-icon" href="/pwa-icon.svg" />
+    <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "SoftwareApplication",
-        "name": "MultiPublish",
-        "applicationCategory": "BusinessApplication",
-        "operatingSystem": "Web",
-        "description": "A social-content workspace for organising brand profiles, drafting posts, planning dates, and tracking manual follow-ups."
+        "@graph": [
+          {
+            "@type": "Organization",
+            "@id": "https://multipublish.vercel.app/#organization",
+            "name": "TSOMA",
+            "url": "https://multipublish.vercel.app/",
+            "logo": "https://multipublish.vercel.app/brand/icon-512.png"
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://multipublish.vercel.app/#website",
+            "name": "TSOMA",
+            "url": "https://multipublish.vercel.app/",
+            "publisher": { "@id": "https://multipublish.vercel.app/#organization" }
+          },
+          {
+            "@type": "SoftwareApplication",
+            "name": "TSOMA",
+            "applicationCategory": "BusinessApplication",
+            "operatingSystem": "Web, Android",
+            "description": "A social media content planning workspace for creators, brands and agencies: brand profiles, drafts, a planning calendar and manual follow-ups. You publish on each platform yourself.",
+            "url": "https://multipublish.vercel.app/"
+          }
+        ]
       }
     </script>
     <script>
@@ -40,14 +67,14 @@
           theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
         }
         document.documentElement.dataset.theme = theme;
-        document.querySelector('meta[name="theme-color"]').setAttribute("content", theme === "dark" ? "#0e0f17" : "#f4f2f9");
+        document.querySelector('meta[name="theme-color"]').setAttribute("content", theme === "dark" ? "#101214" : "#f5f3ee");
       })();
     </script>
-    <title>MultiPublish — Social Media Content Planner</title>
+    <title>TSOMA – Social Media Management &amp; Content Publishing Workspace</title>
   </head>
   <body>
-    <div id="root"><div role="status" aria-label="Loading MultiPublish" style="display:flex;min-height:100vh;align-items:center;justify-content:center"><img src="/favicon.svg" alt="" width="72" height="72" style="border-radius:22px" /></div></div>
-    <noscript>MultiPublish needs JavaScript to run. Please enable it in your browser settings.</noscript>
+    <div id="root"><div role="status" aria-label="Loading TSOMA" style="display:flex;min-height:100vh;align-items:center;justify-content:center"><img src="/favicon.svg" alt="" width="64" height="64" /></div></div>
+    <noscript>TSOMA needs JavaScript to run. Please enable it in your browser settings.</noscript>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

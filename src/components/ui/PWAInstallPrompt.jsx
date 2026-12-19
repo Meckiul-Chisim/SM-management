@@ -82,15 +82,15 @@ function PWAInstallPrompt() {
         >
           <X size={17} aria-hidden="true" />
         </button>
-        <span className="pwa-install-modal__eyebrow">MULTIPUBLISH FOR YOUR DEVICE</span>
-        <h2 id="pwa-install-title">Get MultiPublish</h2>
+        <span className="pwa-install-modal__eyebrow">TSOMA FOR YOUR DEVICE</span>
+        <h2 id="pwa-install-title">Get TSOMA</h2>
         <p id="pwa-install-description">Choose the version that fits the device you are on.</p>
 
         <div className="pwa-install-options">
           <section className="pwa-install-option" aria-labelledby="pwa-option-mobile">
             <Smartphone size={20} aria-hidden="true" />
             <h3 id="pwa-option-mobile">Mobile</h3>
-            <a className="pwa-install-modal__action" href={ANDROID_APK_URL} download="MultiPublish.apk">
+            <a className="pwa-install-modal__action" href={ANDROID_APK_URL} download="TSOMA.apk">
               <Download size={16} aria-hidden="true" />
               Download for Android
             </a>
