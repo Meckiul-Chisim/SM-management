@@ -1,3 +1,4 @@
+import { isInstalledApp } from '../../utils/platform.js'
 import { Command, Download, Search, X } from 'lucide-react'
 import { useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
@@ -26,7 +27,7 @@ function Header({ onQuickActions }) {
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false)
   const [query, setQuery] = useState('')
   const initial = (data.workspaceName || 'M').trim().slice(0, 1).toUpperCase()
-  const installedApp = window.matchMedia('(display-mode: standalone)').matches || Boolean(window.navigator.standalone)
+  const installedApp = isInstalledApp()
 
   function submitSearch(event) {
     event.preventDefault()

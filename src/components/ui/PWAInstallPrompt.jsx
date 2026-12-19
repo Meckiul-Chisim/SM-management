@@ -1,14 +1,27 @@
 import { useEffect, useState } from 'react'
 import { Download, Monitor, Smartphone, X } from 'lucide-react'
 import { ANDROID_APK_URL } from '../../config/downloads.js'
+import { isInstalledApp, isMobileBrowser } from '../../utils/platform.js'
 import './pwa-install-prompt.css'
+
+// The mobile banner stays hidden for a week after it is dismissed.
+const BANNER_KEY = 'tsoma-app-banner-dismissed'
+const BANNER_SNOOZE_MS = 7 * 24 * 60 * 60 * 1000
+
+function bannerSnoozed() {
+  try {
+    const at = Number(window.localStorage.getItem(BANNER_KEY))
+    return Boolean(at) && Date.now() - at < BANNER_SNOOZE_MS
+  } catch {
+    return false
+  }
+}
 
 function PWAInstallPrompt() {
   const [installPrompt, setInstallPrompt] = useState(null)
   const [modalOpen, setModalOpen] = useState(false)
-  const [installed, setInstalled] = useState(
-    window.matchMedia('(display-mode: standalone)').matches || Boolean(window.navigator.standalone),
-  )
+  const [installed, setInstalled] = useState(isInstalledApp)
+  const [bannerVisible, setBannerVisible] = useState(() => isMobileBrowser() && !bannerSnoozed())
 
   useEffect(() => {
     const handleBeforeInstall = (event) => {
@@ -57,7 +70,37 @@ function PWAInstallPrompt() {
     setInstallPrompt(null)
   }
 
-  if (!modalOpen || installed) return null
+  const dismissBanner = () => {
+    setBannerVisible(false)
+    try {
+      window.localStorage.setItem(BANNER_KEY, String(Date.now()))
+    } catch {
+      // Private mode: the banner simply comes back next visit.
+    }
+  }
+
+  const banner =
+    bannerVisible && !installed && !modalOpen ? (
+      <div className="pwa-banner" role="region" aria-label="Get the TSOMA app">
+        <Smartphone size={18} aria-hidden="true" />
+        <span className="pwa-banner__text">Get the TSOMA app</span>
+        <button
+          type="button"
+          className="pwa-banner__action"
+          onClick={() => {
+            setModalOpen(true)
+            dismissBanner()
+          }}
+        >
+          Download
+        </button>
+        <button type="button" className="pwa-banner__close" aria-label="Dismiss" onClick={dismissBanner}>
+          <X size={16} aria-hidden="true" />
+        </button>
+      </div>
+    ) : null
+
+  if (!modalOpen || installed) return banner
 
   return (
     <div
