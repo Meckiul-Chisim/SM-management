@@ -45,7 +45,7 @@
       ]
     },
     {
-      "source": "/(dashboard|brands|properties|content|calendar|engagement|inquiries|insights|roadmap|billing|settings|login|signup|forgot-password|reset-password)",
+      "source": "/(dashboard|brands|properties|content|calendar|engagement|inquiries|insights|leaderboard|roadmap|billing|settings|login|signup|forgot-password|reset-password)",
       "headers": [
         {
           "key": "X-Robots-Tag",

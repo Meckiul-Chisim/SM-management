@@ -91,3 +91,11 @@ npx cap open android
 - Colours and typography live in `src/styles/index.css` (tokens) and `src/styles/tsoma.css` (layout and components). Light and dark themes redefine the same tokens.
 - Public site address: the canonical URL, `sitemap.xml`, `robots.txt`, Open Graph tags and structured data in `index.html` use `https://multipublish.vercel.app`. When the TSOMA domain is ready, replace that address in `index.html`, `public/sitemap.xml` and `public/robots.txt`.
 - Account emails (sign-up, password reset) are edited in the Supabase dashboard; see `docs/email-templates.md`.
+
+## Creator leaderboard
+
+A private list of creators a person follows, ranked by subscribers/followers, views or 30-day growth. It uses public numbers only: no social accounts are connected.
+
+- **YouTube** numbers come from YouTube's public channel statistics. Set `YOUTUBE_API_KEY` (a YouTube Data API v3 key, server-side only) in the hosting environment. Without it the page works but YouTube creators cannot be added. Numbers refresh at most every 6 hours per creator.
+- **Instagram** numbers are typed in by the person and are labelled "not verified". Instagram has no official way to read another account's followers without Meta app review.
+- Data lives in `tracked_creators` and `creator_snapshots` (migration `0008_creator_leaderboard.sql`). Row-level security is on with no policies: only the server can read or write them. Each person can track up to 25 creators.
