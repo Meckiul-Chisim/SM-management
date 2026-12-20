@@ -8,6 +8,10 @@ import { createRest, createStore, getUserFromToken } from './supabase.js'
 export const json = (status, body, headers = {}) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...headers } })
 
+// Answers the browser's permission check before a cross-origin call. The allowed origin and
+// headers are set in vercel.json; the Android app is the only cross-origin caller.
+export const preflight = () => new Response(null, { status: 204 })
+
 export const fail = (status, code, message) => json(status, { error: { code, message } })
 
 export async function readJson(request) {

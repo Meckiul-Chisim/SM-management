@@ -416,3 +416,16 @@ describe('database queries', () => {
     }
   })
 })
+
+describe('cross-origin access for the Android app', () => {
+  it('allows only the app origin on the api, and answers the permission check', async () => {
+    const { readFileSync } = await import('node:fs')
+    const config = JSON.parse(readFileSync(new URL('../vercel.json', import.meta.url), 'utf8'))
+    const api = config.headers.find((entry) => entry.source === '/api/(.*)')
+    const header = (key) => api.headers.find((h) => h.key === key)?.value
+    expect(header('Access-Control-Allow-Origin')).toBe('https://localhost')
+    expect(header('Access-Control-Allow-Headers')).toContain('Authorization')
+    const { OPTIONS } = await import('./subscription.js')
+    expect((await OPTIONS()).status).toBe(204)
+  })
+})

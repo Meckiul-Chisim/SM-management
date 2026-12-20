@@ -1,6 +1,7 @@
 import { handleChangePlan } from './_lib/handlers.js'
-import { fail, serve } from './_lib/runtime.js'
+import { fail, preflight, serve } from './_lib/runtime.js'
 
 // POST /api/change-plan  { plan, interval }
 export const POST = (request) => serve(request, handleChangePlan)
 export const GET = () => fail(405, 'method_not_allowed', 'Use POST.')
+export const OPTIONS = preflight
