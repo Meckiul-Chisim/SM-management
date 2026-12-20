@@ -5,7 +5,8 @@ import '@fontsource-variable/bricolage-grotesque'
 import '@fontsource-variable/instrument-sans'
 import App from './app/App.jsx'
 import './styles/index.css'
-import './styles/tsoma.css'
+import './styles/luxury-house.css'
+import './styles/brand.css'
 
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => {

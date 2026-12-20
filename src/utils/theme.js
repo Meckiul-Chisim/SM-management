@@ -10,7 +10,7 @@
 export const THEME_STORAGE_KEY = 'haven-theme'
 
 // Browser UI colour on phones (the address bar), per theme.
-const THEME_COLOURS = { light: '#f5f3ee', dark: '#101214' }
+const THEME_COLOURS = { light: '#f4f2f9', dark: '#0e0f17' }
 
 // The theme the person chose, or null if they have not chosen one yet.
 export function getStoredTheme() {

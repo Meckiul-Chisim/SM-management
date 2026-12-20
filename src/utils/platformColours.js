@@ -10,4 +10,4 @@ export const PLATFORM_COLOURS = {
   Pinterest: '#e60023',
 }
 
-export const platformColour = (platform) => PLATFORM_COLOURS[platform] || '#2f7a5b'
+export const platformColour = (platform) => PLATFORM_COLOURS[platform] || '#7057e8'

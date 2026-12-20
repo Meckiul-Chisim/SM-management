@@ -62,9 +62,17 @@ function AppLayout() {
   return (
     <div className="haven-app min-h-screen bg-canvas text-ink">
       <a className="haven-skip-link" href="#main-content">Skip to content</a>
+      {/*
+        A soft animated gradient sits behind the workspace and adapts to the active theme.
+      */}
+      <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
+        <div className="mp-animated-gradient absolute inset-0" />
+        {/* A soft veil keeps text comfortable to read over moving light. */}
+        <div className="haven-veil absolute inset-0" />
+      </div>
       {paletteOpen && <CommandPalette onClose={() => setPaletteOpen(false)} />}
       <Sidebar />
-      <div className="relative z-1 min-h-screen min-w-0 pt-[4.1rem] md:pt-[4.25rem] md:pl-70">
+      <div className="relative z-1 min-h-screen min-w-0 pt-[4.1rem] md:pt-24 md:pl-70">
         <Header
           onQuickActions={() => setPaletteOpen(true)}
         />

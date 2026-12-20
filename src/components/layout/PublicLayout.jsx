@@ -11,8 +11,12 @@ function PublicLayout() {
 
   return (
     <div className="haven-app relative min-h-screen bg-canvas text-ink">
+      <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
+        <div className="mp-animated-gradient absolute inset-0" />
+        <div className="haven-veil absolute inset-0" />
+      </div>
       <div className="relative z-1 flex min-h-screen flex-col">
-        <header className="sticky top-0 z-30 w-full border-b border-line bg-canvas">
+        <header className="sticky top-0 z-30 w-full border-b border-line bg-canvas/90 backdrop-blur-xl">
           <div className="mx-auto flex w-full max-w-6xl items-center gap-2 px-4 py-4 sm:px-6">
             <Link to="/" aria-label="TSOMA home"><Wordmark compactOnPhones /></Link>
             <nav aria-label="Site" className="ml-auto flex items-center gap-1">
