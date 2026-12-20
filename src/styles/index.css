@@ -10,45 +10,44 @@
   Naming is by role, not by colour:
     canvas / surface / panel   page, quiet fills, raised surfaces
     ink / muted / faint        text, from strongest to weakest
-    brand-*                    the sage accent used for actions and selection
+    brand-*                    the graphite and champagne used for actions and selection
     on-brand                   text that sits on a brand-700 fill
 */
 @theme {
-  --color-canvas: #f5f3ee;
-  --color-surface: #f0ede6;
-  --color-panel: #fdfcf9;
+  --color-canvas: #f6f7fb;
+  --color-surface: #fbfbfe;
+  --color-panel: #ffffff;
   --color-panel-raised: #ffffff;
-  --color-line: #e2ded3;
-  --color-ink: #17191c;
-  --color-muted: #5f646b;
-  --color-faint: #686c72;
+  --color-line: #e8e9f1;
+  --color-ink: #171827;
+  --color-muted: #6d7083;
+  --color-faint: #6a6d80;
 
-  /* Sage / emerald accent. brand-700 is the action colour (5:1 on white). */
-  --color-brand-50: #e6efe9;
-  --color-brand-100: #d2e4d9;
-  --color-brand-700: #2f7a5b;
-  --color-brand-800: #256148;
-  --color-brand-900: #1b4a37;
+  --color-brand-50: #f0edff;
+  --color-brand-100: #e4dfff;
+  --color-brand-700: #7057e8;
+  --color-brand-800: #5b43d1;
+  --color-brand-900: #4933b8;
   --color-on-brand: #ffffff;
 
-  --color-info-bg: #e8eef3;
-  --color-info: #3d5f7a;
-  --color-success-bg: #e4efe8;
-  --color-success: #2c6f52;
-  --color-warning-bg: #f6ecd8;
-  --color-warning: #8a5d12;
-  --color-danger-bg: #f6e4e1;
-  --color-danger: #a8403a;
-  --color-gold: #2f7a5b;
-  --color-gold-ink: #256148;
-  --color-gold-soft: #e6efe9;
-  --color-gold-soft-line: #cfe0d6;
-  --color-scrim: rgb(14 16 18 / 0.55);
-  --color-glass: #fdfcf9;
-  --color-glass-line: #e2ded3;
-  --shadow-soft: 0 1px 2px rgb(23 25 28 / 0.05), 0 8px 24px -16px rgb(23 25 28 / 0.14);
-  --glass-highlight: transparent;
-  --glass-shadow: rgb(23 25 28 / 0.08);
+  --color-info-bg: #edf1ff;
+  --color-info: #4b5eb5;
+  --color-success-bg: #e3f7f1;
+  --color-success: #087e62;
+  --color-warning-bg: #fff4df;
+  --color-warning: #95600c;
+  --color-danger-bg: #ffeded;
+  --color-danger: #b83c4a;
+  --color-gold: #7057e8;
+  --color-gold-ink: #5b43d1;
+  --color-gold-soft: #f0edff;
+  --color-gold-soft-line: #d9d2ff;
+  --color-scrim: rgb(8 9 18 / 0.58);
+  --color-glass: rgb(255 255 255 / 0.78);
+  --color-glass-line: rgb(255 255 255 / 0.9);
+  --shadow-soft: 0 12px 34px -24px rgb(28 27 58 / 0.22);
+  --glass-highlight: rgb(255 255 255 / 0.9);
+  --glass-shadow: rgb(24 24 48 / 0.12);
 
   --font-sans: "Instrument Sans Variable", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Bricolage Grotesque Variable", "Instrument Sans Variable", ui-sans-serif, system-ui, sans-serif;
@@ -57,40 +56,40 @@
 :root[data-theme="dark"] {
   color-scheme: dark;
 
-  --color-canvas: #101214;
-  --color-surface: #1a1d20;
-  --color-panel: #151819;
-  --color-panel-raised: #1e2226;
-  --color-line: #2b3035;
-  --color-ink: #eceae4;
-  --color-muted: #a1a6a3;
-  --color-faint: #8a8f90;
+  --color-canvas: #10111a;
+  --color-surface: #1c1f2d;
+  --color-panel: #171925;
+  --color-panel-raised: #202333;
+  --color-line: #2a2d3c;
+  --color-ink: #f3f4fb;
+  --color-muted: #a2a5b8;
+  --color-faint: #8a8ea4;
 
-  --color-brand-50: rgba(124, 196, 160, .12);
-  --color-brand-100: rgba(124, 196, 160, .2);
-  --color-brand-700: #7cc4a0;
-  --color-brand-800: #93d1b2;
-  --color-brand-900: #b3e1ca;
-  --color-on-brand: #0c1611;
+  --color-brand-50: rgba(132, 111, 255, .14);
+  --color-brand-100: rgba(163, 148, 255, .2);
+  --color-brand-700: #a394ff;
+  --color-brand-800: #b6aaff;
+  --color-brand-900: #d0c8ff;
+  --color-on-brand: #ffffff;
 
-  --color-info-bg: rgba(120, 165, 205, .12);
-  --color-info: #a9c4dc;
-  --color-success-bg: rgba(124, 196, 160, .12);
-  --color-success: #8fd1ae;
-  --color-warning-bg: rgba(224, 170, 80, .12);
-  --color-warning: #e6c071;
-  --color-danger-bg: rgba(230, 120, 110, .12);
-  --color-danger: #f0a39b;
-  --color-gold: #7cc4a0;
-  --color-gold-ink: #93d1b2;
-  --color-gold-soft: rgba(124, 196, 160, .12);
-  --color-gold-soft-line: rgba(124, 196, 160, .22);
-  --color-scrim: rgb(0 0 0 / 0.62);
-  --color-glass: #151819;
-  --color-glass-line: #2b3035;
-  --shadow-soft: 0 1px 2px rgb(0 0 0 / 0.3), 0 12px 28px -18px rgb(0 0 0 / 0.6);
-  --glass-highlight: transparent;
-  --glass-shadow: rgb(0 0 0 / 0.4);
+  --color-info-bg: rgba(108, 130, 255, .13);
+  --color-info: #b5c1ff;
+  --color-success-bg: rgba(48, 190, 151, .13);
+  --color-success: #70dfbf;
+  --color-warning-bg: rgba(234, 174, 73, .13);
+  --color-warning: #f2c675;
+  --color-danger-bg: rgba(239, 104, 120, .13);
+  --color-danger: #ff9eaa;
+  --color-gold: #a394ff;
+  --color-gold-ink: #c8bfff;
+  --color-gold-soft: rgba(132, 111, 255, .14);
+  --color-gold-soft-line: rgba(163, 148, 255, .22);
+  --color-scrim: rgb(0 0 0 / 0.65);
+  --color-glass: rgba(23, 25, 37, .88);
+  --color-glass-line: rgba(255, 255, 255, .06);
+  --shadow-soft: 0 18px 44px -26px rgba(0, 0, 0, .62);
+  --glass-highlight: rgba(255, 255, 255, .045);
+  --glass-shadow: rgba(0, 0, 0, .5);
 }
 
 :root {
@@ -197,11 +196,21 @@ button { font: inherit; }
   .notice-success { border-color: transparent; background: var(--color-success-bg); color: var(--color-success); }
   .notice-danger { border-color: transparent; background: var(--color-danger-bg); color: var(--color-danger); }
 
-  /* Raised surface used by toasts: a solid panel with a hairline border and one soft shadow. */
+  /*
+    Frosted glass surface: translucent panel, blur, a 1px light inner edge and one soft
+    shadow. Falls back to a solid panel when the browser has no backdrop-filter.
+  */
   .glass {
     border: 1px solid var(--color-line);
     background: var(--color-panel);
-    box-shadow: var(--shadow-soft);
+    box-shadow: var(--shadow-soft), inset 0 1px 0 var(--color-glass-line);
+  }
+  @supports (backdrop-filter: blur(1px)) {
+    .glass {
+      background: var(--color-glass);
+      -webkit-backdrop-filter: blur(18px) saturate(1.15);
+      backdrop-filter: blur(18px) saturate(1.15);
+    }
   }
 
   .eyebrow {

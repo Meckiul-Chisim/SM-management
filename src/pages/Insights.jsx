@@ -14,10 +14,10 @@ import { countBy, countByStatus, longestGap, overduePlans, upcomingLoad } from '
 
 // Bar colours come from theme tokens, so they follow light and dark.
 const STATUS_COLOURS = {
-  Draft: '#b5822a',
-  Ready: '#3d8b6a',
-  Planned: '#4a7ba0',
-  Published: '#5a6168',
+  Draft: '#e0a800',
+  Ready: '#1da851',
+  Planned: '#1877f2',
+  Published: '#e11d1d',
 }
 
 // A horizontal bar list. The number sits in text next to each bar, so the chart

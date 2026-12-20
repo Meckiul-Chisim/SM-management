@@ -1,0 +1,14 @@
+/* TSOMA brand lockup and a few layout guards. Loaded after luxury-house.css. */
+
+/* The symbol, the TSOMA name and an optional caption line, aligned as one block. */
+.mp-wordmark { display: flex; align-items: center; gap: .7rem; min-width: 0; }
+.mp-wordmark__text { display: flex; min-width: 0; flex-direction: column; gap: .3rem; }
+.mp-wordmark__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--mp-text); font-family: var(--font-display); font-size: 1.1rem; font-weight: 700; letter-spacing: .16em; line-height: 1; }
+.mp-wordmark__caption { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--mp-muted); font-size: .6rem; font-weight: 650; letter-spacing: .13em; text-transform: uppercase; line-height: 1; }
+
+/* The static symbol keeps a soft edge against dark surfaces. */
+.haven-logo { border-radius: 11px; }
+
+/* Floating banners are not full-page layers, so they are exempt from the page-height rule. */
+#root > .pwa-banner,
+#root > .update-banner { min-height: 0; }

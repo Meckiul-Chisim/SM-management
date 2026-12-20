@@ -88,7 +88,7 @@ npx cap open android
 
 - Product name: **TSOMA**. It is a constant (`PRODUCT_NAME` in `src/app/navigation.js`), not a setting, so users cannot rename it. Internal identifiers keep their old values so existing data and installs keep working (the browser storage keys, the Android app id `com.multipublish.app`, the npm package name, the `multipublish:open-install` event).
 - Logo and icons: `public/brand/` (symbol, light and dark logos, PWA icons, maskable icon, social image `og-image.png`). `public/favicon.svg` and `public/pwa-icon.svg` are the favicon and install icon.
-- Colours and typography live in `src/styles/index.css` (tokens) and `src/styles/tsoma.css` (layout and components). Light and dark themes redefine the same tokens.
+- Colours and typography live in `src/styles/index.css` (tokens) and `src/styles/luxury-house.css` (layout and components) and `src/styles/brand.css` (brand lockup). Light and dark themes redefine the same tokens.
 - Public site address: the canonical URL, `sitemap.xml`, `robots.txt`, Open Graph tags and structured data in `index.html` use `https://multipublish.vercel.app`. When the TSOMA domain is ready, replace that address in `index.html`, `public/sitemap.xml` and `public/robots.txt`.
 - Account emails (sign-up, password reset) are edited in the Supabase dashboard; see `docs/email-templates.md`.
 
