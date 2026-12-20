@@ -1,4 +1,4 @@
-const CACHE_NAME = 'tsoma-shell-v1'
+const CACHE_NAME = 'tsoma-shell-v2'
 const APP_SHELL = ['/', '/manifest.webmanifest', '/pwa-icon.svg', '/favicon.svg', '/brand/icon-192.png']
 const API_PREFIXES = ['/api/', '/auth/', '/rest/', '/storage/', '/functions/']
 
@@ -44,9 +44,11 @@ self.addEventListener('fetch', (event) => {
 
   event.respondWith(
     caches.match(request).then(async (cached) => {
-      if (cached) return cached
+      // A build file must never be an HTML page (that is the app shell answering for a missing file).
+      const isHtml = (res) => (res.headers.get('content-type') || '').includes('text/html')
+      if (cached && !isHtml(cached)) return cached
       const response = await fetch(request)
-      if (response.ok && response.type === 'basic') {
+      if (response.ok && response.type === 'basic' && !isHtml(response)) {
         const cache = await caches.open(CACHE_NAME)
         cache.put(request, response.clone())
       }
