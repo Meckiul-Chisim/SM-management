@@ -1,6 +1,12 @@
 // Calls to this app's own server endpoints (the files in /api). Every call sends the
 // signed-in person's token; the server checks it and decides what that person may do.
 
+import { SITE_URL } from '../config/downloads.js'
+import { isNativeApp } from '../utils/platform.js'
+
+// The Android app carries its own copy of the pages, so its calls must go to the live site.
+const apiUrl = (path) => (isNativeApp() ? `${SITE_URL}${path}` : path)
+
 export class ApiError extends Error {
   constructor(message, code, status) {
     super(message)
@@ -12,7 +18,7 @@ export class ApiError extends Error {
 export async function call(path, token, { method = 'GET', body } = {}) {
   let response
   try {
-    response = await fetch(path, {
+    response = await fetch(apiUrl(path), {
       method,
       headers: { Authorization: `Bearer ${token}`, ...(body ? { 'Content-Type': 'application/json' } : {}) },
       body: body ? JSON.stringify(body) : undefined,

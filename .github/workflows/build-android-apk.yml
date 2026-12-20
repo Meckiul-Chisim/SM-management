@@ -43,7 +43,13 @@ jobs:
       - name: Install dependencies
         run: npm install --no-audit --no-fund
 
+      # The app needs the same public Supabase settings as the website, or it shows
+      # "accounts and billing are not set up". Both values are public by design (the URL and
+      # the publishable key are visible in the website's code); the secret keys are never used here.
       - name: Build web app
+        env:
+          VITE_SUPABASE_URL: https://hwuafqqmdxokzodqhfgn.supabase.co
+          VITE_SUPABASE_ANON_KEY: sb_publishable_0tp3wcW_R-2M0rXeH9qxhg_5ETO3WW8
         run: npm run build
 
       - name: Generate Android project
