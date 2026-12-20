@@ -5,6 +5,7 @@ import { ToastProvider } from '../context/ToastProvider.jsx'
 import { AuthProvider } from '../context/AuthProvider.jsx'
 import { BillingProvider } from '../context/BillingProvider.jsx'
 import { WorkspaceProvider } from '../context/WorkspaceProvider.jsx'
+import UpdateBanner from '../components/ui/UpdateBanner.jsx'
 import PWAInstallPrompt from '../components/ui/PWAInstallPrompt.jsx'
 
 function App() {
@@ -16,6 +17,7 @@ function App() {
             <Fragment>
               <RouterProvider router={router} />
               <PWAInstallPrompt />
+              <UpdateBanner />
             </Fragment>
           </ToastProvider>
         </WorkspaceProvider>
