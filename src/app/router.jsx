@@ -46,6 +46,7 @@ export const routes = [
       { path: 'calendar', ...lazyPage(() => import('../pages/MarketingCalendar.jsx')) },
       { path: 'engagement', ...lazyPage(() => import('../pages/Engagement.jsx')) },
       { path: 'inquiries', ...lazyPage(() => import('../pages/Engagement.jsx')) },
+      { path: 'leaderboard', ...lazyPage(() => import('../pages/Leaderboard.jsx')) },
       { path: 'insights', ...lazyPage(() => import('../pages/Insights.jsx')) },
       { path: 'roadmap', ...lazyPage(() => import('../pages/Roadmap.jsx')) },
       { path: 'billing', ...lazyPage(() => import('../pages/Billing.jsx')) },

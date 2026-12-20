@@ -18,7 +18,7 @@ function Roadmap() {
     <>
       <PageHeader title="Roadmap" description="A transparent view of product improvements being considered for TSOMA." />
       <Notice tone="info" className="mb-6">
-        TSOMA is a content planning and organisation workspace. Social handles are reference notes only. Account connections, access checks, inbox syncing, social analytics and publishing integrations are outside the product scope.
+        TSOMA is a content planning and organisation workspace. Social handles are reference notes only. Account connections, access checks, inbox syncing, analytics for your own accounts and publishing integrations are outside the product scope. The creator leaderboard uses public numbers only.
       </Notice>
       <ul className="stagger grid gap-4 sm:grid-cols-2">
         {ITEMS.map(({ icon: Icon, title, needs }) => (
