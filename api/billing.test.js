@@ -429,3 +429,14 @@ describe('cross-origin access for the Android app', () => {
     expect((await OPTIONS()).status).toBe(204)
   })
 })
+
+describe('missing build files', () => {
+  it('are a real 404, not the app page, and the service worker never keeps HTML for them', async () => {
+    const { readFileSync } = await import('node:fs')
+    const config = JSON.parse(readFileSync(new URL('../vercel.json', import.meta.url), 'utf8'))
+    expect(config.rewrites[0].source).toContain('assets/')
+    const sw = readFileSync(new URL('../public/sw.js', import.meta.url), 'utf8')
+    expect(sw).toContain('text/html')
+    expect(sw).not.toContain("tsoma-shell-v1'")
+  })
+})

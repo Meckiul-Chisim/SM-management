@@ -7,6 +7,9 @@ import App from './app/App.jsx'
 import './styles/index.css'
 import './styles/luxury-house.css'
 import './styles/brand.css'
+import { installStaleChunkRecovery } from './utils/staleChunks.js'
+
+installStaleChunkRecovery()
 
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => {
