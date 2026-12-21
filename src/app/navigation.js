@@ -8,6 +8,7 @@ import {
   Settings2,
   Trophy,
   Sparkles,
+  Users,
   UsersRound,
 } from 'lucide-react'
 
@@ -22,6 +23,7 @@ export const navigationItems = [
   { label: 'Planning calendar', to: '/calendar', icon: CalendarDays },
   { label: 'Manual follow-ups', to: '/engagement', icon: MessageSquareText },
   { label: 'Leaderboard', to: '/leaderboard', icon: Trophy },
+  { label: 'Team', to: '/team', icon: Users },
   { label: 'Planning insights', to: '/insights', icon: BarChart3 },
   { label: 'Roadmap', to: '/roadmap', icon: Compass, secondary: true },
   { label: 'Billing', to: '/billing', icon: CreditCard, secondary: true },

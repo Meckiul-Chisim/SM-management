@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react'
 import { STORAGE_KEY } from '../data/constants.js'
 import { createSampleWorkspace } from '../data/sampleData.js'
-import { createRemoteWorkspace, fetchRemoteWorkspace, saveRemoteWorkspace } from '../data/remoteWorkspace.js'
+import { createRemoteWorkspace, fetchRemoteWorkspace, saveRemoteWorkspace, teamScope } from '../data/remoteWorkspace.js'
 import { getBrowserStorage, loadWorkspace, saveWorkspace } from '../data/storage.js'
 import { workspaceReducer } from '../data/workspaceReducer.js'
 import { createEmptyWorkspace, normalizeWorkspace } from '../data/workspaceSchema.js'
 import { useAuth } from '../hooks/useAuth.js'
+import { useTeams } from '../hooks/useTeams.js'
 import { getSupabase } from '../services/supabase.js'
 import { getMediaFile, saveMediaFile } from '../services/mediaStore.js'
 import { downloadRemoteFile } from '../services/remoteMedia.js'
@@ -20,6 +21,12 @@ import { WorkspaceContext } from './workspaceContext.js'
 export function WorkspaceProvider({ children }) {
   const { configured: remote, user, loading: authLoading } = useAuth()
   const userId = user?.id || ''
+  // A person can open their personal workspace or a team's shared one. Viewers can read a team
+  // workspace but not change it (the database refuses their saves too).
+  const { settled: teamsSettled, activeTeam } = useTeams()
+  const teamId = activeTeam?.id || ''
+  const readOnly = Boolean(teamId) && activeTeam.role === 'viewer'
+  const scope = teamId ? teamScope(teamId) : userId
   const [initial] = useState(() => (remote ? { data: createEmptyWorkspace(), notice: null } : loadWorkspace()))
   const [data, dispatch] = useReducer(workspaceReducer, initial.data)
   const [notice, setNotice] = useState(initial.notice)
@@ -50,14 +57,17 @@ export function WorkspaceProvider({ children }) {
       setStatus(authLoading ? 'loading' : 'ready')
       return undefined
     }
-    let cancelled = false
     setStatus('loading')
+    // Wait until the person's teams are known, so the right workspace opens the first time.
+    if (!teamsSettled) return undefined
+    let cancelled = false
 
     async function load() {
       try {
         const client = await getSupabase()
-        let row = await fetchRemoteWorkspace(client, userId)
+        let row = await fetchRemoteWorkspace(client, scope)
         let message = ''
+        if (!row && teamId) throw new Error('This team workspace could not be found.')
         if (!row) {
           // First sign-in. If this browser already holds a workspace the person built, bring
           // their own records along; the sample records are left behind.
@@ -96,7 +106,8 @@ export function WorkspaceProvider({ children }) {
         }
         // Also repair already-existing account workspaces. Earlier account imports could
         // copy post metadata without moving the actual IndexedDB Blob into cloud storage.
-        for (const post of row.data?.posts || []) {
+        // (Personal workspaces only: a team's files are not in this browser.)
+        for (const post of teamId ? [] : row.data?.posts || []) {
           const media = post.media
           if (!media?.id) continue
           try {
@@ -124,18 +135,18 @@ export function WorkspaceProvider({ children }) {
     }
     load()
     return () => { cancelled = true }
-  }, [remote, userId, authLoading])
+  }, [remote, userId, authLoading, teamsSettled, teamId]) // eslint-disable-line react-hooks/exhaustive-deps -- scope is derived from userId and teamId
 
   // ---- Account mode: save changes shortly after they happen ---------------------------
   useEffect(() => {
-    if (!remote || status !== 'ready' || !userId || data === synced.current || synced.current === null) return undefined
+    if (!remote || status !== 'ready' || !userId || readOnly || data === synced.current || synced.current === null) return undefined
     const timer = setTimeout(async () => {
       try {
         const client = await getSupabase()
-        const result = await saveRemoteWorkspace(client, userId, data, revision.current)
+        const result = await saveRemoteWorkspace(client, scope, data, revision.current)
         if (result.conflict) {
           // Another device saved first. Take its version rather than overwrite it.
-          const latest = await fetchRemoteWorkspace(client, userId)
+          const latest = await fetchRemoteWorkspace(client, scope)
           const { data: next } = normalizeWorkspace(latest.data, { now: new Date() })
           revision.current = latest.revision
           synced.current = next
@@ -147,17 +158,36 @@ export function WorkspaceProvider({ children }) {
         synced.current = data
         setSaveFailed(false)
       } catch (failure) {
+        if (/approval_forbidden/.test(failure?.message || '')) {
+          try {
+            const client = await getSupabase()
+            const latest = await fetchRemoteWorkspace(client, scope)
+            const { data: next } = normalizeWorkspace(latest.data, { now: new Date() })
+            revision.current = latest.revision
+            synced.current = next
+            dispatch({ type: 'workspace/replace', data: next })
+            setNotice({ tone: 'warning', message: 'Only an approver or the team owner can approve a post or request changes, so that change was not saved.' })
+            return
+          } catch {
+            // Fall through to the generic save warning.
+          }
+        }
         if (/plan_limit/.test(failure?.message || '')) {
           // The database refused a change that goes over the plan. Show what is really saved
           // instead of leaving an unsaved over-limit change on screen.
           try {
             const client = await getSupabase()
-            const latest = await fetchRemoteWorkspace(client, userId)
+            const latest = await fetchRemoteWorkspace(client, scope)
             const { data: next } = normalizeWorkspace(latest.data, { now: new Date() })
             revision.current = latest.revision
             synced.current = next
             dispatch({ type: 'workspace/replace', data: next })
-            setNotice({ tone: 'warning', message: 'That change goes over your plan’s limit, so it was not saved. Open Billing to see your plan and upgrade.' })
+            setNotice({
+              tone: 'warning',
+              message: teamId
+                ? 'That change goes over the team owner’s plan limit, so it was not saved.'
+                : 'That change goes over your plan’s limit, so it was not saved. Open Billing to see your plan and upgrade.',
+            })
             return
           } catch {
             // Fall through to the generic save warning.
@@ -167,7 +197,7 @@ export function WorkspaceProvider({ children }) {
       }
     }, 700)
     return () => clearTimeout(timer)
-  }, [remote, status, userId, data])
+  }, [remote, status, userId, data, readOnly]) // eslint-disable-line react-hooks/exhaustive-deps -- scope is derived from userId and teamId
 
   // Another tab changed the workspace: adopt its version instead of overwriting it later.
   useEffect(() => {
@@ -182,35 +212,46 @@ export function WorkspaceProvider({ children }) {
     return () => window.removeEventListener('storage', onStorage)
   }, [remote])
 
+  // A viewer's edits are ignored, with a short explanation, instead of piling up unsaved.
+  const readOnlyRef = useRef(false)
+  readOnlyRef.current = readOnly
+  const guarded = useCallback((action) => {
+    if (readOnlyRef.current) {
+      setNotice({ tone: 'info', message: 'You have view-only access to this team workspace, so changes are not saved. Ask the owner for the editor role.' })
+      return
+    }
+    dispatch(action)
+  }, [])
+
   const actions = useMemo(() => ({
-    renameWorkspace: (name) => dispatch({ type: 'workspace/rename', name }),
-    replaceWorkspace: (next) => dispatch({ type: 'workspace/replace', data: next }),
-    clearWorkspace: () => dispatch({ type: 'workspace/clear' }),
-    removeSampleData: () => dispatch({ type: 'workspace/removeSample' }),
-    addSampleData: () => dispatch({ type: 'workspace/addSample', sample: createSampleWorkspace() }),
+    renameWorkspace: (name) => guarded({ type: 'workspace/rename', name }),
+    replaceWorkspace: (next) => guarded({ type: 'workspace/replace', data: next }),
+    clearWorkspace: () => guarded({ type: 'workspace/clear' }),
+    removeSampleData: () => guarded({ type: 'workspace/removeSample' }),
+    addSampleData: () => guarded({ type: 'workspace/addSample', sample: createSampleWorkspace() }),
 
     addBrand(values) {
       const id = createId()
-      dispatch({ type: 'brand/add', brand: { ...values, id, createdAt: new Date().toISOString(), isSample: false } })
+      guarded({ type: 'brand/add', brand: { ...values, id, createdAt: new Date().toISOString(), isSample: false } })
       return id
     },
-    updateBrand: (id, changes) => dispatch({ type: 'brand/update', id, changes }),
-    deleteBrand: (id, { removeRecords = false } = {}) => dispatch({ type: 'brand/delete', id, removeRecords }),
+    updateBrand: (id, changes) => guarded({ type: 'brand/update', id, changes }),
+    deleteBrand: (id, { removeRecords = false } = {}) => guarded({ type: 'brand/delete', id, removeRecords }),
 
     addPost(values) {
       const id = createId()
       const now = new Date().toISOString()
-      dispatch({ type: 'post/add', post: { ...values, id, createdAt: now, updatedAt: now, isSample: false } })
+      guarded({ type: 'post/add', post: { ...values, id, createdAt: now, updatedAt: now, isSample: false } })
       return id
     },
-    updatePost: (id, changes) => dispatch({ type: 'post/update', id, changes, updatedAt: new Date().toISOString() }),
-    deletePost: (id) => dispatch({ type: 'post/delete', id }),
+    updatePost: (id, changes) => guarded({ type: 'post/update', id, changes, updatedAt: new Date().toISOString() }),
+    deletePost: (id) => guarded({ type: 'post/delete', id }),
     // Puts back a record that was just deleted (the Undo button), with its original id.
-    restorePost: (post) => dispatch({ type: 'post/add', post }),
+    restorePost: (post) => guarded({ type: 'post/add', post }),
     duplicatePost(post) {
       const id = createId()
       const now = new Date().toISOString()
-      dispatch({
+      guarded({
         type: 'post/add',
         // A copy never shares the original's attached file or a legacy video link.
         post: { ...post, id, title: `${post.title} (copy)`, status: 'Draft', scheduledAt: '', media: undefined, youtube: undefined, createdAt: now, updatedAt: now, isSample: false },
@@ -220,36 +261,36 @@ export function WorkspaceProvider({ children }) {
 
     addInteraction(values) {
       const id = createId()
-      dispatch({ type: 'interaction/add', interaction: { ...values, id, createdAt: new Date().toISOString(), isSample: false } })
+      guarded({ type: 'interaction/add', interaction: { ...values, id, createdAt: new Date().toISOString(), isSample: false } })
       return id
     },
-    updateInteraction: (id, changes) => dispatch({ type: 'interaction/update', id, changes }),
-    deleteInteraction: (id) => dispatch({ type: 'interaction/delete', id }),
-    restoreInteraction: (interaction) => dispatch({ type: 'interaction/add', interaction }),
+    updateInteraction: (id, changes) => guarded({ type: 'interaction/update', id, changes }),
+    deleteInteraction: (id) => guarded({ type: 'interaction/delete', id }),
+    restoreInteraction: (interaction) => guarded({ type: 'interaction/add', interaction }),
 
     addIdea(values) {
       const id = createId()
-      dispatch({ type: 'idea/add', idea: { ...values, id, createdAt: new Date().toISOString() } })
+      guarded({ type: 'idea/add', idea: { ...values, id, createdAt: new Date().toISOString() } })
       return id
     },
     // Also used by Undo, which passes the original idea back with its id.
-    restoreIdea: (idea) => dispatch({ type: 'idea/add', idea }),
-    deleteIdea: (id) => dispatch({ type: 'idea/delete', id }),
+    restoreIdea: (idea) => guarded({ type: 'idea/add', idea }),
+    deleteIdea: (id) => guarded({ type: 'idea/delete', id }),
 
     addSnippet(values) {
       const id = createId()
-      dispatch({ type: 'snippet/add', snippet: { ...values, id, createdAt: new Date().toISOString() } })
+      guarded({ type: 'snippet/add', snippet: { ...values, id, createdAt: new Date().toISOString() } })
       return id
     },
-    restoreSnippet: (snippet) => dispatch({ type: 'snippet/add', snippet }),
-    deleteSnippet: (id) => dispatch({ type: 'snippet/delete', id }),
-  }), [])
+    restoreSnippet: (snippet) => guarded({ type: 'snippet/add', snippet }),
+    deleteSnippet: (id) => guarded({ type: 'snippet/delete', id }),
+  }), [guarded])
 
   const dismissNotice = useCallback(() => setNotice(null), [])
 
   const value = useMemo(
-    () => ({ data, notice, dismissNotice, saveFailed, status, loadError, remote, ...actions }),
-    [data, notice, dismissNotice, saveFailed, status, loadError, remote, actions],
+    () => ({ data, notice, dismissNotice, saveFailed, status, loadError, remote, readOnly, teamId, ...actions }),
+    [data, notice, dismissNotice, saveFailed, status, loadError, remote, readOnly, teamId, actions],
   )
 
   return <WorkspaceContext.Provider value={value}>{children}</WorkspaceContext.Provider>

@@ -16,6 +16,7 @@ const pageNames = {
   '/inquiries': 'Manual follow-ups',
   '/insights': 'Planning insights',
   '/leaderboard': 'Leaderboard',
+  '/team': 'Team',
   '/roadmap': 'Roadmap',
   '/billing': 'Billing',
   '/settings': 'Settings',

@@ -8,6 +8,8 @@ Disallow: /calendar
 Disallow: /engagement
 Disallow: /inquiries
 Disallow: /insights
+Disallow: /team
+Disallow: /join/
 Disallow: /roadmap
 Disallow: /billing
 Disallow: /settings

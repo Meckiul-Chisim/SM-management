@@ -1,6 +1,7 @@
 import { NavLink, useLocation } from 'react-router-dom'
 import { CalendarDays, Grid2X2, Home, MessageSquareText, Plus, X } from 'lucide-react'
 import { navigationItems } from '../../app/navigation.js'
+import WorkspaceSwitcher from './WorkspaceSwitcher.jsx'
 
 const primaryItems = [
   { label: 'Home', to: '/dashboard', icon: Home },
@@ -37,6 +38,7 @@ function MobileNavigation({ open, onToggle, onNavigate }) {
                 <X size={18} />
               </button>
             </div>
+            <WorkspaceSwitcher className="mb-3 px-1" />
             <div className="grid grid-cols-2 gap-2">
               {moreItems.map(({ label, to, icon: Icon }) => (
                 <NavLink

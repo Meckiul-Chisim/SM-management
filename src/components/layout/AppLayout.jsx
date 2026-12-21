@@ -14,7 +14,7 @@ import Sidebar from './Sidebar.jsx'
 function AppLayout() {
   const [mobileNavigationOpen, setMobileNavigationOpen] = useState(false)
   const [paletteOpen, setPaletteOpen] = useState(false)
-  const { notice, dismissNotice, saveFailed, status, loadError } = useWorkspace()
+  const { notice, dismissNotice, saveFailed, status, loadError, readOnly } = useWorkspace()
   const { configured, loading: authLoading, user } = useAuth()
   const location = useLocation()
 
@@ -86,6 +86,9 @@ function AppLayout() {
             <Notice tone={notice.tone} onDismiss={dismissNotice} className="mb-6">
               {notice.message}
             </Notice>
+          )}
+          {readOnly && !notice && (
+            <Notice tone="info" className="mb-6">You have view-only access to this team workspace. You can read everything, but changes are not saved.</Notice>
           )}
           {saveFailed && !notice && (
             <Notice tone="warning" className="mb-6">
