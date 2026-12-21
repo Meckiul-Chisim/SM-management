@@ -4,6 +4,7 @@ import LoadingScreen from '../components/ui/LoadingScreen.jsx'
 import NotFound from '../pages/NotFound.jsx'
 import PublicLayout from '../components/layout/PublicLayout.jsx'
 import RouteError from '../pages/RouteError.jsx'
+import LeaderboardFrame from '../components/layout/LeaderboardFrame.jsx'
 
 // Each page is loaded when it is first opened, so the first visit downloads less code.
 // `props` are passed to the page (for example the sign-in / sign-up mode).
@@ -27,13 +28,18 @@ export const routes = [
     children: [
       { path: '/', ...lazyPage(() => import('../pages/public/Landing.jsx')) },
       { path: 'pricing', ...lazyPage(() => import('../pages/public/Pricing.jsx')) },
-      // Public: the board needs no sign-in.
-      { path: 'leaderboard', ...lazyPage(() => import('../pages/Leaderboard.jsx')) },
       { path: 'login', ...lazyPage(() => import('../pages/public/AuthPage.jsx'), { mode: 'login' }) },
       { path: 'signup', ...lazyPage(() => import('../pages/public/AuthPage.jsx'), { mode: 'signup' }) },
       { path: 'forgot-password', ...lazyPage(() => import('../pages/public/PasswordPage.jsx'), { mode: 'forgot' }) },
       { path: 'reset-password', ...lazyPage(() => import('../pages/public/PasswordPage.jsx'), { mode: 'reset' }) },
     ],
+  },
+  {
+    path: '/leaderboard',
+    element: <LeaderboardFrame />,
+    errorElement: <RouteError />,
+    hydrateFallbackElement: loadingScreen,
+    children: [{ index: true, ...lazyPage(() => import('../pages/Leaderboard.jsx')) }],
   },
   {
     path: '/',
