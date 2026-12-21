@@ -14,6 +14,7 @@ import {
 } from './constants.js'
 import { DEFAULT_BRAND_COLOUR } from '../utils/colour.js'
 import { checklistProblem, cleanChecklist } from './postChecklist.js'
+import { readViews, viewsProblem } from '../utils/views.js'
 import { cleanDetails, cleanTags, tagsProblem, tooLong } from './postDetails.js'
 import { isValidDateKey, isValidDateTimeValue } from '../utils/dates.js'
 
@@ -72,6 +73,8 @@ export function validatePost(input) {
   const tagsError = tagsProblem(input.tags)
   if (tagsError) errors.tags = tagsError
 
+  if (viewsProblem(input.views)) errors.views = 'Enter the views as a whole number, for example 12400.'
+
   const checklistError = checklistProblem(input.checklist)
   if (checklistError) errors.checklist = checklistError
 
@@ -95,6 +98,8 @@ export function validatePost(input) {
       platform: input.platform,
       status: input.status,
       scheduledAt,
+      // Typed in by the person; empty clears it.
+      views: readViews(input.views),
       // Only included when the form touched the attachment (null removes it).
       ...(input.media !== undefined ? { media: input.media } : {}),
       ...(input.tags !== undefined ? { tags: cleanTags(input.tags) } : {}),

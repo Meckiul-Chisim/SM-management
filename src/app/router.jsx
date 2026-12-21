@@ -27,6 +27,8 @@ export const routes = [
     children: [
       { path: '/', ...lazyPage(() => import('../pages/public/Landing.jsx')) },
       { path: 'pricing', ...lazyPage(() => import('../pages/public/Pricing.jsx')) },
+      // Public: the board needs no sign-in.
+      { path: 'leaderboard', ...lazyPage(() => import('../pages/Leaderboard.jsx')) },
       { path: 'login', ...lazyPage(() => import('../pages/public/AuthPage.jsx'), { mode: 'login' }) },
       { path: 'signup', ...lazyPage(() => import('../pages/public/AuthPage.jsx'), { mode: 'signup' }) },
       { path: 'forgot-password', ...lazyPage(() => import('../pages/public/PasswordPage.jsx'), { mode: 'forgot' }) },
@@ -46,7 +48,6 @@ export const routes = [
       { path: 'calendar', ...lazyPage(() => import('../pages/MarketingCalendar.jsx')) },
       { path: 'engagement', ...lazyPage(() => import('../pages/Engagement.jsx')) },
       { path: 'inquiries', ...lazyPage(() => import('../pages/Engagement.jsx')) },
-      { path: 'leaderboard', ...lazyPage(() => import('../pages/Leaderboard.jsx')) },
       { path: 'insights', ...lazyPage(() => import('../pages/Insights.jsx')) },
       { path: 'roadmap', ...lazyPage(() => import('../pages/Roadmap.jsx')) },
       { path: 'billing', ...lazyPage(() => import('../pages/Billing.jsx')) },

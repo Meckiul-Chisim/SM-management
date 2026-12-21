@@ -24,7 +24,7 @@ import { createId } from '../../utils/id.js'
 
 const formatSize = (bytes) => (bytes >= 1048576 ? `${(bytes / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`)
 
-const BLANK = { title: '', caption: '', brandId: '', platform: 'Instagram', status: 'Draft', scheduledAt: '' }
+const BLANK = { title: '', caption: '', brandId: '', platform: 'Instagram', status: 'Draft', scheduledAt: '', views: '' }
 
 // Create or edit a post. `initial` pre-fills a new post (from the draft helper,
 // a repurposed post, or a calendar day). Form state resets each time it opens.
@@ -32,7 +32,7 @@ function PostFormModal({ post, initial, brands, snippets = [], knownTags = [], o
   const [form, setForm] = useState(() => {
     const start = { ...BLANK, ...(initial || {}), ...(post || {}) }
     // Tags are edited as one comma-separated line and split again when saving.
-    return { ...start, tags: (start.tags || []).join(', '), details: start.details || {} }
+    return { ...start, tags: (start.tags || []).join(', '), views: start.views ?? '', details: start.details || {} }
   })
   const [errors, setErrors] = useState({})
   const [fileError, setFileError] = useState('')
@@ -105,7 +105,7 @@ function PostFormModal({ post, initial, brands, snippets = [], knownTags = [], o
 
   function submit(event) {
     event.preventDefault()
-    const result = validatePost({ ...form, tags: form.tags, details: form.details, checklist: form.checklist })
+    const result = validatePost({ ...form, views: form.views, tags: form.tags, details: form.details, checklist: form.checklist })
     setErrors(result.errors)
     if (hasErrors(result.errors)) return
     // A replaced or removed attachment no longer needs its stored file.
@@ -166,6 +166,15 @@ function PostFormModal({ post, initial, brands, snippets = [], knownTags = [], o
             onChange={set('scheduledAt')}
             required={form.status === 'Planned'}
             hint="Shown on the calendar. It is a plan only; nothing is posted for you."
+          />
+          <TextField
+            label="Views (optional)"
+            inputMode="numeric"
+            placeholder="e.g. 12400"
+            value={form.views}
+            error={errors.views}
+            onChange={set('views')}
+            hint="Type the views this post got on its platform. Your highest number appears on the public members leaderboard and is not verified."
           />
         </div>
         {isYouTube && (

@@ -1,75 +1,74 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import Leaderboard from './Leaderboard.jsx'
-import { authContext } from '../context/authContext.js'
-import { ToastProvider } from '../context/ToastProvider.jsx'
-import * as api from '../services/creatorsApi.js'
 
-vi.mock('../services/creatorsApi.js')
+const auth = { loading: false, user: null, getToken: vi.fn(async () => 'tok') }
+const show = vi.fn()
+vi.mock('../hooks/useAuth.js', () => ({ useAuth: () => auth }))
+vi.mock('../hooks/useToast.js', () => ({ useToast: () => ({ show }) }))
+const api = vi.hoisted(() => ({ fetchLeaderboard: vi.fn(), saveListing: vi.fn() }))
+vi.mock('../services/leaderboardApi.js', () => api)
 
-const SIGNED_IN = { configured: true, loading: false, user: { id: 'u1', email: 'a@b.c' }, getToken: async () => 'token' }
-const youtube = { id: '1', platform: 'youtube', handle: 'alpha', name: 'Alpha', source: 'api', audience: 2500000, views: 900000000, videos: 10, checkedAt: '2026-12-19T00:00:00Z', growth: { audience: 12000, views: 1, since: '2026-12-01T00:00:00Z' } }
-const insta = { id: '2', platform: 'instagram', handle: 'beta', name: 'Beta', source: 'manual', audience: 3000000, views: null, videos: null, checkedAt: '2026-12-19T00:00:00Z', growth: null }
+const entries = [
+  { rank: 1, code: 'AAAAA', name: 'Creator AAAAA', views: 1_250_000, platform: 'YouTube' },
+  { rank: 2, code: 'BBBBB', name: 'Mira', views: 98_000, platform: 'Instagram' },
+]
+const renderPage = () => render(<MemoryRouter><Leaderboard /></MemoryRouter>)
 
-function renderPage(auth = SIGNED_IN) {
-  return render(
-    <authContext.Provider value={auth}>
-      <ToastProvider><MemoryRouter><Leaderboard /></MemoryRouter></ToastProvider>
-    </authContext.Provider>,
-  )
-}
+beforeEach(() => {
+  vi.clearAllMocks()
+  auth.user = null
+  api.fetchLeaderboard.mockResolvedValue({ entries })
+})
 
-describe('creator leaderboard page', () => {
-  beforeEach(() => {
-    vi.resetAllMocks()
-    api.fetchCreators.mockResolvedValue({ creators: [youtube, insta], youtubeConfigured: true, maxTracked: 25 })
-  })
-
-  it('asks signed-out visitors to sign in and loads nothing', () => {
-    renderPage({ configured: true, loading: false, user: null, getToken: async () => '' })
+describe('Leaderboard page', () => {
+  it('shows the ranked board to a visitor who is not signed in, without sending a token', async () => {
+    renderPage()
+    expect(await screen.findByText('Creator AAAAA')).toBeInTheDocument()
+    expect(api.fetchLeaderboard).toHaveBeenCalledWith('')
+    expect(screen.getByText('1.3M')).toBeInTheDocument()
+    expect(screen.getByText(/not verified/i)).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Sign in' })).toBeInTheDocument()
-    expect(api.fetchCreators).not.toHaveBeenCalled()
+    expect(screen.queryByText('Your listing')).not.toBeInTheDocument()
   })
 
-  it('ranks creators by audience and labels typed numbers as unverified', async () => {
+  it('puts the crown on rank 1 only', async () => {
     renderPage()
-    const list = await screen.findByRole('list', { name: 'Leaderboard' })
-    const rows = within(list).getAllByRole('article')
-    expect(rows[0]).toHaveTextContent('Beta')
-    expect(rows[0]).toHaveTextContent(/not verified/i)
-    expect(rows[1]).toHaveTextContent('Alpha')
-    expect(rows[1]).toHaveTextContent('2.5M')
+    await screen.findByText('Mira')
+    expect(screen.getByLabelText(/Rank 1, top of the leaderboard/)).toBeInTheDocument()
+    expect(screen.getByLabelText('Rank 2')).toHaveTextContent('2')
   })
 
-  it('shows a friendly empty state', async () => {
-    api.fetchCreators.mockResolvedValue({ creators: [], youtubeConfigured: true, maxTracked: 25 })
+  it('explains an empty board', async () => {
+    api.fetchLeaderboard.mockResolvedValue({ entries: [] })
     renderPage()
-    expect(await screen.findByText('No creators yet')).toBeInTheDocument()
+    expect(await screen.findByText('Nobody is on the board yet')).toBeInTheDocument()
   })
 
-  it('adds a YouTube creator by handle', async () => {
-    api.addCreator.mockResolvedValue({ creator: youtube })
+  it('lets a signed-in member save a public name and hide themselves', async () => {
+    auth.user = { id: 'u1' }
+    api.fetchLeaderboard.mockResolvedValue({ entries, me: { code: 'ZZZZZ', displayName: '', hidden: false, views: 500, platform: 'YouTube', rank: 3 } })
+    api.saveListing.mockResolvedValue({ saved: true })
     renderPage()
-    await screen.findByRole('list', { name: 'Leaderboard' })
-    fireEvent.change(screen.getByLabelText('Handle'), { target: { value: '@alpha' } })
-    fireEvent.click(screen.getByRole('button', { name: /add creator/i }))
-    await waitFor(() => expect(api.addCreator).toHaveBeenCalledWith('token', { platform: 'youtube', handle: '@alpha' }))
+    expect(await screen.findByText('Your listing')).toBeInTheDocument()
+    expect(api.fetchLeaderboard).toHaveBeenCalledWith('tok')
+    expect(screen.getByText(/ranks #3/)).toBeInTheDocument()
+    await userEvent.type(screen.getByLabelText(/Public name/), 'Meckiul')
+    await userEvent.click(screen.getByLabelText('Hide me from the leaderboard'))
+    await userEvent.click(screen.getByRole('button', { name: 'Save listing' }))
+    await waitFor(() => expect(api.saveListing).toHaveBeenCalledWith('tok', { displayName: 'Meckiul', hidden: true }))
+    expect(show).toHaveBeenCalledWith('Listing saved.')
   })
 
-  it('asks for followers when adding an Instagram creator', async () => {
+  it('shows a server error from saving', async () => {
+    auth.user = { id: 'u1' }
+    api.fetchLeaderboard.mockResolvedValue({ entries, me: { code: 'ZZZZZ', displayName: '', hidden: false, views: 0, platform: '', rank: null } })
+    api.saveListing.mockRejectedValue(new Error('A public name cannot contain an email, link or website.'))
     renderPage()
-    await screen.findByRole('list', { name: 'Leaderboard' })
-    fireEvent.change(screen.getByLabelText('Platform', { selector: 'select' }), { target: { value: 'instagram' } })
-    fireEvent.change(screen.getByLabelText('Handle'), { target: { value: '@gamma' } })
-    fireEvent.click(screen.getByRole('button', { name: /add creator/i }))
-    expect(await screen.findByRole('alert')).toHaveTextContent(/follower count/i)
-    expect(api.addCreator).not.toHaveBeenCalled()
-  })
-
-  it('warns when YouTube is not switched on for the site', async () => {
-    api.fetchCreators.mockResolvedValue({ creators: [], youtubeConfigured: false, maxTracked: 25 })
-    renderPage()
-    expect(await screen.findByText(/not switched on/i)).toBeInTheDocument()
+    await userEvent.type(await screen.findByLabelText(/Public name/), 'me@x.com')
+    await userEvent.click(screen.getByRole('button', { name: 'Save listing' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent(/cannot contain an email/)
   })
 })

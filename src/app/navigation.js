@@ -21,7 +21,7 @@ export const navigationItems = [
   { label: 'Content studio', to: '/content', icon: Sparkles },
   { label: 'Planning calendar', to: '/calendar', icon: CalendarDays },
   { label: 'Manual follow-ups', to: '/engagement', icon: MessageSquareText },
-  { label: 'Creator leaderboard', to: '/leaderboard', icon: Trophy },
+  { label: 'Leaderboard', to: '/leaderboard', icon: Trophy },
   { label: 'Planning insights', to: '/insights', icon: BarChart3 },
   { label: 'Roadmap', to: '/roadmap', icon: Compass, secondary: true },
   { label: 'Billing', to: '/billing', icon: CreditCard, secondary: true },

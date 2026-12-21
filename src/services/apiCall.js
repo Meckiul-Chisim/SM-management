@@ -1,5 +1,6 @@
 // Calls to this app's own server endpoints (the files in /api). Every call sends the
-// signed-in person's token; the server checks it and decides what that person may do.
+// signed-in person's token (when there is one); the server checks it and decides what
+// that person may do. A few public endpoints, such as the leaderboard, accept no token.
 
 import { SITE_URL } from '../config/downloads.js'
 import { isNativeApp } from '../utils/platform.js'
@@ -20,7 +21,7 @@ export async function call(path, token, { method = 'GET', body } = {}) {
   try {
     response = await fetch(apiUrl(path), {
       method,
-      headers: { Authorization: `Bearer ${token}`, ...(body ? { 'Content-Type': 'application/json' } : {}) },
+      headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}), ...(body ? { 'Content-Type': 'application/json' } : {}) },
       body: body ? JSON.stringify(body) : undefined,
     })
   } catch {
