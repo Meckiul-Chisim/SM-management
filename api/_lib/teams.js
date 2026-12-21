@@ -97,6 +97,7 @@ function limitReply(error) {
 export function nameProblem(raw) {
   const name = typeof raw === 'string' ? raw.trim() : ''
   if (name.length < NAME_MIN || name.length > NAME_MAX) return `Use between ${NAME_MIN} and ${NAME_MAX} characters for the team name.`
+  // eslint-disable-next-line no-control-regex
   if (/[\u0000-\u001f\u007f]/.test(name)) return 'Remove special characters from the team name.'
   return ''
 }
