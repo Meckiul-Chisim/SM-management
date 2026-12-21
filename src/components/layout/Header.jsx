@@ -15,7 +15,7 @@ const pageNames = {
   '/engagement': 'Manual follow-ups',
   '/inquiries': 'Manual follow-ups',
   '/insights': 'Planning insights',
-  '/leaderboard': 'Creator leaderboard',
+  '/leaderboard': 'Leaderboard',
   '/roadmap': 'Roadmap',
   '/billing': 'Billing',
   '/settings': 'Settings',

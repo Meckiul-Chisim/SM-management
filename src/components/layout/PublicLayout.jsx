@@ -21,6 +21,7 @@ function PublicLayout() {
             <Link to="/" aria-label="TSOMA home"><Wordmark compactOnPhones /></Link>
             <nav aria-label="Site" className="ml-auto flex items-center gap-1">
               <NavLink to="/pricing" className={link}>Pricing</NavLink>
+              <NavLink to="/leaderboard" className={link}>Leaderboard</NavLink>
               {!user && <NavLink to="/login" className={`${link({ isActive: false })} hidden sm:inline-block`}>Sign in</NavLink>}
               <ThemeToggle />
               <ButtonLink to="/dashboard" size="sm" className="ml-1 whitespace-nowrap"><span className="sm:hidden">Open app</span><span className="hidden sm:inline">Open workspace</span></ButtonLink>

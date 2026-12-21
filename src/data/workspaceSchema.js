@@ -24,6 +24,7 @@ import { cleanChecklist } from './postChecklist.js'
 import { cleanDetails, cleanTags } from './postDetails.js'
 import { DEFAULT_BRAND_COLOUR } from '../utils/colour.js'
 import { isValidDateKey, isValidDateTimeValue } from '../utils/dates.js'
+import { readViews } from '../utils/views.js'
 
 const HEX_COLOUR = /^#[0-9a-f]{6}$/i
 const LEGACY_SAMPLE_ID_SET = new Set(LEGACY_SAMPLE_IDS)
@@ -192,6 +193,7 @@ function normalizePost(input, index, seenIds, brandIds, context) {
   // Tags first lived inside YouTube details; keep those for posts saved before tags became general.
   const tags = cleanTags(input.tags ?? input.details?.tags)
   const details = input.platform === 'YouTube' ? cleanDetails(input.details) : null
+  const views = readViews(input.views)
 
   return {
     id,
@@ -203,6 +205,7 @@ function normalizePost(input, index, seenIds, brandIds, context) {
     scheduledAt,
     ...(media ? { media } : {}),
     ...(tags.length ? { tags } : {}),
+    ...(views !== null ? { views } : {}),
     ...(details ? { details } : {}),
     ...(checklist.length ? { checklist } : {}),
     ...(youtube ? { youtube } : {}),

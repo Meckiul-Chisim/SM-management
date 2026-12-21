@@ -92,10 +92,10 @@ npx cap open android
 - Public site address: the canonical URL, `sitemap.xml`, `robots.txt`, Open Graph tags and structured data in `index.html` use `https://multipublish.vercel.app`. When the TSOMA domain is ready, replace that address in `index.html`, `public/sitemap.xml` and `public/robots.txt`.
 - Account emails (sign-up, password reset) are edited in the Supabase dashboard; see `docs/email-templates.md`.
 
-## Creator leaderboard
+## Leaderboard
 
-A private list of creators a person follows, ranked by subscribers/followers, views or 30-day growth. It uses public numbers only: no social accounts are connected.
+A public board that ranks members by the highest views on any single post. Nothing is read from any platform: members type the views into a post ("Views", in Content Studio), so the board says plainly that views are not verified.
 
-- **YouTube** numbers come from YouTube's public channel statistics. Set `YOUTUBE_API_KEY` (a YouTube Data API v3 key, server-side only) in the hosting environment. Without it the page works but YouTube creators cannot be added. Numbers refresh at most every 6 hours per creator.
-- **Instagram** numbers are typed in by the person and are labelled "not verified". Instagram has no official way to read another account's followers without Meta app review.
-- Data lives in `tracked_creators` and `creator_snapshots` (migration `0008_creator_leaderboard.sql`). Row-level security is on with no policies: only the server can read or write them. Each person can track up to 25 creators.
+- Anyone can read it without signing in (`GET /api/leaderboard`, cached for a minute). Every member with views appears automatically as "Creator" plus a 5-character code, unless they set a public name in Your listing. Each member can hide themselves.
+- A database trigger on `workspaces` (migration `0009_members_leaderboard.sql`) keeps one row per member in `leaderboard_entries`. Row-level security is on with no policies: only the server can read or write it.
+- The older private follow-list tables from migration 0008 (`tracked_creators`, `creator_snapshots`) are no longer used. They are left in place until dropping them is approved.
