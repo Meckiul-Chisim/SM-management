@@ -24,6 +24,7 @@ import { cleanChecklist } from './postChecklist.js'
 import { cleanDetails, cleanTags } from './postDetails.js'
 import { DEFAULT_BRAND_COLOUR } from '../utils/colour.js'
 import { isValidDateKey, isValidDateTimeValue } from '../utils/dates.js'
+import { cleanApproval } from '../utils/approval.js'
 import { readViews } from '../utils/views.js'
 
 const HEX_COLOUR = /^#[0-9a-f]{6}$/i
@@ -194,6 +195,7 @@ function normalizePost(input, index, seenIds, brandIds, context) {
   const tags = cleanTags(input.tags ?? input.details?.tags)
   const details = input.platform === 'YouTube' ? cleanDetails(input.details) : null
   const views = readViews(input.views)
+  const approval = cleanApproval(input.approval)
 
   return {
     id,
@@ -206,6 +208,7 @@ function normalizePost(input, index, seenIds, brandIds, context) {
     ...(media ? { media } : {}),
     ...(tags.length ? { tags } : {}),
     ...(views !== null ? { views } : {}),
+    ...(approval ? { approval } : {}),
     ...(details ? { details } : {}),
     ...(checklist.length ? { checklist } : {}),
     ...(youtube ? { youtube } : {}),

@@ -7,10 +7,18 @@ import { checklistProgress } from '../../data/postChecklist.js'
 import { DEFAULT_BRAND_COLOUR } from '../../utils/colour.js'
 import { formatDateTime } from '../../utils/dates.js'
 import PlatformName from '../ui/PlatformName.jsx'
+import { APPROVAL_LABELS, approvalActions, approvalState } from '../../utils/approval.js'
+
+const ACTION_LABELS = { submit: 'Submit for approval', withdraw: 'Withdraw', approve: 'Approve', requestChanges: 'Request changes', reopen: 'Reopen for edits' }
+const STATE_TONES = { none: 'neutral', pending: 'warning', approved: 'success', changes_requested: 'danger' }
+const day = (value) => (value ? new Date(value).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) : '')
 
 // One post. The status can be changed right here; moving to Planned without a date
 // opens the editor so a date can be chosen (a plan always needs a date).
-function PostCard({ post, brand, copied, copiedDetails, highlighted, onCopy, onCopyDetails, onToggleStep, onTagClick, onEdit, onRepurpose, onDuplicate, onDelete, onStatusChange }) {
+function PostCard({ post, brand, copied, copiedDetails, highlighted, onCopy, onCopyDetails, onToggleStep, onTagClick, onEdit, onRepurpose, onDuplicate, onDelete, onStatusChange, teamRole, onApproval }) {
+  const state = approvalState(post)
+  // Approval only exists in team workspaces (teamRole is set there).
+  const actions = teamRole ? approvalActions(teamRole, state) : []
   return (
     <Card
       as="article"
@@ -98,6 +106,17 @@ function PostCard({ post, brand, copied, copiedDetails, highlighted, onCopy, onC
 
       {post.media && (
         <p className="mt-2 text-xs leading-5 text-muted">Attachment saved with this post for your own use.</p>
+      )}
+
+      {teamRole && (
+        <div className="mt-3 flex flex-wrap items-center gap-2" aria-label="Approval">
+          <Badge tone={STATE_TONES[state]}>{APPROVAL_LABELS[state]}</Badge>
+          {state !== 'none' && post.approval?.by && <span className="text-xs text-muted">{post.approval.by}{post.approval.at ? ` · ${day(post.approval.at)}` : ''}</span>}
+          {actions.map((action) => (
+            <Button key={action} variant={action === 'approve' ? 'primary' : 'secondary'} size="sm" onClick={() => onApproval(action)}>{ACTION_LABELS[action]}</Button>
+          ))}
+          {state === 'changes_requested' && post.approval?.note && <p className="basis-full text-xs leading-5 text-muted">“{post.approval.note}”</p>}
+        </div>
       )}
 
       <div className="mt-auto pt-5">

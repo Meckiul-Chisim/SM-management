@@ -19,6 +19,11 @@ import { useBilling } from '../hooks/useBilling.js'
 import { countUsage } from '../utils/usage.js'
 import { useToast } from '../hooks/useToast.js'
 import { useWorkspace } from '../hooks/useWorkspace.js'
+import { useAuth } from '../hooks/useAuth.js'
+import { useTeams } from '../hooks/useTeams.js'
+import Modal from '../components/ui/Modal.jsx'
+import { TextareaField } from '../components/ui/Field.jsx'
+import { APPROVER_ROLES, NOTE_MAX, approvalState, editsContent, nextApproval } from '../utils/approval.js'
 import { copyText } from '../utils/clipboard.js'
 import { formatDetails } from '../data/postDetails.js'
 import { isValidDateKey } from '../utils/dates.js'
@@ -30,6 +35,12 @@ function ContentStudio() {
   useDocumentTitle('Content studio')
   const { data, addPost, updatePost, deletePost, restorePost, duplicatePost, addIdea, deleteIdea, restoreIdea, addSnippet, deleteSnippet, restoreSnippet } = useWorkspace()
   const toast = useToast()
+  const { user } = useAuth()
+  const { activeTeam } = useTeams()
+  // Approval only exists inside a team workspace.
+  const teamRole = activeTeam?.role || ''
+  const [deciding, setDeciding] = useState(null) // a post waiting for a "request changes" note
+  const [note, setNote] = useState('')
   const { canAdd, limitFor } = useBilling()
   const [params, setParams] = useSearchParams()
   // null = closed. { post } edits a post; { initial } starts a new one with some fields filled in.
@@ -44,6 +55,7 @@ function ContentStudio() {
     platform: params.get('platform') || ALL,
     status: params.get('status') || ALL,
     tag: params.get('tag') || ALL,
+    approval: params.get('approval') || ALL,
   }
   // ?view=board shows the pipeline board; anything else is the list.
   const view = params.get('view') === 'board' ? 'board' : 'list'
@@ -76,16 +88,19 @@ function ContentStudio() {
     setParams(next, { replace: true })
   }, [params, setParams, data.posts, toast])
 
+  const waiting = useMemo(() => data.posts.filter((post) => approvalState(post) === 'pending').length, [data.posts])
   const posts = useMemo(
     () => sortPosts(filterPosts(data.posts, filters, data.brands)),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [data.posts, data.brands, filters.search, filters.brandId, filters.platform, filters.status, filters.tag],
+    [data.posts, data.brands, filters.search, filters.brandId, filters.platform, filters.status, filters.tag, filters.approval],
   )
 
   function save(values) {
     if (dialog.post) {
-      updatePost(dialog.post.id, values)
-      toast.show('Post saved.')
+      // Changing the words of an approved post cancels its approval.
+      const cancelApproval = teamRole && approvalState(dialog.post) === 'approved' && editsContent(dialog.post, values)
+      updatePost(dialog.post.id, cancelApproval ? { ...values, approval: undefined } : values)
+      toast.show(cancelApproval ? 'Post saved. Its approval was cancelled because the text changed.' : 'Post saved.')
     } else {
       if (!canAdd('postsPerMonth', countUsage(data).postsPerMonth)) {
         toast.show(`Your plan includes ${limitFor('postsPerMonth')} new posts a month. See Pricing to add more.`, 'info')
@@ -97,6 +112,14 @@ function ContentStudio() {
       toast.show('Post created.')
     }
     setDialog(null)
+  }
+
+  // Submit, withdraw, approve, request changes or reopen. The database refuses an approval from
+  // anyone who is not an approver or the owner, so these buttons are a convenience, not the lock.
+  function runApproval(post, action) {
+    if (action === 'requestChanges') { setNote(''); setDeciding(post); return }
+    updatePost(post.id, { approval: nextApproval(action, { by: user?.email || '' }) })
+    toast.show({ submit: 'Submitted for approval.', withdraw: 'Withdrawn.', approve: 'Approved.', reopen: 'Reopened for edits.' }[action])
   }
 
   function changeStatus(post, status) {
@@ -198,6 +221,15 @@ function ContentStudio() {
       <Notice tone="info" className="mb-5">
         Prepare content here, then copy it to the social platform yourself. TSOMA does not connect to social accounts, verify access or publish content. Planned dates are reminders only. The starter draft helper uses templates, not AI.
       </Notice>
+
+      {APPROVER_ROLES.includes(teamRole) && filters.approval === ALL && waiting > 0 && (
+        <Notice tone="warning" className="mb-5">
+          <span className="flex flex-wrap items-center gap-3">
+            {waiting} {waiting === 1 ? 'post is' : 'posts are'} waiting for your approval.
+            <Button variant="secondary" size="sm" onClick={() => setFilter('approval', 'pending')}>Show them</Button>
+          </span>
+        </Notice>
+      )}
 
       <form role="search" onSubmit={(event) => event.preventDefault()} className={`mb-4 grid gap-3 sm:grid-cols-2 ${allTags.length ? 'lg:grid-cols-[1fr_11rem_10rem_10rem_10rem]' : 'lg:grid-cols-[1fr_11rem_10rem_10rem]'}`}>
         <label className="relative block sm:col-span-2 lg:col-span-1">
@@ -303,6 +335,8 @@ function ContentStudio() {
                 onDuplicate={() => duplicate(post)}
                 onDelete={() => setDeleting(post)}
                 onStatusChange={(status) => changeStatus(post, status)}
+                teamRole={teamRole}
+                onApproval={(action) => runApproval(post, action)}
               />
             </li>
           ))}
@@ -331,6 +365,25 @@ function ContentStudio() {
           onSave={save}
           onClose={() => setDialog(null)}
         />
+      )}
+      {deciding && (
+        <Modal title="Request changes" description={`Tell the editor what to change in “${deciding.title}”.`} onClose={() => setDeciding(null)}>
+          <form
+            onSubmit={(event) => {
+              event.preventDefault()
+              updatePost(deciding.id, { approval: nextApproval('requestChanges', { by: user?.email || '', note }) })
+              setDeciding(null)
+              toast.show('Changes requested.')
+            }}
+            className="space-y-4"
+          >
+            <TextareaField label="Note (optional)" value={note} onChange={(event) => setNote(event.target.value)} maxLength={NOTE_MAX} rows={3} data-autofocus />
+            <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+              <Button variant="secondary" onClick={() => setDeciding(null)}>Cancel</Button>
+              <Button type="submit">Request changes</Button>
+            </div>
+          </form>
+        </Modal>
       )}
       {deleting && (
         <ConfirmDialog

@@ -2,6 +2,8 @@
 //
 // brandId "none" means "General workspace" (records with no brand).
 
+import { approvalState } from './approval.js'
+
 export const ALL = 'all'
 export const NO_BRAND = 'none'
 
@@ -9,7 +11,7 @@ const matchesBrand = (record, brandId) =>
   brandId === ALL || (brandId === NO_BRAND ? !record.brandId : record.brandId === brandId)
 
 // Search looks at the title, text, platform, brand name and tags, ignoring case.
-export function filterPosts(posts, { search = '', brandId = ALL, platform = ALL, status = ALL, tag = ALL } = {}, brands = []) {
+export function filterPosts(posts, { search = '', brandId = ALL, platform = ALL, status = ALL, tag = ALL, approval = ALL } = {}, brands = []) {
   const query = search.trim().toLowerCase()
   const brandNames = new Map(brands.map((brand) => [brand.id, brand.name.toLowerCase()]))
 
@@ -17,6 +19,7 @@ export function filterPosts(posts, { search = '', brandId = ALL, platform = ALL,
     if (!matchesBrand(post, brandId)) return false
     if (platform !== ALL && post.platform !== platform) return false
     if (status !== ALL && post.status !== status) return false
+    if (approval !== ALL && approvalState(post) !== approval) return false
     if (tag !== ALL && !(post.tags || []).some((item) => item.toLowerCase() === tag.toLowerCase())) return false
     if (!query) return true
     const haystack = [post.title, post.caption, post.platform, brandNames.get(post.brandId) || '', ...(post.tags || [])]

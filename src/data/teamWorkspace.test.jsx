@@ -101,3 +101,12 @@ describe('team workspace', () => {
     expect(screen.getByTestId('status')).toHaveTextContent('loading')
   })
 })
+
+describe('approvals survive loading', () => {
+  it('keeps a post approval when the team workspace is loaded', async () => {
+    tables.team_workspaces.set('team-1', { revision: 1, data: { ...empty, posts: [{ id: 'p1', title: 'Launch', caption: 'x', platform: 'YouTube', status: 'Draft', createdAt: '2026-12-01T00:00:00.000Z', updatedAt: '2026-12-01T00:00:00.000Z', approval: { state: 'approved', by: 'a@x.test', at: '2026-12-02T00:00:00.000Z' } }] } })
+    function Posts() { const { data, status } = useWorkspace(); return <p data-testid="p">{status}:{data.posts[0]?.approval?.state}</p> }
+    render(<authContext.Provider value={auth}><TeamContext.Provider value={teams('editor')}><WorkspaceProvider><Posts /></WorkspaceProvider></TeamContext.Provider></authContext.Provider>)
+    await waitFor(() => expect(screen.getByTestId('p')).toHaveTextContent('ready:approved'))
+  })
+})
