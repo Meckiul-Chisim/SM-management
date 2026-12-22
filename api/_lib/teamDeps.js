@@ -1,13 +1,15 @@
 // Real services for the team endpoints. Needs only the database settings.
 
+import { getLimit } from '../../src/config/plans.js'
 import { createTeamStore } from './teams.js'
 import { fail } from './runtime.js'
 import { createRest, getUserFromToken } from './supabase.js'
 
 const clean = (value) => (typeof value === 'string' ? value.trim() : '')
 
-// Keep in step with team_seat_limit() in migration 0010 (a test checks this).
-export const seatLimit = (plan) => (plan === 'business' ? 5 : plan === 'agency' ? 15 : 0)
+// Seats come from the plan (src/config/plans.js). team_seat_limit() in migration 0011 holds the
+// same numbers for the database, and a test checks they match.
+export const seatLimit = (plan) => getLimit(plan, 'seats')
 
 export function createTeamDeps(source = process.env) {
   const url = clean(source.SUPABASE_URL).replace(/\/+$/, '')

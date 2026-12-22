@@ -1,5 +1,6 @@
 import { Check, Copy } from 'lucide-react'
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import Badge from '../components/ui/Badge.jsx'
 import Button from '../components/ui/Button.jsx'
 import Card from '../components/ui/Card.jsx'
@@ -50,7 +51,7 @@ function InviteSection({ team, onChanged, run }) {
         </SelectField>
         <Button onClick={make} disabled={full}>Create invite link</Button>
       </div>
-      {full && <p className="mt-2 text-sm text-muted">All {team.seats.limit} seats are used. Remove a member to invite someone else.</p>}
+      {full && <p className="mt-2 text-sm text-muted">All {team.seats.limit} {team.seats.limit === 1 ? 'seat is' : 'seats are'} used. Remove a member, or <Link to="/billing" className="font-medium text-brand-700 underline">choose a plan with more team members</Link>.</p>}
       {created && (
         <div className="mt-4 rounded-xl border border-line bg-surface p-3 sm:max-w-xl">
           <p className="text-xs text-muted">Copy this link now. For safety it is not shown again. Expires {when(created.expiresAt)}.</p>
@@ -178,7 +179,7 @@ function Team() {
       ))}
       <Card className="p-5">
         <h2 className="text-base font-semibold text-ink">{teams.length ? 'Create another team' : 'Create a team'}</h2>
-        <p className="mt-1 text-sm text-muted">The team uses your plan for its limits. Team workspaces are included in Business (5 seats) and Agency (15 seats). Your personal workspace is not changed.</p>
+        <p className="mt-1 text-sm text-muted">The team uses your plan for its limits, including how many people can join: 1 on Free, 2 on Creator, 3 on Pro, 5 on Business and 15 on Agency. Your personal workspace is not changed.</p>
         <form onSubmit={submitCreate} className="mt-4 grid gap-3 sm:max-w-xl sm:grid-cols-[1fr_auto] sm:items-end" noValidate>
           <TextField label="Team name" value={name} onChange={(event) => setName(event.target.value)} maxLength={60} autoComplete="off" />
           <Button type="submit" disabled={busy || !settled}>Create team</Button>

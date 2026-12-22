@@ -54,7 +54,7 @@ describe('product scope', () => {
 
   it('does not sell connected accounts or platform uploads as plan features', () => {
     for (const plan of Object.values(PLANS)) {
-      expect(Object.keys(plan.limits).sort()).toEqual(['brands', 'postsPerMonth'])
+      expect(Object.keys(plan.limits).sort()).toEqual(['brands', 'postsPerMonth', 'seats'])
       expect(Object.keys(plan.features)).not.toContain('youtubeUpload')
     }
   })

@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
+import { PLAN_ORDER, PLANS } from '../src/config/plans.js'
 import { seatLimit } from './_lib/teamDeps.js'
 import { handleTeamsChange, handleTeamsRead, hashToken } from './_lib/teams.js'
 
@@ -171,8 +172,16 @@ describe('migration 0010', () => {
   it('keeps server-only functions away from signed-in users', () => {
     for (const fn of ['team_member_emails(uuid)', 'team_owner_plan(uuid)', 'enforce_team_approvals()', 'enforce_team_seats()']) expect(sql).toContain(`revoke all on function public.${fn} from public, anon, authenticated`)
   })
-  it('matches the seat limits used by the server', () => {
-    expect(sql).toMatch(/when 'business' then 5 when 'agency' then 15 else 0/)
-    expect([seatLimit('free'), seatLimit('creator'), seatLimit('pro'), seatLimit('business'), seatLimit('agency')]).toEqual([0, 0, 0, 5, 15])
+})
+
+describe('team seats follow the purchased plan', () => {
+  const sql = readFileSync(new URL('../supabase/migrations/0011_plan_team_seats.sql', import.meta.url), 'utf8')
+  const fromSql = Object.fromEntries([...sql.matchAll(/when '(\w+)' then (\d+)/g)].map(([, plan, n]) => [plan, Number(n)]))
+  it('has the same seat numbers in the database and the app', () => {
+    for (const id of PLAN_ORDER) expect(fromSql[id], id).toBe(PLANS[id].limits.seats)
+  })
+  it('gives the free plan one seat, just the owner, and more as plans go up', () => {
+    expect(PLAN_ORDER.map((id) => seatLimit(id))).toEqual([1, 2, 3, 5, 15])
+    expect(seatLimit('something-else')).toBe(1)
   })
 })
