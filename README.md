@@ -105,7 +105,7 @@ A public board that ranks members by the highest views on any single post. Nothi
 A shared workspace for a team, with roles and an approval step. Needs migration `0010_team_workspaces.sql`. Your personal workspace is never changed.
 
 - **Roles:** owner (members, invites, billing), approver (edits and approves), editor (edits and submits for approval), viewer (read only). The database enforces them, so a modified browser cannot bypass them.
-- **Plans:** a team uses its owner's plan for limits. Seats: Business 5, Agency 15, other plans none. Keep `team_seat_limit()` in the migration, `seatLimit()` in `api/_lib/teamDeps.js` and `src/config/plans.js` in step; a test checks the first two.
+- **Plans:** a team uses its owner's plan for limits. Seats (people, including the owner): Free 1, Creator 2, Pro 3, Business 5, Agency 15. They are `limits.seats` in `src/config/plans.js`; `team_seat_limit()` in migration `0011_plan_team_seats.sql` holds the same numbers and a test checks they match.
 - **Invites:** the owner creates a link and shares it. It works once, expires in 7 days and only a hash of its token is stored. No email is sent.
 - **Approval:** a post carries `approval: { state, by, at, note }` (pending, approved, changes_requested). Only approvers and the owner can approve or request changes. Editing the text of an approved post cancels its approval. The recorded name and time are display-only.
 - **Not shared yet:** file attachments (they live in each person's private storage).

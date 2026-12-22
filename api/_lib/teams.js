@@ -89,7 +89,7 @@ export function createTeamStore(rest) {
 // Turns a database refusal into a message the person can act on. Returns a Response or null.
 function limitReply(error) {
   const text = String(error?.message || error)
-  if (text.includes('team_limit:seats')) return fail(403, 'seats_full', 'This team has no free seats. Team workspaces need a Business or Agency plan, with 5 and 15 seats.')
+  if (text.includes('team_limit:seats')) return fail(403, 'seats_full', 'This team has no free seats. A higher plan includes more team members.')
   if (text.includes('team_limit:teams')) return fail(403, 'team_limit', 'You can own up to 3 teams.')
   return null
 }

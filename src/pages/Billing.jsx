@@ -217,7 +217,7 @@ function Billing() {
         <Card className="p-5 sm:p-6">
           <h2 className="text-base font-semibold">Usage</h2>
           <dl className="mt-3 grid gap-4 sm:grid-cols-3">
-            {Object.entries(LIMIT_LABELS).map(([key, label]) => {
+            {Object.entries(LIMIT_LABELS).filter(([key]) => key in usage).map(([key, label]) => {
               const limit = getLimit(entitlement.planId, key)
               return (
                 <div key={key}>
