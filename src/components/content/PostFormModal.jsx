@@ -174,7 +174,7 @@ function PostFormModal({ post, initial, brands, snippets = [], knownTags = [], o
             value={form.views}
             error={errors.views}
             onChange={set('views')}
-            hint="Type the views this post got on its platform. Your highest number appears on the public members leaderboard and is not verified."
+            hint="Type the views this post got on its platform. Adding views lists you on the public leaderboard with your saved profile handle for that platform (or a code). Views are not verified."
           />
         </div>
         {isYouTube && (

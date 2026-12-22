@@ -1,17 +1,15 @@
 import { Crown, Trophy } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
-import Button from '../components/ui/Button.jsx'
+import { Link } from 'react-router-dom'
 import ButtonLink from '../components/ui/ButtonLink.jsx'
 import Card from '../components/ui/Card.jsx'
 import EmptyState from '../components/ui/EmptyState.jsx'
-import { TextField } from '../components/ui/Field.jsx'
 import Notice from '../components/ui/Notice.jsx'
 import PageHeader from '../components/ui/PageHeader.jsx'
 import PlatformName from '../components/ui/PlatformName.jsx'
 import { useAuth } from '../hooks/useAuth.js'
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js'
-import { useToast } from '../hooks/useToast.js'
-import { fetchLeaderboard, saveListing } from '../services/leaderboardApi.js'
+import { fetchLeaderboard } from '../services/leaderboardApi.js'
 import { compactNumber, fullNumber } from '../utils/leaderboard.js'
 
 const TITLE = 'Leaderboard'
@@ -29,48 +27,23 @@ function Rank({ rank }) {
   return <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-surface text-sm font-semibold text-ink" aria-label={`Rank ${rank}`}>{rank}</span>
 }
 
-// Your own listing: code, rank, and the two settings a member controls.
-function YourListing({ me, onSaved, getToken }) {
-  const toast = useToast()
-  const [displayName, setDisplayName] = useState(me.displayName)
-  const [hidden, setHidden] = useState(me.hidden)
-  const [error, setError] = useState('')
-  const [saving, setSaving] = useState(false)
-
-  async function submit(event) {
-    event.preventDefault()
-    setError('')
-    setSaving(true)
-    try {
-      await saveListing(await getToken(), { displayName, hidden })
-      toast.show('Listing saved.')
-      onSaved()
-    } catch (failure) {
-      setError(failure.message)
-    } finally {
-      setSaving(false)
-    }
-  }
-
-  const status = hidden
-    ? 'You are hidden from the leaderboard.'
-    : me.views > 0
-      ? `Your highest post has ${fullNumber(me.views)} views${me.rank ? ` and ranks #${me.rank}` : ''}.`
-      : 'Add views to a post in Content Studio and you will appear on the board.'
-
+// A signed-in member's own place on the board. Nothing to fill in: the name is the handle they
+// saved under Brands & profiles for the platform of their top post.
+function YourListing({ me }) {
+  const hasViews = me.views > 0
   return (
     <Card className="mb-6 p-5">
-      <h2 className="text-base font-semibold text-ink">Your listing</h2>
-      <p className="mt-1 text-sm text-muted">Others see you as {displayName.trim() || `Creator ${me.code}`}. {status}</p>
-      <form onSubmit={submit} className="mt-4 grid gap-4 sm:max-w-xl" noValidate>
-        <TextField label="Public name (optional)" hint="2 to 40 characters. Leave it empty to stay as your code. No emails or links." value={displayName} onChange={(event) => setDisplayName(event.target.value)} maxLength={40} autoComplete="off" />
-        <label className="flex items-center gap-2 text-sm text-ink">
-          <input type="checkbox" checked={hidden} onChange={(event) => setHidden(event.target.checked)} className="size-4 accent-brand-700" />
-          Hide me from the leaderboard
-        </label>
-        {error && <p role="alert" className="text-sm font-medium text-danger">{error}</p>}
-        <div><Button type="submit" disabled={saving}>Save listing</Button></div>
-      </form>
+      <h2 className="text-base font-semibold text-ink">Your place</h2>
+      <p className="mt-1 text-sm text-muted">
+        {hasViews
+          ? `You appear as ${me.name}. Your highest post has ${fullNumber(me.views)} views${me.rank ? ` and ranks #${me.rank}` : ''}.`
+          : 'Add the views a post got in Content Studio and you will appear on the board.'}
+      </p>
+      {!me.name.startsWith('@') && (
+        <p className="mt-2 text-sm text-muted">
+          You show as {me.name} because no profile handle is saved for that platform yet. Add your handle under <Link to="/brands" className="font-medium text-brand-700 underline">Brands &amp; profiles</Link> to appear with it.
+        </p>
+      )}
     </Card>
   )
 }
@@ -99,10 +72,10 @@ function Leaderboard() {
     <>
       <PageHeader title={TITLE} description={DESCRIPTION} />
       <Notice tone="info" className="mb-5">
-        Views are entered by members on their own posts and are not verified. Members appear as a code unless they choose a public name.
+        Views are entered by members on their own posts and are not verified. Members appear with the profile handle they saved, or as a code if they saved none.
       </Notice>
 
-      {state.me && <YourListing key={`${state.me.displayName}|${state.me.hidden}`} me={state.me} onSaved={load} getToken={getToken} />}
+      {state.me && <YourListing me={state.me} />}
       {!loading && !user && (
         <Card className="mb-6 flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-sm text-muted">Sign in and add views to your posts to join the board.</p>
