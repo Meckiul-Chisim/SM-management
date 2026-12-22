@@ -1,9 +1,8 @@
 import { serveLeaderboard } from './_lib/leaderboardDeps.js'
-import { handleBoardChange, handleBoardRead } from './_lib/leaderboard.js'
+import { handleBoardRead } from './_lib/leaderboard.js'
 import { preflight } from './_lib/runtime.js'
 
-// GET  /api/leaderboard   -> the public board (no sign-in); adds "me" when a token is sent
-// POST /api/leaderboard   -> { displayName, hidden }: the signed-in member's own listing
+// GET /api/leaderboard -> the public board (no sign-in); adds "me" when a token is sent.
+// Nothing is written here: the board is built from members' own workspaces by a database trigger.
 export const GET = (request) => serveLeaderboard(request, handleBoardRead)
-export const POST = (request) => serveLeaderboard(request, handleBoardChange)
 export const OPTIONS = preflight

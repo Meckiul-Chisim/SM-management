@@ -96,8 +96,9 @@ npx cap open android
 
 A public board that ranks members by the highest views on any single post. Nothing is read from any platform: members type the views into a post ("Views", in Content Studio), so the board says plainly that views are not verified.
 
-- Anyone can read it without signing in (`GET /api/leaderboard`, cached for a minute). Every member with views appears automatically as "Creator" plus a 5-character code, unless they set a public name in Your listing. Each member can hide themselves.
-- A database trigger on `workspaces` (migration `0009_members_leaderboard.sql`) keeps one row per member in `leaderboard_entries`. Row-level security is on with no policies: only the server can read or write it.
+- Anyone can read it without signing in (`GET /api/leaderboard`, cached for a minute). A member appears once they have entered views on a post. Nobody types a name for the board: it shows the handle they saved under Brands & profiles for the platform of their top post (that post's brand first, otherwise any profile on that platform), or "Creator" plus a 5-character code when none is saved.
+- A database trigger on `workspaces` (migrations `0009_members_leaderboard.sql` and `0012_leaderboard_handles.sql`) keeps one row per member in `leaderboard_entries`. Only letters, digits, dot, underscore and dash survive in a handle, so no link or email reaches the board. Row-level security is on with no policies: only the server can read or write the table.
+- Members cannot hide themselves or change the name shown. The `hidden` column remains so the site owner can take an abusive or impersonating entry off the board with one SQL update.
 - The older private follow-list tables from migration 0008 (`tracked_creators`, `creator_snapshots`) are no longer used. They are left in place until dropping them is approved.
 
 ## Team workspaces
