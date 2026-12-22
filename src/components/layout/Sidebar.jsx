@@ -4,6 +4,7 @@ import { Link, NavLink } from 'react-router-dom'
 import { navigationItems, PRODUCT_NAME } from '../../app/navigation.js'
 import { useAuth } from '../../hooks/useAuth.js'
 import { useWorkspace } from '../../hooks/useWorkspace.js'
+import WorkspaceSwitcher from './WorkspaceSwitcher.jsx'
 import Wordmark from './Wordmark.jsx'
 
 function Sidebar() {
@@ -22,6 +23,7 @@ function Sidebar() {
         />
       </Link>
 
+      <WorkspaceSwitcher className="mb-4" />
       <div className="haven-nav-label">WORKSPACE</div>
       <nav aria-label="Main navigation" className="haven-nav flex min-h-0 flex-col space-y-1 overflow-y-auto">
         {navigationItems.map(({ label, to, icon: Icon, secondary }, index) => (

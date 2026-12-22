@@ -1,0 +1,191 @@
+import { Check, Copy } from 'lucide-react'
+import { useState } from 'react'
+import Badge from '../components/ui/Badge.jsx'
+import Button from '../components/ui/Button.jsx'
+import Card from '../components/ui/Card.jsx'
+import ConfirmDialog from '../components/ui/ConfirmDialog.jsx'
+import { SelectField, TextField } from '../components/ui/Field.jsx'
+import Notice from '../components/ui/Notice.jsx'
+import PageHeader from '../components/ui/PageHeader.jsx'
+import { SITE_URL } from '../config/downloads.js'
+import { useAuth } from '../hooks/useAuth.js'
+import { useDocumentTitle } from '../hooks/useDocumentTitle.js'
+import { useTeams } from '../hooks/useTeams.js'
+import { useToast } from '../hooks/useToast.js'
+import { createInvite, createTeam, leaveTeam, removeMember, revokeInvite, setMemberRole } from '../services/teamsApi.js'
+import { isNativeApp } from '../utils/platform.js'
+
+const ROLE_LABELS = { owner: 'Owner', editor: 'Editor', approver: 'Approver', viewer: 'Viewer' }
+const ROLE_HELP = {
+  editor: 'Can edit and submit posts for approval.',
+  approver: 'Can edit, and approve posts or request changes.',
+  viewer: 'Can read everything but not change it.',
+}
+const inviteLink = (token) => `${isNativeApp() ? SITE_URL : window.location.origin}/join/${token}`
+const when = (value) => new Date(value).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })
+
+function InviteSection({ team, onChanged, run }) {
+  const [role, setRole] = useState('editor')
+  const [created, setCreated] = useState(null)
+  const [copied, setCopied] = useState(false)
+  const full = team.seats.used >= team.seats.limit
+
+  async function make() {
+    const result = await run((token) => createInvite(token, team.id, role))
+    if (result) { setCreated({ link: inviteLink(result.token), expiresAt: result.expiresAt }); setCopied(false); onChanged() }
+  }
+  async function copy() {
+    try { await navigator.clipboard.writeText(created.link); setCopied(true) } catch { setCopied(false) }
+  }
+
+  return (
+    <div className="mt-6 border-t border-line pt-5">
+      <h3 className="text-sm font-semibold text-ink">Invite someone</h3>
+      <p className="mt-1 text-sm text-muted">Create a link and send it yourself. It works once and expires in 7 days. No email is sent.</p>
+      <div className="mt-3 grid gap-3 sm:max-w-xl sm:grid-cols-[1fr_auto] sm:items-end">
+        <SelectField label="Role" hint={ROLE_HELP[role]} value={role} onChange={(event) => setRole(event.target.value)}>
+          <option value="editor">Editor</option>
+          <option value="approver">Approver</option>
+          <option value="viewer">Viewer</option>
+        </SelectField>
+        <Button onClick={make} disabled={full}>Create invite link</Button>
+      </div>
+      {full && <p className="mt-2 text-sm text-muted">All {team.seats.limit} seats are used. Remove a member to invite someone else.</p>}
+      {created && (
+        <div className="mt-4 rounded-xl border border-line bg-surface p-3 sm:max-w-xl">
+          <p className="text-xs text-muted">Copy this link now. For safety it is not shown again. Expires {when(created.expiresAt)}.</p>
+          <div className="mt-2 flex items-center gap-2">
+            <input readOnly value={created.link} aria-label="Invite link" onFocus={(event) => event.target.select()} className="min-w-0 flex-1 rounded-lg border border-line bg-panel px-3 py-2 text-sm text-ink" />
+            <Button variant="secondary" size="sm" onClick={copy}>{copied ? <Check size={15} aria-hidden="true" /> : <Copy size={15} aria-hidden="true" />}{copied ? 'Copied' : 'Copy'}</Button>
+          </div>
+        </div>
+      )}
+      {team.invites.length > 0 && (
+        <ul className="mt-4 space-y-2 sm:max-w-xl" aria-label="Unused invites">
+          {team.invites.map((invite) => (
+            <li key={invite.id} className="flex items-center justify-between gap-3 text-sm">
+              <span className="text-muted">{ROLE_LABELS[invite.role]} invite · expires {when(invite.expiresAt)}</span>
+              <Button variant="ghost" size="sm" onClick={async () => { if (await run((token) => revokeInvite(token, team.id, invite.id))) onChanged() }}>Revoke</Button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  )
+}
+
+function TeamCard({ team, active, onOpen, onChanged, run }) {
+  const isOwner = team.role === 'owner'
+  const [removing, setRemoving] = useState(null)
+  const [leaving, setLeaving] = useState(false)
+
+  return (
+    <Card as="section" className="mb-6 p-5" aria-label={team.name}>
+      <div className="flex flex-wrap items-center gap-3">
+        <h2 className="text-lg font-semibold text-ink">{team.name}</h2>
+        <Badge>{ROLE_LABELS[team.role]}</Badge>
+        <span className="text-sm text-muted">{team.seats.used} of {team.seats.limit} seats · {team.plan} plan</span>
+        <div className="ml-auto">
+          {active ? <Badge tone="success">Open now</Badge> : <Button variant="secondary" size="sm" onClick={() => onOpen()}>Open this workspace</Button>}
+        </div>
+      </div>
+
+      <ul className="mt-4 divide-y divide-line" aria-label={`${team.name} members`}>
+        {team.members.map((member) => (
+          <li key={member.userId} className="flex flex-wrap items-center gap-3 py-3">
+            <span className="min-w-0 flex-1 truncate text-sm font-medium text-ink">{member.email || 'Member'}{member.you ? ' (you)' : ''}</span>
+            {isOwner && member.role !== 'owner' ? (
+              <>
+                <select
+                  aria-label={`Role for ${member.email}`}
+                  value={member.role}
+                  onChange={async (event) => { const role = event.target.value; if (await run((token) => setMemberRole(token, team.id, member.userId, role))) onChanged() }}
+                  className="rounded-lg border border-line bg-panel px-2 py-1.5 text-sm text-ink"
+                >
+                  <option value="editor">Editor</option>
+                  <option value="approver">Approver</option>
+                  <option value="viewer">Viewer</option>
+                </select>
+                <Button variant="ghost" size="sm" onClick={() => setRemoving(member)}>Remove</Button>
+              </>
+            ) : <Badge tone="neutral">{ROLE_LABELS[member.role]}</Badge>}
+          </li>
+        ))}
+      </ul>
+
+      {isOwner && <InviteSection team={team} onChanged={onChanged} run={run} />}
+      {!isOwner && <div className="mt-5"><Button variant="secondary" size="sm" onClick={() => setLeaving(true)}>Leave team</Button></div>}
+
+      {removing && (
+        <ConfirmDialog title={`Remove ${removing.email || 'this member'}?`} confirmLabel="Remove" onCancel={() => setRemoving(null)}
+          onConfirm={async () => { const target = removing; setRemoving(null); if (await run((token) => removeMember(token, team.id, target.userId))) onChanged() }}>
+          They lose access to this team workspace. Nothing in the workspace is deleted.
+        </ConfirmDialog>
+      )}
+      {leaving && (
+        <ConfirmDialog title={`Leave ${team.name}?`} confirmLabel="Leave" onCancel={() => setLeaving(false)}
+          onConfirm={async () => { setLeaving(false); if (await run((token) => leaveTeam(token, team.id))) { onOpen(''); onChanged() } }}>
+          You lose access to this team workspace until the owner invites you again.
+        </ConfirmDialog>
+      )}
+    </Card>
+  )
+}
+
+function Team() {
+  useDocumentTitle('Team')
+  const { configured, getToken } = useAuth()
+  const { teams, activeTeamId, setActiveTeamId, refresh, error, settled } = useTeams()
+  const toast = useToast()
+  const [name, setName] = useState('')
+  const [problem, setProblem] = useState('')
+  const [busy, setBusy] = useState(false)
+
+  // Runs one server action. Errors are shown, never swallowed. Returns the result, or null.
+  async function run(task) {
+    setProblem('')
+    setBusy(true)
+    try {
+      return await task(await getToken())
+    } catch (failure) {
+      setProblem(failure.message)
+      return null
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function submitCreate(event) {
+    event.preventDefault()
+    const result = await run((token) => createTeam(token, name))
+    if (!result) return
+    setName('')
+    await refresh()
+    setActiveTeamId(result.teamId)
+    toast.show('Team created.')
+  }
+
+  const header = <PageHeader title="Team" description="Share a workspace with your team. Editors write, approvers sign off, viewers read." />
+  if (!configured) return <>{header}<Notice tone="info">Team workspaces need an account, and accounts are not set up on this site.</Notice></>
+
+  return (
+    <>
+      {header}
+      {error && <Notice tone="warning" className="mb-5">Teams could not be loaded: {error}</Notice>}
+      {problem && <Notice tone="danger" className="mb-5">{problem}</Notice>}
+      {teams.map((team) => (
+        <TeamCard key={team.id} team={team} active={team.id === activeTeamId} onOpen={(id = team.id) => setActiveTeamId(id)} onChanged={refresh} run={run} />
+      ))}
+      <Card className="p-5">
+        <h2 className="text-base font-semibold text-ink">{teams.length ? 'Create another team' : 'Create a team'}</h2>
+        <p className="mt-1 text-sm text-muted">The team uses your plan for its limits. Team workspaces are included in Business (5 seats) and Agency (15 seats). Your personal workspace is not changed.</p>
+        <form onSubmit={submitCreate} className="mt-4 grid gap-3 sm:max-w-xl sm:grid-cols-[1fr_auto] sm:items-end" noValidate>
+          <TextField label="Team name" value={name} onChange={(event) => setName(event.target.value)} maxLength={60} autoComplete="off" />
+          <Button type="submit" disabled={busy || !settled}>Create team</Button>
+        </form>
+      </Card>
+    </>
+  )
+}
+
+export default Team
