@@ -31,6 +31,9 @@ describe('Team page', () => {
   it('creates a team and opens it', async () => {
     api.createTeam.mockResolvedValue({ teamId: 't9' })
     renderTeam()
+    // Nothing to type until the person chooses to add a team.
+    expect(screen.queryByLabelText('Team name')).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Add team' }))
     await userEvent.type(screen.getByLabelText('Team name'), 'Studio')
     await userEvent.click(screen.getByRole('button', { name: 'Create team' }))
     await waitFor(() => expect(api.createTeam).toHaveBeenCalledWith('tok', 'Studio'))
@@ -40,6 +43,7 @@ describe('Team page', () => {
   it('shows the plan message when the server refuses', async () => {
     api.createTeam.mockRejectedValue(new Error('This team has no free seats.'))
     renderTeam()
+    await userEvent.click(screen.getByRole('button', { name: 'Add team' }))
     await userEvent.type(screen.getByLabelText('Team name'), 'Studio')
     await userEvent.click(screen.getByRole('button', { name: 'Create team' }))
     expect(await screen.findByRole('alert')).toHaveTextContent(/no free seats/)
@@ -59,6 +63,14 @@ describe('Team page', () => {
     await waitFor(() => expect(api.setMemberRole).toHaveBeenCalledWith('tok', 't1', 'u2', 'viewer'))
     await userEvent.click(screen.getByRole('button', { name: 'Revoke' }))
     await waitFor(() => expect(api.revokeInvite).toHaveBeenCalledWith('tok', 't1', 'i1'))
+  })
+
+  it('closes the add-team dialog without creating anything when cancelled', async () => {
+    renderTeam()
+    await userEvent.click(screen.getByRole('button', { name: 'Add team' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+    expect(screen.queryByLabelText('Team name')).not.toBeInTheDocument()
+    expect(api.createTeam).not.toHaveBeenCalled()
   })
 
   it('gives non-owners no invite or role controls, only Leave', () => {

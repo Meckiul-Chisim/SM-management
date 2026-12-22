@@ -1,4 +1,4 @@
-import { Check, Copy } from 'lucide-react'
+import { Check, Copy, Plus, Users } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import Badge from '../components/ui/Badge.jsx'
@@ -6,6 +6,7 @@ import Button from '../components/ui/Button.jsx'
 import Card from '../components/ui/Card.jsx'
 import ConfirmDialog from '../components/ui/ConfirmDialog.jsx'
 import { SelectField, TextField } from '../components/ui/Field.jsx'
+import Modal from '../components/ui/Modal.jsx'
 import Notice from '../components/ui/Notice.jsx'
 import PageHeader from '../components/ui/PageHeader.jsx'
 import { SITE_URL } from '../config/downloads.js'
@@ -141,6 +142,7 @@ function Team() {
   const [name, setName] = useState('')
   const [problem, setProblem] = useState('')
   const [busy, setBusy] = useState(false)
+  const [creating, setCreating] = useState(false)
 
   // Runs one server action. Errors are shown, never swallowed. Returns the result, or null.
   async function run(task) {
@@ -161,6 +163,7 @@ function Team() {
     const result = await run((token) => createTeam(token, name))
     if (!result) return
     setName('')
+    setCreating(false)
     await refresh()
     setActiveTeamId(result.teamId)
     toast.show('Team created.')
@@ -173,18 +176,30 @@ function Team() {
     <>
       {header}
       {error && <Notice tone="warning" className="mb-5">Teams could not be loaded: {error}</Notice>}
-      {problem && <Notice tone="danger" className="mb-5">{problem}</Notice>}
+      {problem && !creating && <Notice tone="danger" className="mb-5">{problem}</Notice>}
       {teams.map((team) => (
         <TeamCard key={team.id} team={team} active={team.id === activeTeamId} onOpen={(id = team.id) => setActiveTeamId(id)} onChanged={refresh} run={run} />
       ))}
-      <Card className="p-5">
-        <h2 className="text-base font-semibold text-ink">{teams.length ? 'Create another team' : 'Create a team'}</h2>
-        <p className="mt-1 text-sm text-muted">The team uses your plan for its limits, including how many people can join: 1 on Free, 2 on Creator, 3 on Pro, 5 on Business and 15 on Agency. Your personal workspace is not changed.</p>
-        <form onSubmit={submitCreate} className="mt-4 grid gap-3 sm:max-w-xl sm:grid-cols-[1fr_auto] sm:items-end" noValidate>
-          <TextField label="Team name" value={name} onChange={(event) => setName(event.target.value)} maxLength={60} autoComplete="off" />
-          <Button type="submit" disabled={busy || !settled}>Create team</Button>
-        </form>
+      <Card className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center" aria-label="Add a team">
+        <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-brand-50 text-brand-800"><Users size={20} aria-hidden="true" /></span>
+        <div className="min-w-0 flex-1">
+          <h2 className="text-base font-semibold text-ink">{teams.length ? 'Add another team' : 'Work together in a team'}</h2>
+          <p className="mt-1 text-sm text-muted">A team has its own shared workspace. It uses your plan for its limits, including how many people can join: 1 on Free, 2 on Creator, 3 on Pro, 5 on Business and 15 on Agency. Your personal workspace is not changed.</p>
+        </div>
+        <Button onClick={() => { setProblem(''); setName(''); setCreating(true) }} disabled={!settled}><Plus size={17} aria-hidden="true" />Add team</Button>
       </Card>
+      {creating && (
+        <Modal title="Add a team" description="Choose a name your team will recognise. You can invite people afterwards." onClose={() => setCreating(false)}>
+          <form onSubmit={submitCreate} className="space-y-4" noValidate>
+            <TextField label="Team name" value={name} onChange={(event) => setName(event.target.value)} maxLength={60} autoComplete="off" data-autofocus />
+            {problem && <p role="alert" className="text-sm font-medium text-danger">{problem}</p>}
+            <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+              <Button variant="secondary" onClick={() => setCreating(false)}>Cancel</Button>
+              <Button type="submit" disabled={busy}>Create team</Button>
+            </div>
+          </form>
+        </Modal>
+      )}
     </>
   )
 }
