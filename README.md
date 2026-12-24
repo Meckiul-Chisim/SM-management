@@ -105,11 +105,12 @@ A public board that ranks members by the views of one YouTube video. Views are r
 
 ## Team workspaces
 
-A shared workspace for a team, with roles and an approval step. Needs migration `0010_team_workspaces.sql`. Your personal workspace is never changed.
+A shared workspace for a team, with roles and an approval step. Needs migration `0010_team_workspaces.sql` (and `0014_team_media.sql` for files). Your personal workspace is never changed.
 
 - **Roles:** owner (members, invites, billing), approver (edits and approves), editor (edits and submits for approval), viewer (read only). The database enforces them, so a modified browser cannot bypass them.
 - **Plans:** a team uses its owner's plan for limits. Seats (people, including the owner): Free 1, Creator 2, Pro 3, Business 5, Agency 15. They are `limits.seats` in `src/config/plans.js`; `team_seat_limit()` in migration `0011_plan_team_seats.sql` holds the same numbers and a test checks they match.
 - **Invites:** the owner creates a link and shares it. It works once, expires in 7 days and only a hash of its token is stored. No email is sent.
 - **Approval:** a post carries `approval: { state, by, at, note }` (pending, approved, changes_requested). Only approvers and the owner can approve or request changes. Editing the text of an approved post cancels its approval. The recorded name and time are display-only.
-- **Not shared yet:** file attachments (they live in each person's private storage).
+- **Files:** attachments in a team workspace are stored under `media/team/<team id>/` (migration `0014_team_media.sql`). Every member can open them; owner, editor and approver can add or remove them; viewers and outsiders cannot write. Files attached before this, in a personal workspace, stay private to their owner and are not moved.
+- **Not shared yet:** nothing else is known to be missing here.
 - Database rule checks that need a real Postgres are described in `supabase/tests/README.md`.

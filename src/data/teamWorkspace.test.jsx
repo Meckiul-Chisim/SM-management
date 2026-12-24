@@ -6,7 +6,7 @@ import { WorkspaceProvider } from '../context/WorkspaceProvider.jsx'
 import { useWorkspace } from '../hooks/useWorkspace.js'
 
 vi.mock('../services/mediaStore.js', () => ({ getMediaFile: vi.fn(), saveMediaFile: vi.fn() }))
-vi.mock('../services/remoteMedia.js', () => ({ downloadRemoteFile: vi.fn(async () => null) }))
+vi.mock('../services/remoteMedia.js', () => ({ downloadRemoteFile: vi.fn(async () => null), setMediaScope: vi.fn() }))
 
 // Stand-ins for the two tables, keyed by the column each one uses.
 const tables = { workspaces: new Map(), team_workspaces: new Map() }
