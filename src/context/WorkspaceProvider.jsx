@@ -9,7 +9,7 @@ import { useAuth } from '../hooks/useAuth.js'
 import { useTeams } from '../hooks/useTeams.js'
 import { getSupabase } from '../services/supabase.js'
 import { getMediaFile, saveMediaFile } from '../services/mediaStore.js'
-import { downloadRemoteFile } from '../services/remoteMedia.js'
+import { downloadRemoteFile, setMediaScope } from '../services/remoteMedia.js'
 import { createId } from '../utils/id.js'
 import { WorkspaceContext } from './workspaceContext.js'
 
@@ -63,6 +63,8 @@ export function WorkspaceProvider({ children }) {
     let cancelled = false
 
     async function load() {
+      // Attached files are looked up in the folder of the workspace being opened.
+      setMediaScope(teamId)
       try {
         const client = await getSupabase()
         let row = await fetchRemoteWorkspace(client, scope)

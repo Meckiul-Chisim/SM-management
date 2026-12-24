@@ -19,6 +19,7 @@ vi.mock('../services/mediaStore.js', () => ({
 }))
 vi.mock('../services/remoteMedia.js', () => ({
   downloadRemoteFile: mediaMocks.downloadRemoteFile,
+  setMediaScope: vi.fn(),
 }))
 
 // A tiny in-memory stand-in for the Supabase "workspaces" table, with the revision rule.
