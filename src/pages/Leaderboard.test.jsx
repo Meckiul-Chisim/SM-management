@@ -5,7 +5,7 @@ import Leaderboard from './Leaderboard.jsx'
 
 const auth = { loading: false, user: null, getToken: vi.fn(async () => 'tok') }
 vi.mock('../hooks/useAuth.js', () => ({ useAuth: () => auth }))
-const api = vi.hoisted(() => ({ fetchLeaderboard: vi.fn() }))
+const api = vi.hoisted(() => ({ fetchLeaderboard: vi.fn(), refreshViews: vi.fn() }))
 vi.mock('../services/leaderboardApi.js', () => api)
 
 const entries = [
@@ -18,6 +18,7 @@ beforeEach(() => {
   vi.clearAllMocks()
   auth.user = null
   api.fetchLeaderboard.mockResolvedValue({ entries })
+  api.refreshViews.mockResolvedValue({ checked: true, linked: 1, savedHandle: true, matched: 1, views: 500, problems: [] })
 })
 
 describe('Leaderboard page', () => {
@@ -26,7 +27,8 @@ describe('Leaderboard page', () => {
     expect(await screen.findByText('Creator AAAAA')).toBeInTheDocument()
     expect(api.fetchLeaderboard).toHaveBeenCalledWith('')
     expect(screen.getByText('1.3M')).toBeInTheDocument()
-    expect(screen.getByText(/not verified/i)).toBeInTheDocument()
+    expect(screen.getByText(/channel matches the YouTube handle/i)).toBeInTheDocument()
+    expect(api.refreshViews).not.toHaveBeenCalled()
     expect(screen.getByRole('link', { name: 'Sign in' })).toBeInTheDocument()
     expect(screen.queryByText('Your listing')).not.toBeInTheDocument()
   })
@@ -53,14 +55,30 @@ describe('Leaderboard page', () => {
     expect(screen.getByText(/You appear as @meckiul/)).toHaveTextContent('ranks #3')
     expect(screen.queryByRole('textbox')).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /save/i })).not.toBeInTheDocument()
-    expect(screen.queryByText(/no profile handle/)).not.toBeInTheDocument()
+      })
+
+  it('refreshes views from YouTube for a signed-in member before loading the board', async () => {
+    auth.user = { id: 'u1' }
+    api.fetchLeaderboard.mockResolvedValue({ entries, me: { code: 'ZZZZZ', name: '@meckiul', views: 500, platform: 'YouTube', rank: 3 } })
+    renderPage()
+    await screen.findByText('Your place')
+    expect(api.refreshViews).toHaveBeenCalledWith('tok')
   })
 
-  it('points a member without a saved handle to Brands & profiles', async () => {
+  it('explains why a pasted video did not count', async () => {
     auth.user = { id: 'u1' }
-    api.fetchLeaderboard.mockResolvedValue({ entries, me: { code: 'ZZZZZ', name: 'Creator ZZZZZ', views: 500, platform: 'YouTube', rank: 3 } })
+    api.refreshViews.mockResolvedValue({ checked: true, linked: 1, savedHandle: true, matched: 0, views: 0, problems: [{ videoId: 'abcdefghijk', reason: 'handle_mismatch', channelHandle: 'other' }] })
+    api.fetchLeaderboard.mockResolvedValue({ entries, me: { code: 'ZZZZZ', name: 'Creator ZZZZZ', views: 0, platform: '', rank: null } })
     renderPage()
-    expect(await screen.findByText(/no profile handle is saved/)).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /Brands & profiles/ })).toHaveAttribute('href', '/brands')
+    expect(await screen.findByText(/belongs to the channel @other/)).toBeInTheDocument()
+  })
+
+  it('still shows the board when YouTube cannot be reached', async () => {
+    auth.user = { id: 'u1' }
+    api.refreshViews.mockRejectedValue(new Error('Views from YouTube are not switched on for this site yet.'))
+    api.fetchLeaderboard.mockResolvedValue({ entries, me: { code: 'ZZZZZ', name: 'Creator ZZZZZ', views: 0, platform: '', rank: null } })
+    renderPage()
+    expect(await screen.findByText(/not switched on/)).toBeInTheDocument()
+    expect(screen.getByText('Creator AAAAA')).toBeInTheDocument()
   })
 })
