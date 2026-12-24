@@ -2,6 +2,7 @@
 
 import { createLeaderboardStore } from './leaderboard.js'
 import { fail } from './runtime.js'
+import { fetchChannelHandles, fetchVideos } from './youtube.js'
 import { createRest, getUserFromToken } from './supabase.js'
 
 const clean = (value) => (typeof value === 'string' ? value.trim() : '')
@@ -10,8 +11,11 @@ export function createLeaderboardDeps(source = process.env) {
   const url = clean(source.SUPABASE_URL).replace(/\/+$/, '')
   const serviceKey = clean(source.SUPABASE_SERVICE_ROLE_KEY)
   if (!url || !serviceKey) return { error: 'SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are required.' }
+  const key = clean(source.YOUTUBE_API_KEY)
   return {
     store: createLeaderboardStore(createRest({ url, serviceKey })),
+    // Off until a YouTube API key is added to the server settings.
+    youtube: key ? { fetchVideos: (ids) => fetchVideos(ids, { key }), fetchChannelHandles: (ids) => fetchChannelHandles(ids, { key }) } : null,
     authenticate: (request) => {
       const header = request.headers.get('authorization') || ''
       const token = header.toLowerCase().startsWith('bearer ') ? header.slice(7).trim() : ''
