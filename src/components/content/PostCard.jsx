@@ -7,7 +7,7 @@ import { checklistProgress } from '../../data/postChecklist.js'
 import { DEFAULT_BRAND_COLOUR } from '../../utils/colour.js'
 import { formatDateTime } from '../../utils/dates.js'
 import PlatformName from '../ui/PlatformName.jsx'
-import { APPROVAL_LABELS, approvalActions, approvalState } from '../../utils/approval.js'
+import { APPROVAL_LABELS, approvalActions, approvalState, statusNeedsApproval, submittedBy } from '../../utils/approval.js'
 
 const ACTION_LABELS = { submit: 'Submit for approval', withdraw: 'Withdraw', approve: 'Approve', requestChanges: 'Request changes', reopen: 'Reopen for edits' }
 const STATE_TONES = { none: 'neutral', pending: 'warning', approved: 'success', changes_requested: 'danger' }
@@ -15,10 +15,10 @@ const day = (value) => (value ? new Date(value).toLocaleDateString(undefined, { 
 
 // One post. The status can be changed right here; moving to Planned without a date
 // opens the editor so a date can be chosen (a plan always needs a date).
-function PostCard({ post, brand, copied, copiedDetails, highlighted, onCopy, onCopyDetails, onToggleStep, onTagClick, onEdit, onRepurpose, onDuplicate, onDelete, onStatusChange, teamRole, onApproval }) {
+function PostCard({ post, brand, copied, copiedDetails, highlighted, onCopy, onCopyDetails, onToggleStep, onTagClick, onEdit, onRepurpose, onDuplicate, onDelete, onStatusChange, teamRole, onApproval, approvalRequired = false, userId = '' }) {
   const state = approvalState(post)
   // Approval only exists in team workspaces (teamRole is set there).
-  const actions = teamRole ? approvalActions(teamRole, state) : []
+  const actions = teamRole ? approvalActions(teamRole, state, { ownPost: approvalRequired && submittedBy(post, userId) }) : []
   return (
     <Card
       as="article"
@@ -44,7 +44,7 @@ function PostCard({ post, brand, copied, copiedDetails, highlighted, onCopy, onC
             onChange={(event) => onStatusChange(event.target.value)}
             className="rounded-md border border-line bg-surface px-2 py-1.5 text-xs font-medium text-ink hover:border-brand-100 focus-visible:outline-2 focus-visible:outline-brand-700"
           >
-            {POST_STATUSES.map((status) => <option key={status} value={status}>{status}</option>)}
+            {POST_STATUSES.map((status) => <option key={status} value={status} disabled={statusNeedsApproval(approvalRequired, post, status)}>{status}</option>)}
           </select>
         </label>
       </div>

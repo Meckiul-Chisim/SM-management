@@ -19,6 +19,7 @@ import {
   parseTags,
   tagsLength,
 } from '../../data/postDetails.js'
+import { statusNeedsApproval } from '../../utils/approval.js'
 import { deleteMediaFile, isCloudMedia, saveMediaFile } from '../../services/mediaStore.js'
 import { createId } from '../../utils/id.js'
 
@@ -28,7 +29,7 @@ const BLANK = { title: '', caption: '', brandId: '', platform: 'Instagram', stat
 
 // Create or edit a post. `initial` pre-fills a new post (from the draft helper,
 // a repurposed post, or a calendar day). Form state resets each time it opens.
-function PostFormModal({ post, initial, brands, snippets = [], knownTags = [], onSave, onClose }) {
+function PostFormModal({ approvalRequired = false, post, initial, brands, snippets = [], knownTags = [], onSave, onClose }) {
   const [form, setForm] = useState(() => {
     const start = { ...BLANK, ...(initial || {}), ...(post || {}) }
     // Tags are edited as one comma-separated line and split again when saving.
@@ -156,7 +157,7 @@ function PostFormModal({ post, initial, brands, snippets = [], knownTags = [], o
             {PLATFORMS.map((platform) => <option key={platform} value={platform}>{platform}</option>)}
           </SelectField>
           <SelectField label="Status" value={form.status} error={errors.status} onChange={set('status')} hint={POST_STATUS_HELP[form.status]}>
-            {POST_STATUSES.map((status) => <option key={status} value={status}>{status}</option>)}
+            {POST_STATUSES.map((status) => <option key={status} value={status} disabled={statusNeedsApproval(approvalRequired, { ...post, status: post?.status }, status) && form.status !== status}>{status}</option>)}
           </SelectField>
           <TextField
             label="Planned date and time"

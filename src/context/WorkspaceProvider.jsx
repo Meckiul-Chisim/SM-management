@@ -160,7 +160,7 @@ export function WorkspaceProvider({ children }) {
         synced.current = data
         setSaveFailed(false)
       } catch (failure) {
-        if (/approval_forbidden/.test(failure?.message || '')) {
+        if (/approval_forbidden|approval_required|self_approval/.test(failure?.message || '')) {
           try {
             const client = await getSupabase()
             const latest = await fetchRemoteWorkspace(client, scope)
@@ -168,7 +168,13 @@ export function WorkspaceProvider({ children }) {
             revision.current = latest.revision
             synced.current = next
             dispatch({ type: 'workspace/replace', data: next })
-            setNotice({ tone: 'warning', message: 'Only an approver or the team owner can approve a post or request changes, so that change was not saved.' })
+            const text = failure?.message || ''
+            const message = /self_approval/.test(text)
+              ? 'Someone else has to approve a post you submitted, so that change was not saved.'
+              : /approval_required/.test(text)
+                ? 'This team needs a post approved before it is Ready or Planned, so that change was not saved.'
+                : 'Only an approver or the team owner can approve a post or request changes, so that change was not saved.'
+            setNotice({ tone: 'warning', message })
             return
           } catch {
             // Fall through to the generic save warning.

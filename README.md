@@ -19,7 +19,7 @@ Social handles are saved as notes only. Connecting social accounts, checking acc
 
 ## Future improvements
 
-Potential future work includes team seats and approvals, a shared media library, AI-assisted writing and additional workspace reporting. These are not currently available.
+Potential future work includes a shared media library, AI-assisted writing and additional workspace reporting. These are not currently available.
 
 ## Development
 
@@ -111,6 +111,7 @@ A shared workspace for a team, with roles and an approval step. Needs migration 
 - **Plans:** a team uses its owner's plan for limits. Seats (people, including the owner): Free 1, Creator 2, Pro 3, Business 5, Agency 15. They are `limits.seats` in `src/config/plans.js`; `team_seat_limit()` in migration `0011_plan_team_seats.sql` holds the same numbers and a test checks they match.
 - **Invites:** the owner creates a link and shares it. It works once, expires in 7 days and only a hash of its token is stored. No email is sent.
 - **Approval:** a post carries `approval: { state, by, at, note }` (pending, approved, changes_requested). Only approvers and the owner can approve or request changes. Editing the text of an approved post cancels its approval. The recorded name and time are display-only.
+- **Optional approval rule** (migration `0015_approval_rule.sql`, off by default, switched on by the owner on the Team page): a post can only become Ready or Planned once approved, it must be submitted before it can be approved, and nobody can approve a post they submitted. The database stamps who submitted from the signed-in account (`approval.sid`), so it cannot be forged. Posts already Ready or Planned are left alone. The rule needs two people who can approve between them (for example the owner and one approver).
 - **Files:** attachments in a team workspace are stored under `media/team/<team id>/` (migration `0014_team_media.sql`). Every member can open them; owner, editor and approver can add or remove them; viewers and outsiders cannot write. Files attached before this, in a personal workspace, stay private to their owner and are not moved.
 - **Not shared yet:** nothing else is known to be missing here.
 - Database rule checks that need a real Postgres are described in `supabase/tests/README.md`.
