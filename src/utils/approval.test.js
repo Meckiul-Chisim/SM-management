@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { approvalActions, approvalState, cleanApproval, editsContent, nextApproval } from './approval.js'
+import { approvalActions, approvalState, cleanApproval, editsContent, nextApproval, statusNeedsApproval, submittedBy } from './approval.js'
 import { filterPosts } from './filters.js'
 
 describe('approvalActions', () => {
@@ -56,5 +56,28 @@ describe('approval filter', () => {
     expect(filterPosts(posts, { approval: 'pending' }).map((post) => post.id)).toEqual(['1'])
     expect(filterPosts(posts, { approval: 'none' }).map((post) => post.id)).toEqual(['2'])
     expect(filterPosts(posts).length).toBe(2)
+  })
+})
+
+describe('team approval rule', () => {
+  const draft = { status: 'Draft' }
+  it('blocks Ready and Planned until approved, only when the team requires it', () => {
+    expect(statusNeedsApproval(true, draft, 'Ready')).toBe(true)
+    expect(statusNeedsApproval(true, draft, 'Planned')).toBe(true)
+    expect(statusNeedsApproval(true, draft, 'Draft')).toBe(false)
+    expect(statusNeedsApproval(true, { ...draft, approval: { state: 'approved' } }, 'Ready')).toBe(false)
+    expect(statusNeedsApproval(false, draft, 'Ready')).toBe(false)
+  })
+  it('leaves a post that is already Ready alone', () => {
+    expect(statusNeedsApproval(true, { status: 'Ready' }, 'Ready')).toBe(false)
+  })
+  it('hides Approve from the person who submitted the post', () => {
+    expect(approvalActions('approver', 'pending', { ownPost: true })).toEqual(['withdraw'])
+    expect(approvalActions('approver', 'pending')).toEqual(['withdraw', 'approve', 'requestChanges'])
+    expect(submittedBy({ approval: { sid: 'u1' } }, 'u1')).toBe(true)
+    expect(submittedBy({ approval: { sid: 'u1' } }, 'u2')).toBe(false)
+  })
+  it('keeps the stamped submitter id when a workspace loads', () => {
+    expect(cleanApproval({ state: 'pending', sid: 'u1' })).toMatchObject({ sid: 'u1' })
   })
 })

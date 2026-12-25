@@ -29,6 +29,7 @@ function setup({ plan = 'business', seats = 5 } = {}) {
     },
     createWorkspace: async (teamId) => { state.workspaces.push(teamId) },
     removeTeam: async (teamId) => { state.teams = state.teams.filter((t) => t.id !== teamId); state.members = state.members.filter((m) => m.teamId !== teamId) },
+    setApprovalRule: async (teamId, required) => { state.teams.find((t) => t.id === teamId).requireApproval = required },
     renameTeam: async (teamId, name) => { state.teams.find((t) => t.id === teamId).name = name },
     setRole: async (teamId, userId, role) => { const m = state.members.find((x) => x.teamId === teamId && x.userId === userId && x.role !== 'owner'); if (m) m.role = role },
     removeMember: async (teamId, userId) => { state.members = state.members.filter((m) => !(m.teamId === teamId && m.userId === userId && m.role !== 'owner')) },
@@ -42,6 +43,19 @@ function setup({ plan = 'business', seats = 5 } = {}) {
   const post = (as, body) => handleTeamsChange(new Request('https://x/api/teams', { method: 'POST', headers: as ? { authorization: `Bearer ${as}` } : {}, body: JSON.stringify(body) }), deps)
   return { state, get, post }
 }
+
+describe('approval rule', () => {
+  it('only the owner switches it, and everyone in the team sees it', async () => {
+    const { get, post } = setup()
+    expect((await post(EDITOR, { action: 'setApprovalRule', teamId: TEAM, required: true })).status).toBe(403)
+    expect((await post(OWNER, { action: 'setApprovalRule', teamId: TEAM, required: 'yes' })).status).toBe(400)
+    expect((await post(STRANGER, { action: 'setApprovalRule', teamId: TEAM, required: true })).status).toBe(404)
+    expect((await post(OWNER, { action: 'setApprovalRule', teamId: TEAM, required: true })).status).toBe(200)
+    expect((await (await get(EDITOR)).json()).teams[0].requireApproval).toBe(true)
+    await post(OWNER, { action: 'setApprovalRule', teamId: TEAM, required: false })
+    expect((await (await get(EDITOR)).json()).teams[0].requireApproval).toBe(false)
+  })
+})
 
 describe('reading teams', () => {
   it('needs sign-in and only shows a person their own teams', async () => {
@@ -183,5 +197,19 @@ describe('team seats follow the purchased plan', () => {
   it('gives the free plan one seat, just the owner, and more as plans go up', () => {
     expect(PLAN_ORDER.map((id) => seatLimit(id))).toEqual([1, 2, 3, 5, 15])
     expect(seatLimit('something-else')).toBe(1)
+  })
+})
+
+describe('migration 0015: approval rule', () => {
+  const sql = readFileSync(new URL('../supabase/migrations/0015_approval_rule.sql', import.meta.url), 'utf8')
+  it('is off by default, only adds things, and keeps the function private', () => {
+    expect(sql).toMatch(/require_approval boolean not null default false/)
+    expect(sql).not.toMatch(/drop table|delete from|truncate/i)
+    expect(sql).toMatch(/revoke all on function public\.enforce_approval_rule/)
+  })
+  it('stamps the submitter from the account and blocks self-approval', () => {
+    expect(sql).toContain("to_jsonb(uid::text)")
+    expect(sql).toContain("raise exception 'self_approval'")
+    expect(sql).toContain("raise exception 'approval_required'")
   })
 })

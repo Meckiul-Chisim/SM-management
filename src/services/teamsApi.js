@@ -14,3 +14,4 @@ export const setMemberRole = (token, teamId, userId, role) => act(token, { actio
 export const removeMember = (token, teamId, userId) => act(token, { action: 'removeMember', teamId, userId })
 export const leaveTeam = (token, teamId) => act(token, { action: 'leave', teamId })
 export const renameTeam = (token, teamId, name) => act(token, { action: 'rename', teamId, name })
+export const setApprovalRule = (token, teamId, required) => act(token, { action: 'setApprovalRule', teamId, required })

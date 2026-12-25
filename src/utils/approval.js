@@ -27,17 +27,22 @@ export function cleanApproval(value) {
     ...(text(value.by, 100) ? { by: text(value.by, 100) } : {}),
     ...(at && !Number.isNaN(Date.parse(at)) ? { at } : {}),
     ...(text(value.note, NOTE_MAX) ? { note: text(value.note, NOTE_MAX) } : {}),
+    // Who submitted it. Stamped by the database when the team requires approval; never trusted
+    // from the browser. Used only to hide the Approve button from the person who submitted.
+    ...(text(value.sid, 40) ? { sid: text(value.sid, 40) } : {}),
   }
 }
 
 // What this person may do with a post in this state. Viewers and people outside a team get nothing.
-export function approvalActions(role, state) {
+// `ownPost` is true when the team requires approval and this person submitted the post: they
+// cannot decide on it themselves.
+export function approvalActions(role, state, { ownPost = false } = {}) {
   const writer = WRITER_ROLES.includes(role)
   const approver = APPROVER_ROLES.includes(role)
   const actions = []
   if (writer && (state === 'none' || state === 'changes_requested')) actions.push('submit')
   if (writer && state === 'pending') actions.push('withdraw')
-  if (approver && state === 'pending') actions.push('approve', 'requestChanges')
+  if (approver && state === 'pending' && !ownPost) actions.push('approve', 'requestChanges')
   if (writer && state === 'approved') actions.push('reopen')
   return actions
 }
@@ -55,3 +60,8 @@ export function nextApproval(action, { by = '', note = '', now = new Date() } = 
 // "this text was approved".
 export const editsContent = (before, values) =>
   ['title', 'caption', 'platform'].some((key) => key in values && values[key] !== before[key])
+
+// When a team requires approval, a post may only be Ready or Planned once it is approved.
+export const GATED_STATUSES = ['Ready', 'Planned']
+export const statusNeedsApproval = (required, post, status) => Boolean(required) && GATED_STATUSES.includes(status) && approvalState(post) !== 'approved' && post?.status !== status
+export const submittedBy = (post, userId) => Boolean(userId) && post?.approval?.sid === userId

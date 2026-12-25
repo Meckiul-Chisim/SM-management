@@ -14,7 +14,7 @@ import { useAuth } from '../hooks/useAuth.js'
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js'
 import { useTeams } from '../hooks/useTeams.js'
 import { useToast } from '../hooks/useToast.js'
-import { createInvite, createTeam, leaveTeam, removeMember, revokeInvite, setMemberRole } from '../services/teamsApi.js'
+import { createInvite, createTeam, leaveTeam, removeMember, revokeInvite, setApprovalRule, setMemberRole } from '../services/teamsApi.js'
 import { isNativeApp } from '../utils/platform.js'
 
 const ROLE_LABELS = { owner: 'Owner', editor: 'Editor', approver: 'Approver', viewer: 'Viewer' }
@@ -115,6 +115,21 @@ function TeamCard({ team, active, onOpen, onChanged, run }) {
         ))}
       </ul>
 
+      {isOwner && (
+        <label className="mt-5 flex items-start gap-3 rounded-lg border border-line p-3 text-sm">
+          <input
+            type="checkbox"
+            className="mt-0.5 size-4"
+            checked={team.requireApproval}
+            onChange={async (event) => { const required = event.target.checked; if (await run((token) => setApprovalRule(token, team.id, required))) onChanged() }}
+          />
+          <span>
+            <span className="block font-medium text-ink">Require approval before Ready or Planned</span>
+            <span className="block text-muted">A post can only be Ready or Planned once an approver or the owner approves it, and nobody can approve a post they submitted themselves. Needs at least two people who can approve between you.</span>
+          </span>
+        </label>
+      )}
+      {!isOwner && team.requireApproval && <p className="mt-5 text-sm text-muted">This team requires approval before a post is Ready or Planned.</p>}
       {isOwner && <InviteSection team={team} onChanged={onChanged} run={run} />}
       {!isOwner && <div className="mt-5"><Button variant="secondary" size="sm" onClick={() => setLeaving(true)}>Leave team</Button></div>}
 

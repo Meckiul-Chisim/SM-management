@@ -25,8 +25,8 @@ const isUuid = (value) => typeof value === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}
 export function createTeamStore(rest) {
   return {
     async teamsOf(userId) {
-      const rows = (await rest.select('team_members', `user_id=${eq(userId)}&select=role,teams(id,name,owner_id)`)) || []
-      return rows.filter((row) => row.teams).map((row) => ({ id: row.teams.id, name: row.teams.name, ownerId: row.teams.owner_id, role: row.role }))
+      const rows = (await rest.select('team_members', `user_id=${eq(userId)}&select=role,teams(id,name,owner_id,require_approval)`)) || []
+      return rows.filter((row) => row.teams).map((row) => ({ id: row.teams.id, name: row.teams.name, ownerId: row.teams.owner_id, requireApproval: Boolean(row.teams.require_approval), role: row.role }))
     },
     async roleOf(teamId, userId) {
       const rows = await rest.select('team_members', `team_id=${eq(teamId)}&user_id=${eq(userId)}&select=role&limit=1`)
@@ -62,6 +62,9 @@ export function createTeamStore(rest) {
     },
     async renameTeam(teamId, name) {
       await rest.patch('teams', `id=${eq(teamId)}`, { name })
+    },
+    async setApprovalRule(teamId, required) {
+      await rest.patch('teams', `id=${eq(teamId)}`, { require_approval: required })
     },
     async setRole(teamId, userId, role) {
       await rest.patch('team_members', `team_id=${eq(teamId)}&user_id=${eq(userId)}&role=neq.owner`, { role })
@@ -109,6 +112,7 @@ async function describeTeam(deps, team, userId) {
     id: team.id,
     name: team.name,
     role: team.role,
+    requireApproval: Boolean(team.requireApproval),
     plan,
     seats: { used: members.length, limit: deps.seatLimit(plan) },
     members: members.map((member) => ({ userId: member.userId, email: member.email, role: member.role, you: member.userId === userId })),
@@ -180,6 +184,13 @@ const actions = {
   async leave(body, user, deps, role) {
     if (role === 'owner') return fail(400, 'owner_cannot_leave', 'The owner cannot leave the team.')
     await deps.store.removeMember(body.teamId, user.id)
+    return json(200, { done: true })
+  },
+
+  async setApprovalRule(body, user, deps, role) {
+    if (role !== 'owner') return fail(403, 'owner_only', 'Only the team owner can change this rule.')
+    if (typeof body.required !== 'boolean') return fail(400, 'bad_request', 'Say whether approval is required.')
+    await deps.store.setApprovalRule(body.teamId, body.required)
     return json(200, { done: true })
   },
 

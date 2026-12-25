@@ -23,7 +23,7 @@ import { useAuth } from '../hooks/useAuth.js'
 import { useTeams } from '../hooks/useTeams.js'
 import Modal from '../components/ui/Modal.jsx'
 import { TextareaField } from '../components/ui/Field.jsx'
-import { APPROVER_ROLES, NOTE_MAX, approvalState, editsContent, nextApproval } from '../utils/approval.js'
+import { APPROVER_ROLES, NOTE_MAX, approvalState, editsContent, nextApproval, statusNeedsApproval } from '../utils/approval.js'
 import { copyText } from '../utils/clipboard.js'
 import { formatDetails } from '../data/postDetails.js'
 import { isValidDateKey } from '../utils/dates.js'
@@ -39,6 +39,7 @@ function ContentStudio() {
   const { activeTeam } = useTeams()
   // Approval only exists inside a team workspace.
   const teamRole = activeTeam?.role || ''
+  const approvalRequired = Boolean(activeTeam?.requireApproval)
   const [deciding, setDeciding] = useState(null) // a post waiting for a "request changes" note
   const [note, setNote] = useState('')
   const { canAdd, limitFor } = useBilling()
@@ -123,6 +124,10 @@ function ContentStudio() {
   }
 
   function changeStatus(post, status) {
+    if (statusNeedsApproval(approvalRequired, post, status)) {
+      toast.show('This team needs the post approved before it is Ready or Planned.', 'info')
+      return
+    }
     if (status === 'Planned' && !post.scheduledAt) {
       // A plan needs a date, so ask for one instead of saving a half-valid post.
       setDialog({ post: { ...post, status } })
@@ -323,6 +328,8 @@ function ContentStudio() {
             <li key={post.id} className="min-w-0">
               <PostCard
                 post={post}
+                approvalRequired={approvalRequired}
+                userId={user?.id || ''}
                 brand={data.brands.find((item) => item.id === post.brandId)}
                 copied={copiedId === post.id}
                 copiedDetails={copiedDetailsId === post.id}
@@ -356,6 +363,7 @@ function ContentStudio() {
 
       {dialog && (
         <PostFormModal
+          approvalRequired={approvalRequired}
           key={dialog.post?.id || 'new'}
           post={dialog.post && data.posts.some((item) => item.id === dialog.post.id) ? dialog.post : null}
           initial={dialog.post ? undefined : dialog.initial}
