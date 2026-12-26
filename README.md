@@ -94,13 +94,15 @@ npx cap open android
 
 ## Leaderboard
 
-A public board that ranks members by the views of their most viewed recent YouTube video. Views are read from the YouTube Data API by the server; nothing is typed in per post and no account is connected.
+A public board that ranks members by the views of their most viewed recent YouTube video. Views are read from YouTube by the server; nothing is typed in.
 
-- A member links ONE channel on the Leaderboard page: they enter their @handle once, get a code (`tsoma-` plus 8 hex characters), put it in the channel's public description, and press Verify. The server reads the description with the API key, and only then links the channel. This proves ownership without any Google sign-in or account connection. One channel can belong to one member (unique index).
-- After that, opening the Leaderboard calls `POST /api/leaderboard` (`refresh`, at most once every 2 minutes per member): the server reads the channel's latest 100 uploads and keeps the highest view count. Actions: `start`, `verify`, `unlink`, `refresh`. Start and verify are limited to one try every 10 seconds per member.
-- The board shows the channel's handle, or "Creator" plus a 5-character code until a channel is linked. Cost to the YouTube quota: about 5 units per refresh against a free 10,000 a day.
+- **Connect YouTube** (Leaderboard page): the member signs in with Google once and allows **read-only** YouTube access (`youtube.readonly`). TSOMA cannot upload, edit or delete anything. This is the only account connection in the product, and it exists only for the leaderboard (`api/_lib/providers.js`, `api/oauth-callback.js`). A scope test keeps upload permissions out.
+- The refresh token is encrypted (AES-256-GCM, key `CONNECTIONS_ENCRYPTION_KEY`) in `platform_connections` (no browser access). The `state` sent to Google is signed and expires after 10 minutes. The return address is limited to our own sites.
+- After connecting, opening the Leaderboard calls `POST /api/leaderboard` (`refresh`, at most once every 2 minutes per member): the server finds the member's own channel, reads its latest 100 uploads and keeps the highest view count. Actions: `connect`, `unlink` (revokes the login at Google and deletes it), `refresh`. One channel can belong to one member (unique index).
+- If Google stops accepting the login (access removed, or Google's 7-day limit while the Google app is in testing mode) the member sees "Reconnect YouTube".
+- Needs `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `CONNECTIONS_ENCRYPTION_KEY` and `APP_URL`. Google Cloud: enable "YouTube Data API v3", add the `youtube.readonly` scope, and add `https://<site>/api/oauth-callback` as an authorized redirect URI. Before public launch the app needs Google's verification for this sensitive scope.
+- The board shows the channel's handle, or "Creator" plus a 5-character code until a channel is connected. Cost to the YouTube quota: about 5 units per refresh against a free 10,000 a day.
 - Anyone can read the board without signing in (`GET /api/leaderboard`, cached for a minute). Row-level security is on with no policies on `leaderboard_entries`: only the server can read or write it. Migration `0013_youtube_views.sql` removed the old trigger that copied typed views; `0016_verified_youtube_channel.sql` adds the channel columns.
-- Needs `YOUTUBE_API_KEY` in the server environment (Google Cloud: enable "YouTube Data API v3", create an API key restricted to that API). Without it the refresh answers "not switched on" and the board stays as it is. The key is sent in a request header and never reaches the browser.
 - Members cannot hide themselves or change the name shown. The `hidden` column remains so the site owner can take an abusive or impersonating entry off the board with one SQL update.
 - The older private follow-list tables from migration 0008 (`tracked_creators`, `creator_snapshots`) are no longer used. They are left in place until dropping them is approved.
 

@@ -1,18 +1,17 @@
 import { Crown, Trophy } from 'lucide-react'
-import { useCallback, useContext, useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import Button from '../components/ui/Button.jsx'
+import { useSearchParams } from 'react-router-dom'
 import ButtonLink from '../components/ui/ButtonLink.jsx'
 import Card from '../components/ui/Card.jsx'
 import EmptyState from '../components/ui/EmptyState.jsx'
 import Notice from '../components/ui/Notice.jsx'
 import PageHeader from '../components/ui/PageHeader.jsx'
 import PlatformName from '../components/ui/PlatformName.jsx'
-import { WorkspaceContext } from '../context/workspaceContext.js'
 import { useAuth } from '../hooks/useAuth.js'
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js'
-import { fetchLeaderboard, refreshViews, startChannel, unlinkChannel, verifyChannel } from '../services/leaderboardApi.js'
+import { fetchLeaderboard, refreshViews, startConnect, unlinkChannel } from '../services/leaderboardApi.js'
 import { compactNumber, fullNumber } from '../utils/leaderboard.js'
-import { savedYouTubeHandle } from '../utils/youtube.js'
 
 const TITLE = 'Leaderboard'
 const DESCRIPTION = 'Members ranked by the views of their most viewed recent YouTube video, read from YouTube.'
@@ -29,71 +28,68 @@ function Rank({ rank }) {
   return <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-surface text-sm font-semibold text-ink" aria-label={`Rank ${rank}`}>{rank}</span>
 }
 
-// The member's own place, and the one-time channel set-up. The set-up has three states:
-//   none      enter your @handle
-//   pending   put the code in your channel description, then press Verify
-//   verified  linked; views are read automatically
-function YourListing({ me, token, onChanged, savedHandle }) {
+// Why Google sent the member back without connecting, in plain words.
+const CONNECT_ERRORS = {
+  denied: 'You did not allow access, so YouTube was not connected.',
+  missing_permission: 'The YouTube permission was not ticked on Google\'s screen, so YouTube was not connected. Try again and keep it ticked.',
+  expired: 'That connection attempt took too long. Please try again.',
+  no_refresh_token: 'Google did not allow a lasting connection. Remove TSOMA under your Google account\'s third-party access, then try again.',
+}
+const connectErrorText = (code) => CONNECT_ERRORS[code] || 'YouTube could not be connected. Please try again.'
+
+// The member's own place. Nothing to type: they connect their Google account once with read-only
+// YouTube access, and the views of their own channel are read automatically.
+function YourListing({ me, token, onChanged, notice }) {
   const channel = me.channel || { status: 'none' }
-  // The handle starts as the YouTube handle the member already saved under Brands & profiles.
-  const [typed, setTyped] = useState(null)
-  const handle = typed ?? savedHandle
   const [busy, setBusy] = useState(false)
-  const [message, setMessage] = useState({ tone: '', text: '' })
+  const [message, setMessage] = useState(notice || { tone: '', text: '' })
 
   async function run(task, onDone) {
     setBusy(true)
     setMessage({ tone: '', text: '' })
     try {
       const result = await task(await token())
-      if (onDone) onDone(result)
-      await onChanged()
+      if (onDone) await onDone(result)
+      else await onChanged()
     } catch (failure) {
       setMessage({ tone: 'danger', text: failure.message })
-    } finally {
       setBusy(false)
     }
   }
 
   const hasViews = me.views > 0
+  const connect = (label) => (
+    <Button size="sm" disabled={busy} onClick={() => run(startConnect, (result) => { window.location.assign(result.url) })}>{label}</Button>
+  )
   return (
     <Card className="mb-6 p-5">
       <h2 className="text-base font-semibold text-ink">Your place</h2>
 
-      {channel.status === 'verified' && (
+      {channel.status === 'connected' && (
         <>
           <p className="mt-1 text-sm text-muted">
             {hasViews
               ? `You appear as ${me.name}. Your most viewed recent video has ${fullNumber(me.views)} views${me.rank ? ` and ranks #${me.rank}` : ''}.`
-              : `Your channel @${channel.handle} is linked. It has no public videos with views yet.`}
+              : 'YouTube is connected. No public videos with views were found on your channel yet.'}
           </p>
-          <Button variant="ghost" size="sm" className="mt-3" disabled={busy} onClick={() => run(unlinkChannel)}>Unlink channel</Button>
+          <Button variant="ghost" size="sm" className="mt-3" disabled={busy} onClick={() => run(unlinkChannel)}>Disconnect YouTube</Button>
         </>
       )}
 
-      {channel.status === 'pending' && (
+      {channel.status === 'needs_reconnect' && (
         <>
-          <p className="mt-1 text-sm text-muted">To prove @{channel.handle} is yours, add this code anywhere in your channel description, then press Verify. You can remove it afterwards.</p>
-          <p className="mt-3"><code className="rounded-md bg-surface px-2 py-1 text-sm font-semibold text-ink">{channel.code}</code></p>
-          <p className="mt-2 text-xs text-muted">YouTube Studio → Customization → Basic info → Description. YouTube can take a minute to show the change.</p>
+          <p className="mt-1 text-sm text-muted">Google no longer accepts the saved YouTube connection, so your views cannot be updated. Connect again to keep your place.</p>
           <div className="mt-3 flex flex-wrap gap-2">
-            <Button size="sm" disabled={busy} onClick={() => run(verifyChannel, (result) => { if (result.verified === false) setMessage({ tone: 'warning', text: 'The code was not found in the channel description yet. Save the description, wait a minute and try again.' }) })}>Verify</Button>
-            <Button variant="ghost" size="sm" disabled={busy} onClick={() => run(unlinkChannel)}>Cancel</Button>
+            {connect('Reconnect YouTube')}
+            <Button variant="ghost" size="sm" disabled={busy} onClick={() => run(unlinkChannel)}>Disconnect</Button>
           </div>
         </>
       )}
 
       {channel.status === 'none' && (
         <>
-          <p className="mt-1 text-sm text-muted">Link your YouTube channel once and your most viewed recent video is read from YouTube automatically. You prove the channel is yours with a code in its description.</p>
-          <form className="mt-3 flex flex-wrap items-end gap-2" onSubmit={(event) => { event.preventDefault(); run((t) => startChannel(t, handle)) }}>
-            <label className="min-w-0 flex-1 sm:max-w-xs">
-              <span className="mb-1 block text-xs font-medium text-ink">Your YouTube handle</span>
-              <input value={handle} onChange={(event) => setTyped(event.target.value)} placeholder="@yourchannel" autoComplete="off" className="w-full rounded-lg border border-line bg-panel px-3 py-2 text-sm text-ink" />
-            </label>
-            <Button type="submit" size="sm" disabled={busy || !handle.trim()}>Get code</Button>
-          </form>
-          {savedHandle && typed === null && <p className="mt-2 text-xs text-muted">Filled in from the YouTube handle saved in your Brands &amp; profiles. Change it if this is not the channel you want to rank.</p>}
+          <p className="mt-1 text-sm text-muted">Connect your YouTube account once and your most viewed recent video is read automatically. TSOMA only gets read-only access to your channel&apos;s public numbers. It cannot post, edit or delete anything.</p>
+          <div className="mt-3">{connect('Connect YouTube')}</div>
         </>
       )}
 
@@ -107,9 +103,16 @@ function Leaderboard() {
   const { loading, user, getToken } = useAuth()
   const [state, setState] = useState({ status: 'loading', error: '', entries: [], me: null })
   const userId = user?.id || ''
-  // Visitors have no workspace, so this may be empty. The first YouTube handle saved on any brand.
-  const workspace = useContext(WorkspaceContext)
-  const savedHandle = savedYouTubeHandle(workspace?.data?.brands)
+  // Google sends the member back here with ?connected=youtube or ?connect_error=...
+  const [params, setParams] = useSearchParams()
+  const [notice] = useState(() => {
+    if (params.get('connected')) return { tone: 'ok', text: 'YouTube connected. Your views are being read now.' }
+    if (params.get('connect_error')) return { tone: 'danger', text: connectErrorText(params.get('connect_error')) }
+    return null
+  })
+  useEffect(() => {
+    if (params.get('connected') || params.get('connect_error')) setParams({}, { replace: true })
+  }, [params, setParams])
 
   // Anyone can read the board. A signed-in member also gets their own listing back.
   const load = useCallback(async () => {
@@ -136,13 +139,13 @@ function Leaderboard() {
     <>
       <PageHeader title={TITLE} description={DESCRIPTION} />
       <Notice tone="info" className="mb-5">
-        Views are read from YouTube for the channel a member links once. The member proves the channel is theirs with a code in its description. Members appear with their YouTube handle, or as a code until they link a channel.
+        Views are read from YouTube for the channel of the Google account a member connects, with read-only access. Members appear with their YouTube handle, or as a code until they connect.
       </Notice>
 
-      {state.me && <YourListing me={state.me} token={getToken} onChanged={load} savedHandle={savedHandle} />}
+      {state.me && <YourListing me={state.me} token={getToken} onChanged={load} notice={notice} />}
       {!loading && !user && (
         <Card className="mb-6 flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-sm text-muted">Sign in and link your YouTube channel to join the board.</p>
+          <p className="text-sm text-muted">Sign in and connect your YouTube account to join the board.</p>
           <div className="flex gap-2"><ButtonLink to="/login?next=/leaderboard">Sign in</ButtonLink><ButtonLink to="/signup?next=/leaderboard" variant="secondary">Create account</ButtonLink></div>
         </Card>
       )}
@@ -150,7 +153,7 @@ function Leaderboard() {
       {state.status === 'error' && <Notice tone="danger" className="mb-5">{state.error}</Notice>}
       {state.status === 'loading' && <div role="status" aria-label="Loading leaderboard" className="space-y-3"><div className="skeleton h-16" /><div className="skeleton h-16" /><div className="skeleton h-16" /></div>}
       {state.status === 'ready' && state.entries.length === 0 && (
-        <EmptyState icon={Trophy} title="Nobody is on the board yet" description="Link your YouTube channel above and you could take the first place." />
+        <EmptyState icon={Trophy} title="Nobody is on the board yet" description="Connect your YouTube account and you could take the first place." />
       )}
       {state.entries.length > 0 && (
         <ol className="stagger space-y-3" aria-label="Leaderboard">
