@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { handleKey, parseHandle, publicHandle } from './youtube.js'
+import { handleKey, parseHandle, publicHandle, savedYouTubeHandle } from './youtube.js'
 
 describe('parseHandle', () => {
   it.each([
@@ -18,5 +18,18 @@ describe('handles', () => {
     expect(publicHandle('@nova.studio')).toBe('nova.studio')
     expect(publicHandle('https://x.com/a')).toBe('')
     expect(publicHandle('a@b.com')).toBe('')
+  })
+})
+
+describe('savedYouTubeHandle', () => {
+  const brands = [
+    { accounts: [{ platform: 'Instagram', handle: 'insta' }, { platform: 'YouTube', handle: 'https://www.youtube.com/@nova.studio' }] },
+    { accounts: [{ platform: 'YouTube', handle: 'second' }] },
+  ]
+  it('uses the first YouTube handle saved on any brand', () => expect(savedYouTubeHandle(brands)).toBe('@nova.studio'))
+  it('skips unusable handles and copes with nothing saved', () => {
+    expect(savedYouTubeHandle([{ accounts: [{ platform: 'YouTube', handle: 'a@b.com' }, { platform: 'YouTube', handle: '@ok_name' }] }])).toBe('@ok_name')
+    expect(savedYouTubeHandle([{ accounts: [{ platform: 'Instagram', handle: 'x' }] }])).toBe('')
+    expect(savedYouTubeHandle(undefined)).toBe('')
   })
 })
