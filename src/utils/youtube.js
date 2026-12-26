@@ -19,3 +19,14 @@ export const publicHandle = (handle) => {
   const text = typeof handle === 'string' ? handle.trim().replace(/^@/, '') : ''
   return /^[A-Za-z0-9._-]{2,40}$/.test(text) ? text : ''
 }
+
+// The first YouTube handle saved on any brand ("@name"), or '' when there is none.
+export function savedYouTubeHandle(brands) {
+  for (const brand of Array.isArray(brands) ? brands : []) {
+    for (const account of Array.isArray(brand?.accounts) ? brand.accounts : []) {
+      const handle = account?.platform === 'YouTube' ? parseHandle(account.handle) : ''
+      if (handle) return `@${handle}`
+    }
+  }
+  return ''
+}

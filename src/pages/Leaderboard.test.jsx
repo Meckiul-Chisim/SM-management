@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { WorkspaceContext } from '../context/workspaceContext.js'
 import Leaderboard from './Leaderboard.jsx'
 
 const auth = { loading: false, user: null, getToken: vi.fn(async () => 'tok') }
@@ -12,7 +13,7 @@ const entries = [
   { rank: 1, code: 'AAAAA', name: 'Creator AAAAA', views: 1_250_000, platform: 'YouTube' },
   { rank: 2, code: 'BBBBB', name: '@mira.das', views: 98_000, platform: 'Instagram' },
 ]
-const renderPage = () => render(<MemoryRouter><Leaderboard /></MemoryRouter>)
+const renderPage = (data = null) => render(<MemoryRouter><WorkspaceContext.Provider value={data ? { data } : null}><Leaderboard /></WorkspaceContext.Provider></MemoryRouter>)
 
 beforeEach(() => {
   vi.clearAllMocks()
@@ -69,6 +70,16 @@ describe('Leaderboard page', () => {
     fireEvent.change(input, { target: { value: '@nova' } })
     fireEvent.click(screen.getByRole('button', { name: 'Get code' }))
     await waitFor(() => expect(api.startChannel).toHaveBeenCalledWith('tok', '@nova'))
+  })
+
+  it('fills in the YouTube handle already saved in Brands & profiles', async () => {
+    auth.user = { id: 'u1' }
+    api.fetchLeaderboard.mockResolvedValue({ entries, me: me() })
+    api.startChannel.mockResolvedValue({ channel: { status: 'pending', handle: 'nova', code: 'tsoma-0a1b2c3d' } })
+    renderPage({ brands: [{ accounts: [{ platform: 'YouTube', handle: 'nova.studio' }] }] })
+    expect(await screen.findByPlaceholderText('@yourchannel')).toHaveValue('@nova.studio')
+    fireEvent.click(screen.getByRole('button', { name: 'Get code' }))
+    await waitFor(() => expect(api.startChannel).toHaveBeenCalledWith('tok', '@nova.studio'))
   })
 
   it('walks a pending member through the code and says when it is not found yet', async () => {

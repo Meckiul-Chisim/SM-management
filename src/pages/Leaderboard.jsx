@@ -1,5 +1,5 @@
 import { Crown, Trophy } from 'lucide-react'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useContext, useEffect, useState } from 'react'
 import Button from '../components/ui/Button.jsx'
 import ButtonLink from '../components/ui/ButtonLink.jsx'
 import Card from '../components/ui/Card.jsx'
@@ -7,10 +7,12 @@ import EmptyState from '../components/ui/EmptyState.jsx'
 import Notice from '../components/ui/Notice.jsx'
 import PageHeader from '../components/ui/PageHeader.jsx'
 import PlatformName from '../components/ui/PlatformName.jsx'
+import { WorkspaceContext } from '../context/workspaceContext.js'
 import { useAuth } from '../hooks/useAuth.js'
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js'
 import { fetchLeaderboard, refreshViews, startChannel, unlinkChannel, verifyChannel } from '../services/leaderboardApi.js'
 import { compactNumber, fullNumber } from '../utils/leaderboard.js'
+import { savedYouTubeHandle } from '../utils/youtube.js'
 
 const TITLE = 'Leaderboard'
 const DESCRIPTION = 'Members ranked by the views of their most viewed recent YouTube video, read from YouTube.'
@@ -31,9 +33,11 @@ function Rank({ rank }) {
 //   none      enter your @handle
 //   pending   put the code in your channel description, then press Verify
 //   verified  linked; views are read automatically
-function YourListing({ me, token, onChanged }) {
+function YourListing({ me, token, onChanged, savedHandle }) {
   const channel = me.channel || { status: 'none' }
-  const [handle, setHandle] = useState('')
+  // The handle starts as the YouTube handle the member already saved under Brands & profiles.
+  const [typed, setTyped] = useState(null)
+  const handle = typed ?? savedHandle
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState({ tone: '', text: '' })
 
@@ -85,10 +89,11 @@ function YourListing({ me, token, onChanged }) {
           <form className="mt-3 flex flex-wrap items-end gap-2" onSubmit={(event) => { event.preventDefault(); run((t) => startChannel(t, handle)) }}>
             <label className="min-w-0 flex-1 sm:max-w-xs">
               <span className="mb-1 block text-xs font-medium text-ink">Your YouTube handle</span>
-              <input value={handle} onChange={(event) => setHandle(event.target.value)} placeholder="@yourchannel" autoComplete="off" className="w-full rounded-lg border border-line bg-panel px-3 py-2 text-sm text-ink" />
+              <input value={handle} onChange={(event) => setTyped(event.target.value)} placeholder="@yourchannel" autoComplete="off" className="w-full rounded-lg border border-line bg-panel px-3 py-2 text-sm text-ink" />
             </label>
             <Button type="submit" size="sm" disabled={busy || !handle.trim()}>Get code</Button>
           </form>
+          {savedHandle && typed === null && <p className="mt-2 text-xs text-muted">Filled in from the YouTube handle saved in your Brands &amp; profiles. Change it if this is not the channel you want to rank.</p>}
         </>
       )}
 
@@ -102,6 +107,9 @@ function Leaderboard() {
   const { loading, user, getToken } = useAuth()
   const [state, setState] = useState({ status: 'loading', error: '', entries: [], me: null })
   const userId = user?.id || ''
+  // Visitors have no workspace, so this may be empty. The first YouTube handle saved on any brand.
+  const workspace = useContext(WorkspaceContext)
+  const savedHandle = savedYouTubeHandle(workspace?.data?.brands)
 
   // Anyone can read the board. A signed-in member also gets their own listing back.
   const load = useCallback(async () => {
@@ -131,7 +139,7 @@ function Leaderboard() {
         Views are read from YouTube for the channel a member links once. The member proves the channel is theirs with a code in its description. Members appear with their YouTube handle, or as a code until they link a channel.
       </Notice>
 
-      {state.me && <YourListing me={state.me} token={getToken} onChanged={load} />}
+      {state.me && <YourListing me={state.me} token={getToken} onChanged={load} savedHandle={savedHandle} />}
       {!loading && !user && (
         <Card className="mb-6 flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-sm text-muted">Sign in and link your YouTube channel to join the board.</p>
