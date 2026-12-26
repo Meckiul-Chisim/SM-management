@@ -25,7 +25,7 @@ import { createId } from '../../utils/id.js'
 
 const formatSize = (bytes) => (bytes >= 1048576 ? `${(bytes / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`)
 
-const BLANK = { title: '', caption: '', brandId: '', platform: 'Instagram', status: 'Draft', scheduledAt: '', videoUrl: '' }
+const BLANK = { title: '', caption: '', brandId: '', platform: 'Instagram', status: 'Draft', scheduledAt: '' }
 
 // Create or edit a post. `initial` pre-fills a new post (from the draft helper,
 // a repurposed post, or a calendar day). Form state resets each time it opens.
@@ -33,7 +33,7 @@ function PostFormModal({ approvalRequired = false, post, initial, brands, snippe
   const [form, setForm] = useState(() => {
     const start = { ...BLANK, ...(initial || {}), ...(post || {}) }
     // Tags are edited as one comma-separated line and split again when saving.
-    return { ...start, tags: (start.tags || []).join(', '), videoUrl: start.videoUrl ?? '', details: start.details || {} }
+    return { ...start, tags: (start.tags || []).join(', '), details: start.details || {} }
   })
   const [errors, setErrors] = useState({})
   const [fileError, setFileError] = useState('')
@@ -106,7 +106,7 @@ function PostFormModal({ approvalRequired = false, post, initial, brands, snippe
 
   function submit(event) {
     event.preventDefault()
-    const result = validatePost({ ...form, videoUrl: form.videoUrl, tags: form.tags, details: form.details, checklist: form.checklist })
+    const result = validatePost({ ...form, tags: form.tags, details: form.details, checklist: form.checklist })
     setErrors(result.errors)
     if (hasErrors(result.errors)) return
     // A replaced or removed attachment no longer needs its stored file.
@@ -167,15 +167,6 @@ function PostFormModal({ approvalRequired = false, post, initial, brands, snippe
             onChange={set('scheduledAt')}
             required={form.status === 'Planned'}
             hint="Shown on the calendar. It is a plan only; nothing is posted for you."
-          />
-          <TextField
-            label="YouTube link (optional)"
-            inputMode="url"
-            placeholder="https://www.youtube.com/watch?v=…"
-            value={form.videoUrl}
-            error={errors.videoUrl}
-            onChange={set('videoUrl')}
-            hint="Paste the link of the published video. Its views are read from YouTube and can put you on the public leaderboard, shown with the YouTube handle saved in Brands & profiles. Nothing is typed in by hand."
           />
         </div>
         {isYouTube && (

@@ -1,6 +1,6 @@
-// The YouTube Data API, asked only for public facts about public videos: how many views a video
-// has and which channel owns it. The key is sent in a header, never in the URL, so it cannot end
-// up in a log. Nothing here reads any member's account.
+// The YouTube Data API, asked only for public facts about public channels and videos. The key
+// is sent in a header, never in the URL, so it cannot end up in a log. Nothing here reads any
+// member's account: ownership of a channel is proved by a code in its public description.
 
 const API = 'https://www.googleapis.com/youtube/v3'
 
@@ -23,25 +23,51 @@ async function ask(path, params, { key, fetchImpl }) {
   return response.json()
 }
 
-// ids: up to 50 video ids. Returns Map(id -> { views, channelId }). Unknown or private videos
-// are simply missing from the map.
-export async function fetchVideos(ids, { key, fetchImpl = fetch }) {
-  const found = new Map()
-  if (ids.length === 0) return found
-  const data = await ask('videos', { part: 'statistics,snippet', id: ids.join(','), maxResults: '50', fields: 'items(id,statistics/viewCount,snippet/channelId)' }, { key, fetchImpl })
-  for (const item of data.items || []) {
-    const views = Number(item.statistics?.viewCount)
-    found.set(item.id, { views: Number.isFinite(views) && views >= 0 ? views : 0, channelId: item.snippet?.channelId || '' })
-  }
-  return found
+const FIELDS = 'items(id,snippet(customUrl,description),contentDetails/relatedPlaylists/uploads)'
+const shape = (item) => (item ? {
+  id: item.id,
+  handle: item.snippet?.customUrl || '',
+  description: item.snippet?.description || '',
+  uploads: item.contentDetails?.relatedPlaylists?.uploads || '',
+} : null)
+
+// A channel from its @handle. Returns { id, handle, description, uploads } or null.
+export async function channelByHandle(handle, { key, fetchImpl = fetch }) {
+  const data = await ask('channels', { part: 'snippet,contentDetails', forHandle: `@${handle}`, fields: FIELDS }, { key, fetchImpl })
+  return shape(data.items?.[0])
 }
 
-// channelIds: up to 50. Returns Map(channelId -> "@handle", or "" when the channel has none).
-export async function fetchChannelHandles(channelIds, { key, fetchImpl = fetch }) {
-  const handles = new Map()
-  const unique = [...new Set(channelIds.filter(Boolean))]
-  if (unique.length === 0) return handles
-  const data = await ask('channels', { part: 'snippet', id: unique.join(','), maxResults: '50', fields: 'items(id,snippet/customUrl)' }, { key, fetchImpl })
-  for (const item of data.items || []) handles.set(item.id, item.snippet?.customUrl || '')
-  return handles
+// The same, from the channel id kept after the member proved they own it.
+export async function channelById(id, { key, fetchImpl = fetch }) {
+  const data = await ask('channels', { part: 'snippet,contentDetails', id, fields: FIELDS }, { key, fetchImpl })
+  return shape(data.items?.[0])
+}
+
+// Ids of the channel's most recent uploads (50 per page, newest first).
+export async function uploadIds(playlistId, { key, fetchImpl = fetch, pages = 2 }) {
+  const ids = []
+  let pageToken = ''
+  for (let page = 0; page < pages; page += 1) {
+    const params = { part: 'contentDetails', playlistId, maxResults: '50', fields: 'nextPageToken,items/contentDetails/videoId' }
+    if (pageToken) params.pageToken = pageToken
+    const data = await ask('playlistItems', params, { key, fetchImpl })
+    for (const item of data.items || []) if (item.contentDetails?.videoId) ids.push(item.contentDetails.videoId)
+    pageToken = data.nextPageToken || ''
+    if (!pageToken) break
+  }
+  return ids
+}
+
+// ids: any number of video ids. Returns Map(id -> views). Private or removed videos are missing.
+export async function fetchViews(ids, { key, fetchImpl = fetch }) {
+  const views = new Map()
+  for (let start = 0; start < ids.length; start += 50) {
+    const batch = ids.slice(start, start + 50)
+    const data = await ask('videos', { part: 'statistics', id: batch.join(','), maxResults: '50', fields: 'items(id,statistics/viewCount)' }, { key, fetchImpl })
+    for (const item of data.items || []) {
+      const count = Number(item.statistics?.viewCount)
+      views.set(item.id, Number.isFinite(count) && count >= 0 ? count : 0)
+    }
+  }
+  return views
 }

@@ -94,11 +94,12 @@ npx cap open android
 
 ## Leaderboard
 
-A public board that ranks members by the views of one YouTube video. Views are read from the YouTube Data API by the server; nothing is typed in and no account is connected.
+A public board that ranks members by the views of their most viewed recent YouTube video. Views are read from the YouTube Data API by the server; nothing is typed in per post and no account is connected.
 
-- A member pastes a public YouTube video link on a post ("YouTube link", Content Studio). `POST /api/leaderboard` (signed in, at most once every 2 minutes per member) reads up to 25 linked videos, asks YouTube for each video's views and channel handle, and keeps the best one whose channel handle matches a YouTube handle the member saved under Brands & profiles. The board shows that handle, or "Creator" plus a 5-character code.
-- That handle match is a consistency check, not proof of ownership: only an account connection could prove it, and this app does not connect accounts. A stronger check (a code in the video description) is a possible follow-up.
-- Anyone can read the board without signing in (`GET /api/leaderboard`, cached for a minute). Row-level security is on with no policies on `leaderboard_entries`: only the server can read or write it. Migration `0013_youtube_views.sql` removes the old trigger that copied typed views, so views can only come from the server.
+- A member links ONE channel on the Leaderboard page: they enter their @handle once, get a code (`tsoma-` plus 8 hex characters), put it in the channel's public description, and press Verify. The server reads the description with the API key, and only then links the channel. This proves ownership without any Google sign-in or account connection. One channel can belong to one member (unique index).
+- After that, opening the Leaderboard calls `POST /api/leaderboard` (`refresh`, at most once every 2 minutes per member): the server reads the channel's latest 100 uploads and keeps the highest view count. Actions: `start`, `verify`, `unlink`, `refresh`. Start and verify are limited to one try every 10 seconds per member.
+- The board shows the channel's handle, or "Creator" plus a 5-character code until a channel is linked. Cost to the YouTube quota: about 5 units per refresh against a free 10,000 a day.
+- Anyone can read the board without signing in (`GET /api/leaderboard`, cached for a minute). Row-level security is on with no policies on `leaderboard_entries`: only the server can read or write it. Migration `0013_youtube_views.sql` removed the old trigger that copied typed views; `0016_verified_youtube_channel.sql` adds the channel columns.
 - Needs `YOUTUBE_API_KEY` in the server environment (Google Cloud: enable "YouTube Data API v3", create an API key restricted to that API). Without it the refresh answers "not switched on" and the board stays as it is. The key is sent in a request header and never reaches the browser.
 - Members cannot hide themselves or change the name shown. The `hidden` column remains so the site owner can take an abusive or impersonating entry off the board with one SQL update.
 - The older private follow-list tables from migration 0008 (`tracked_creators`, `creator_snapshots`) are no longer used. They are left in place until dropping them is approved.
