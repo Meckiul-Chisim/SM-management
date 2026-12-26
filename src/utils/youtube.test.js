@@ -1,15 +1,15 @@
 import { describe, expect, it } from 'vitest'
-import { handleKey, publicHandle, youtubeVideoId } from './youtube.js'
+import { handleKey, parseHandle, publicHandle } from './youtube.js'
 
-describe('youtubeVideoId', () => {
+describe('parseHandle', () => {
   it.each([
-    ['https://www.youtube.com/watch?v=abcdefghijk', 'abcdefghijk'],
-    ['https://youtu.be/abcdefghijk?t=3', 'abcdefghijk'],
-    ['https://m.youtube.com/shorts/abc_def-hij', 'abc_def-hij'],
-    ['youtube.com/live/abcdefghijk', 'abcdefghijk'],
-    ['https://www.youtube.com/embed/abcdefghijk', 'abcdefghijk'],
-  ])('reads %s', (url, id) => expect(youtubeVideoId(url)).toBe(id))
-  it.each(['', 'nope', 'https://evil.example/watch?v=abcdefghijk', 'https://www.youtube.com/watch?v=short', 'https://www.youtube.com/@channel', 'https://youtube.com.evil.com/watch?v=abcdefghijk', null])('rejects %s', (url) => expect(youtubeVideoId(url)).toBe(''))
+    ['@Nova.Studio', 'Nova.Studio'],
+    [' nova.studio ', 'nova.studio'],
+    ['https://www.youtube.com/@nova.studio', 'nova.studio'],
+    ['youtube.com/@nova_studio/videos', 'nova_studio'],
+    ['https://m.youtube.com/@a-b?si=x', 'a-b'],
+  ])('reads %s', (input, handle) => expect(parseHandle(input)).toBe(handle))
+  it.each(['', 'a', 'two words', 'a@b.com', 'https://evil.example/@nova', '@@x', null, 42])('rejects %s', (input) => expect(parseHandle(input)).toBe(''))
 })
 
 describe('handles', () => {
