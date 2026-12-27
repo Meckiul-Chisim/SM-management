@@ -1,7 +1,8 @@
 // @vitest-environment node
-// Guards the product scope: TSOMA plans and organises content. It does not connect
-// social accounts, publish, or upload to platforms. These tests fail if that code or those
-// claims come back by accident.
+// Guards the product scope: TSOMA plans and organises content. It does not publish or upload to
+// platforms. The ONE account connection it has is optional, READ-ONLY YouTube access so the
+// leaderboard can read a member's own view counts (see READ_ONLY_YOUTUBE below). These tests fail
+// if upload or publishing code, or claims about them, come back by accident.
 
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
@@ -34,11 +35,20 @@ const MISLEADING = [
   /until you choose to upload/i,
 ]
 
+// The only files that may talk about connecting a YouTube account. They request read-only access.
+const READ_ONLY_YOUTUBE = ['api/oauth-callback.js', 'api/_lib/providers.js', 'api/_lib/leaderboard.js', 'api/_lib/leaderboardDeps.js', 'src/pages/Leaderboard.jsx', 'README.md']
+
 describe('product scope', () => {
-  it('has no social connection or publishing code or endpoints', () => {
-    for (const path of ['api/connections.js', 'api/oauth-callback.js', 'api/_lib/providers.js', 'api/_lib/crypto.js', 'src/components/content/YouTubeUploadModal.jsx', 'src/components/settings/ConnectionsSection.jsx', 'src/services/connectionsApi.js', 'src/services/youtube.js']) {
+  it('has no publishing or upload code or endpoints', () => {
+    for (const path of ['api/connections.js', 'src/components/content/YouTubeUploadModal.jsx', 'src/components/settings/ConnectionsSection.jsx', 'src/services/connectionsApi.js', 'src/services/youtube.js']) {
       expect(existsSync(join(root, path)), path).toBe(false)
     }
+  })
+
+  it('asks Google for read-only YouTube access and nothing else', () => {
+    const providers = readFileSync(join(root, 'api/_lib/providers.js'), 'utf8')
+    expect(providers).toContain("auth/youtube.readonly")
+    expect(providers).not.toMatch(/youtube\.upload|youtube\.force-ssl|auth\/youtube['`\s]/)
   })
 
   it('makes no misleading claims in app code, metadata or the README', () => {
@@ -47,7 +57,12 @@ describe('product scope', () => {
       const text = readFileSync(file, 'utf8')
       // "Sign in with Google/GitHub" for the person's own TSOMA login is allowed.
       if (file.endsWith('AuthProvider.jsx') || file.endsWith('authProviders.js')) continue
-      for (const pattern of MISLEADING) if (pattern.test(text)) hits.push(`${file.replace(root, '')}: ${pattern}`)
+      const exempt = READ_ONLY_YOUTUBE.includes(file.slice(root.length).replace(/\\/g, '/'))
+      for (const pattern of MISLEADING) {
+        // Read-only YouTube access may use the words "connect" and "OAuth"; nothing else is exempt.
+        if (exempt && (String(pattern).includes('oauth') || String(pattern).includes('connect your'))) continue
+        if (pattern.test(text)) hits.push(`${file.replace(root, '')}: ${pattern}`)
+      }
     }
     expect(hits).toEqual([])
   })

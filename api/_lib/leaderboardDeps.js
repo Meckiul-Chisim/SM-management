@@ -2,7 +2,9 @@
 
 import { createLeaderboardStore } from './leaderboard.js'
 import { fail } from './runtime.js'
-import { channelByHandle, channelById, fetchViews, uploadIds } from './youtube.js'
+import { SITE_URL } from '../../src/config/downloads.js'
+import { parseKey } from './crypto.js'
+import { fetchViews, myChannel, uploadIds } from './youtube.js'
 import { createRest, getUserFromToken } from './supabase.js'
 
 const clean = (value) => (typeof value === 'string' ? value.trim() : '')
@@ -11,18 +13,26 @@ export function createLeaderboardDeps(source = process.env) {
   const url = clean(source.SUPABASE_URL).replace(/\/+$/, '')
   const serviceKey = clean(source.SUPABASE_SERVICE_ROLE_KEY)
   if (!url || !serviceKey) return { error: 'SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are required.' }
-  const key = clean(source.YOUTUBE_API_KEY)
+  // Connecting YouTube needs the Google app credentials and the encryption key for saved logins.
+  // Without them the endpoints answer "not switched on" and the board still loads.
+  const clientId = clean(source.GOOGLE_CLIENT_ID) || clean(source.VITE_GOOGLE_CLIENT_ID)
+  // Variable names are case-sensitive, so a secret saved as "Google_Client_secret" is accepted too.
+  const secretName = Object.keys(source).find((name) => name.toUpperCase() === 'GOOGLE_CLIENT_SECRET') || ''
+  const clientSecret = clean(source.GOOGLE_CLIENT_SECRET) || clean(source[secretName])
+  const encryptionKey = parseKey(clean(source.CONNECTIONS_ENCRYPTION_KEY))
+  const originOf = (value) => { try { return new URL(value).origin } catch { return '' } }
+  const connect = clientId && clientSecret && encryptionKey
+    ? { clientId, clientSecret, key: encryptionKey, appOrigin: originOf(clean(source.APP_URL)), siteOrigin: SITE_URL }
+    : null
   return {
     store: createLeaderboardStore(createRest({ url, serviceKey })),
-    // Off until a YouTube API key is added to the server settings.
-    youtube: key
-      ? {
-          channelByHandle: (handle) => channelByHandle(handle, { key }),
-          channelById: (id) => channelById(id, { key }),
-          uploadIds: (playlist) => uploadIds(playlist, { key }),
-          fetchViews: (ids) => fetchViews(ids, { key }),
-        }
-      : null,
+    connect,
+    fetchImpl: fetch,
+    youtube: {
+      myChannel: (token) => myChannel({ token }),
+      uploadIds: (playlist, token) => uploadIds(playlist, { token }),
+      fetchViews: (ids, token) => fetchViews(ids, { token }),
+    },
     authenticate: (request) => {
       const header = request.headers.get('authorization') || ''
       const token = header.toLowerCase().startsWith('bearer ') ? header.slice(7).trim() : ''

@@ -1,8 +1,9 @@
 // @vitest-environment node
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { YouTubeError, channelByHandle, channelById, fetchViews, uploadIds } from './_lib/youtube.js'
-import { BOARD_SIZE, handleBoardRead, handleBoardAct, publicCode } from './_lib/leaderboard.js'
+import { YouTubeError, fetchViews, myChannel, uploadIds } from './_lib/youtube.js'
+import { decrypt, encrypt, signState, verifyState } from './_lib/crypto.js'
+import { BOARD_SIZE, channelState, handleBoardAct, handleBoardRead, handleOauthCallback, publicCode } from './_lib/leaderboard.js'
 
 const ME = '11111111-1111-4111-8111-111111111111'
 const row = (code, views, over = {}) => ({ public_code: code, handle: '', hidden: false, top_views: views, top_platform: 'YouTube', ...over })
@@ -11,6 +12,7 @@ function setup(entries = [], mine = null) {
   const store = {
     top: async (limit) => entries.filter((e) => !e.hidden && e.top_views > 0).sort((a, b) => b.top_views - a.top_views).slice(0, limit),
     mine: async () => mine,
+    login: async () => null,
     countAbove: async (views) => entries.filter((e) => !e.hidden && e.top_views > views).length,
   }
   const deps = { store, authenticate: async (req) => (req.headers.get('authorization') === 'Bearer good' ? { id: ME } : null) }
@@ -68,137 +70,187 @@ describe('public code and migration', () => {
   })
 })
 
-// An in-memory store and a fake YouTube that answer like the real ones.
-function actSetup({ entry = null, channels = {}, uploads = {}, views = {}, owners = {}, youtube = true, fail } = {}) {
-  const state = { entry: entry ? { ...entry } : null, saved: [] }
+// ---- connecting YouTube and reading views ----
+const KEY = Buffer.alloc(32, 7)
+const CONNECT = { clientId: 'cid', clientSecret: 'secret', key: KEY, appOrigin: 'https://app.example.test', siteOrigin: 'https://site.example.test' }
+
+// In-memory database, fake Google and a fake YouTube that answer like the real ones.
+function actSetup({ entry = null, login = null, connect = CONNECT, google = {}, channel = { id: 'UCnova', handle: '@Nova.Studio', uploads: 'UUnova' }, uploads = [], views = {}, owner = null, youtubeError = null, saveError = null } = {}) {
+  const state = { entry: entry ? { ...entry } : null, login: login ? { ...login } : null, saved: [], googleCalls: [], revoked: false }
   const store = {
     mine: async () => state.entry,
-    channelOwner: async (id) => owners[id] || null,
-    saveEntry: async (row) => { state.saved.push(row); state.entry = { ...(state.entry || {}), ...row } },
+    channelOwner: async () => owner,
+    saveEntry: async (row) => { if (saveError) throw saveError; state.saved.push(row); state.entry = { ...(state.entry || {}), ...row } },
+    login: async () => state.login,
+    saveLogin: async (row) => { state.login = row },
+    setLoginStatus: async (_id, status) => { state.login = { ...state.login, status } },
+    removeLogin: async () => { state.login = null },
   }
-  const byId = (id) => Object.values(channels).find((c) => c.id === id) || null
-  const yt = youtube ? {
-    channelByHandle: async (h) => { if (fail) throw fail; return channels[h.toLowerCase()] || null },
-    channelById: async (id) => { if (fail) throw fail; return byId(id) },
-    uploadIds: async (playlist) => uploads[playlist] || [],
-    fetchViews: async (ids) => new Map(ids.filter((id) => id in views).map((id) => [id, views[id]])),
-  } : null
-  const deps = { store, youtube: yt, authenticate: async (req) => (req.headers.get('authorization') === 'Bearer good' ? { id: ME } : null) }
+  const fetchImpl = async (url, init) => {
+    state.googleCalls.push(String(url))
+    if (String(url).includes('/revoke')) { state.revoked = true; return { ok: true, json: async () => ({}) } }
+    if (String(url).includes('userinfo')) return { ok: true, json: async () => ({ sub: 'g-1', email: 'me@example.test' }) }
+    const body = String(init?.body || '')
+    if (body.includes('grant_type=refresh_token')) return google.refresh ? google.refresh() : { ok: true, status: 200, json: async () => ({ access_token: 'access-1' }) }
+    return google.exchange ? google.exchange() : { ok: true, status: 200, json: async () => ({ access_token: 'a', refresh_token: 'refresh-1', scope: 'openid email https://www.googleapis.com/auth/youtube.readonly' }) }
+  }
+  const guard = async () => { if (youtubeError) throw youtubeError }
+  const deps = {
+    store, connect, fetchImpl,
+    youtube: {
+      myChannel: async () => { await guard(); return channel },
+      uploadIds: async () => uploads,
+      fetchViews: async (ids) => new Map(ids.filter((id) => id in views).map((id) => [id, views[id]])),
+    },
+    authenticate: async (req) => (req.headers.get('authorization') === 'Bearer good' ? { id: ME } : null),
+  }
   const post = (body, token = 'good') => handleBoardAct(new Request('https://x/api/leaderboard', { method: 'POST', headers: { authorization: `Bearer ${token}` }, body: JSON.stringify(body) }), deps)
-  return { post, state }
+  const callback = (query) => handleOauthCallback(new Request(`https://x/api/oauth-callback?${query}`), deps)
+  return { post, callback, state }
 }
-const NOVA = { id: 'UCnova', handle: '@Nova.Studio', description: 'Welcome to my channel', uploads: 'UUnova' }
+const stored = (uid = ME, origin = CONNECT.siteOrigin, exp = Date.now() + 60_000) => signState({ uid, origin, exp }, KEY)
+const READ = 'https://www.googleapis.com/auth/youtube.readonly'
+const LOGIN = { refresh_token_enc: encrypt('refresh-1', KEY), status: 'active', scopes: `openid email ${READ}` }
 
-describe('linking a channel', () => {
-  it('needs sign-in and a configured key', async () => {
-    expect((await actSetup({ channels: { 'nova.studio': NOVA } }).post({ action: 'start', handle: '@nova.studio' }, 'bad')).status).toBe(401)
-    const off = await actSetup({ youtube: false }).post({ action: 'start', handle: '@nova.studio' })
+describe('connecting YouTube', () => {
+  it('needs sign-in, and says so plainly when the site has no Google settings', async () => {
+    expect((await actSetup().post({ action: 'connect' }, 'bad')).status).toBe(401)
+    const off = await actSetup({ connect: null }).post({ action: 'connect' })
     expect(off.status).toBe(503)
     expect((await off.json()).error.code).toBe('youtube_not_configured')
   })
-  it('start looks the channel up and hands out a code, reading handles from links too', async () => {
-    const { post, state } = actSetup({ channels: { 'nova.studio': NOVA } })
-    const body = await (await post({ action: 'start', handle: 'https://www.youtube.com/@Nova.Studio' })).json()
-    expect(body.channel).toMatchObject({ status: 'pending', handle: 'Nova.Studio' })
-    expect(body.channel.code).toMatch(/^tsoma-[0-9a-f]{8}$/)
-    expect(state.entry).toMatchObject({ pending_channel_id: 'UCnova', verify_code: body.channel.code })
-    expect(state.entry.verified_at).toBeUndefined()
+  it('asks Google for read-only access only, with a signed state', async () => {
+    const { url } = await (await actSetup().post({ action: 'connect', origin: CONNECT.appOrigin })).json()
+    const u = new URL(url)
+    expect(u.origin + u.pathname).toBe('https://accounts.google.com/o/oauth2/v2/auth')
+    expect(u.searchParams.get('scope')).toBe(`openid email ${READ}`)
+    expect(u.searchParams.get('scope')).not.toMatch(/upload|force-ssl/)
+    expect(u.searchParams.get('redirect_uri')).toBe(`${CONNECT.appOrigin}/api/oauth-callback`)
+    expect(verifyState(u.searchParams.get('state'), KEY)).toMatchObject({ uid: ME, origin: CONNECT.appOrigin })
   })
-  it('rejects bad handles, unknown channels and channels another member already proved', async () => {
-    const s = actSetup({ channels: { 'nova.studio': NOVA }, owners: { UCnova: 'someone-else' } })
-    expect((await s.post({ action: 'start', handle: 'a b!' })).status).toBe(400)
-    expect((await s.post({ action: 'start', handle: '@nobody' })).status).toBe(404)
-    const taken = await s.post({ action: 'start', handle: '@nova.studio' })
-    expect(taken.status).toBe(409)
+  it('never sends the member back to a site that is not ours', async () => {
+    const { url } = await (await actSetup().post({ action: 'connect', origin: 'https://evil.example' })).json()
+    expect(new URL(url).searchParams.get('redirect_uri')).toBe(`${CONNECT.siteOrigin}/api/oauth-callback`)
   })
-  it('verify fails until the code is in the description, then links the channel and reads views', async () => {
-    const code = 'tsoma-0a1b2c3d'
-    const entry = { public_code: 'BD766', pending_channel_id: 'UCnova', pending_handle: 'Nova.Studio', verify_code: code }
-    const none = actSetup({ entry, channels: { 'nova.studio': NOVA } })
-    expect(await (await none.post({ action: 'verify' })).json()).toEqual({ verified: false, reason: 'code_not_found' })
-    expect(none.state.entry.verified_at).toBeUndefined()
+})
 
-    const ok = actSetup({
-      entry,
-      channels: { 'nova.studio': { ...NOVA, description: `Hello ${code.toUpperCase()} bye` } },
-      uploads: { UUnova: ['v1', 'v2', 'v3'] },
-      views: { v1: 1200, v2: 90000, v3: 5 },
-    })
-    const body = await (await ok.post({ action: 'verify' })).json()
-    expect(body).toMatchObject({ verified: true, views: 90000, videos: 3, handle: 'Nova.Studio' })
-    expect(ok.state.entry).toMatchObject({ channel_id: 'UCnova', top_views: 90000, top_platform: 'YouTube', top_video_id: 'v2', pending_channel_id: null, verify_code: '' })
-    expect(ok.state.entry.verified_at).toBeTruthy()
+describe('Google sends the member back', () => {
+  it('saves the login encrypted and returns to the leaderboard', async () => {
+    const { callback, state } = actSetup()
+    const response = await callback(`code=abc&state=${encodeURIComponent(stored())}`)
+    expect(response.status).toBe(302)
+    expect(response.headers.get('location')).toBe(`${CONNECT.siteOrigin}/leaderboard?connected=youtube`)
+    expect(state.login).toMatchObject({ user_id: ME, provider: 'youtube', status: 'active', account_name: 'me@example.test' })
+    expect(state.login.refresh_token_enc).not.toContain('refresh-1')
+    expect(decrypt(state.login.refresh_token_enc, KEY)).toBe('refresh-1')
   })
-  it('verify without start, and a rate limit on checks', async () => {
-    expect((await actSetup({ entry: { public_code: 'X' } }).post({ action: 'verify' })).status).toBe(400)
-    const fast = actSetup({ entry: { public_code: 'X', pending_channel_id: 'UCnova', verify_code: 'c', checked_at: new Date().toISOString() }, channels: { n: NOVA } })
-    expect((await fast.post({ action: 'verify' })).status).toBe(429)
+  it.each([
+    ['a forged state', () => 'forged.state', 'expired'],
+    ['an expired state', () => stored(ME, CONNECT.siteOrigin, Date.now() - 1), 'expired'],
+  ])('refuses %s', async (_name, make, error) => {
+    const { callback, state } = actSetup()
+    const response = await callback(`code=abc&state=${encodeURIComponent(make())}`)
+    expect(response.headers.get('location')).toContain(`connect_error=${error}`)
+    expect(state.login).toBeNull()
   })
-  it('unlink clears the channel and the views', async () => {
-    const { post, state } = actSetup({ entry: { public_code: 'X', channel_id: 'UCnova', verified_at: 'now', top_views: 5 } })
-    expect((await post({ action: 'unlink' })).status).toBe(200)
-    expect(state.entry).toMatchObject({ channel_id: null, verified_at: null, top_views: 0, handle: '' })
+  it('handles a refusal on Google\'s screen and an unticked permission', async () => {
+    expect((await actSetup().callback(`error=access_denied&state=${encodeURIComponent(stored())}`)).headers.get('location')).toContain('connect_error=denied')
+    const noScope = actSetup({ google: { exchange: () => ({ ok: true, status: 200, json: async () => ({ access_token: 'a', refresh_token: 'r', scope: 'openid email' }) }) } })
+    expect((await noScope.callback(`code=abc&state=${encodeURIComponent(stored())}`)).headers.get('location')).toContain('connect_error=missing_permission')
+    expect(noScope.state.login).toBeNull()
+  })
+  it('refuses a connection that cannot last (no refresh token and none saved)', async () => {
+    const s = actSetup({ google: { exchange: () => ({ ok: true, status: 200, json: async () => ({ access_token: 'a', scope: READ }) }) } })
+    expect((await s.callback(`code=abc&state=${encodeURIComponent(stored())}`)).headers.get('location')).toContain('connect_error=no_refresh_token')
   })
 })
 
 describe('refreshing views', () => {
-  const linked = { public_code: 'BD766', channel_id: 'UCnova', verified_at: '2026-12-25T00:00:00Z', handle: 'Nova.Studio' }
-  it('does nothing without a linked channel', async () => {
-    expect(await (await actSetup({ entry: { public_code: 'X' } }).post({})).json()).toEqual({ checked: false, reason: 'no_channel' })
+  const linked = { public_code: 'BD766' }
+  it('does nothing until YouTube is connected', async () => {
+    expect(await (await actSetup({ entry: linked }).post({})).json()).toEqual({ checked: false, reason: 'no_channel' })
   })
-  it('keeps only the most viewed recent video of the linked channel', async () => {
-    const { post, state } = actSetup({ entry: linked, channels: { n: NOVA }, uploads: { UUnova: ['a', 'b'] }, views: { a: 10, b: 20 } })
-    expect(await (await post({ action: 'refresh' })).json()).toMatchObject({ checked: true, views: 20 })
-    expect(state.entry).toMatchObject({ top_views: 20, top_video_id: 'b' })
+  it('puts the most viewed recent video of the member\'s own channel on the board', async () => {
+    const { post, state } = actSetup({ entry: linked, login: LOGIN, uploads: ['a', 'b', 'c'], views: { a: 10, b: 2000, c: 5 } })
+    expect(await (await post({ action: 'refresh' })).json()).toMatchObject({ checked: true, views: 2000, videos: 3, handle: 'Nova.Studio' })
+    expect(state.entry).toMatchObject({ channel_id: 'UCnova', top_views: 2000, top_platform: 'YouTube', top_video_id: 'b', handle: 'Nova.Studio' })
+    expect(state.entry.verified_at).toBeTruthy()
   })
   it('is limited to once every two minutes', async () => {
-    const { post, state } = actSetup({ entry: { ...linked, refreshed_at: new Date().toISOString() }, channels: { n: NOVA } })
+    const { post, state } = actSetup({ entry: { ...linked, refreshed_at: new Date().toISOString() }, login: LOGIN })
     expect(await (await post({})).json()).toEqual({ checked: false, reason: 'recent' })
     expect(state.saved).toHaveLength(0)
   })
-  it('answers 503 when YouTube fails, without leaking details', async () => {
-    const { post } = actSetup({ entry: linked, channels: { n: NOVA }, fail: new YouTubeError('secret detail', 'quota') })
-    const response = await post({})
-    expect(response.status).toBe(503)
-    expect(JSON.stringify(await response.json())).not.toContain('secret detail')
+  it('asks to reconnect when Google no longer accepts the saved login', async () => {
+    const s = actSetup({ entry: linked, login: LOGIN, google: { refresh: () => ({ ok: false, status: 400, json: async () => ({ error: 'invalid_grant' }) }) } })
+    expect(await (await s.post({})).json()).toEqual({ checked: false, reason: 'needs_reconnect' })
+    expect(s.state.login.status).toBe('needs_reconnect')
+    expect(await (await s.post({})).json()).toEqual({ checked: false, reason: 'needs_reconnect' })
+  })
+  it('treats an old upload-only login as needing a reconnect', async () => {
+    const s = actSetup({ entry: linked, login: { ...LOGIN, scopes: 'openid https://www.googleapis.com/auth/youtube.upload' } })
+    expect(await (await s.post({})).json()).toEqual({ checked: false, reason: 'needs_reconnect' })
+  })
+  it('refuses a channel another member already has, and a Google account without a channel', async () => {
+    expect((await actSetup({ entry: linked, login: LOGIN, owner: 'someone-else' }).post({})).status).toBe(409)
+    expect(await (await actSetup({ entry: linked, login: LOGIN, channel: null }).post({})).json()).toEqual({ checked: false, reason: 'no_channel_on_account' })
+  })
+  it('maps YouTube refusals and quota to clear answers without leaking details', async () => {
+    const denied = actSetup({ entry: linked, login: LOGIN, youtubeError: new YouTubeError('secret detail', 'denied') })
+    expect(await (await denied.post({})).json()).toEqual({ checked: false, reason: 'needs_reconnect' })
+    const quota = await actSetup({ entry: linked, login: LOGIN, youtubeError: new YouTubeError('secret detail', 'quota') }).post({})
+    expect(quota.status).toBe(503)
+    expect(JSON.stringify(await quota.json())).not.toContain('secret detail')
   })
   it('a duplicate-channel database error becomes channel_taken', async () => {
-    const entry = { public_code: 'X', pending_channel_id: 'UCnova', pending_handle: 'n', verify_code: 'tsoma-aaaaaaaa' }
-    const s = actSetup({ entry, channels: { n: { ...NOVA, description: 'tsoma-aaaaaaaa' } } })
-    const deps = {
-      store: { mine: async () => entry, channelOwner: async () => null, saveEntry: async () => { throw new Error('Database request failed (409) 23505 duplicate key') } },
-      youtube: { channelById: async () => ({ ...NOVA, description: 'tsoma-aaaaaaaa' }) },
-      authenticate: async () => ({ id: ME }),
-    }
-    const response = await handleBoardAct(new Request('https://x/api/leaderboard', { method: 'POST', headers: { authorization: 'Bearer good' }, body: JSON.stringify({ action: 'verify' }) }), deps)
-    expect(response.status).toBe(409)
-    expect(s.state.saved).toEqual([])
+    const s = actSetup({ entry: linked, login: LOGIN, saveError: new Error('Database request failed (409) 23505 duplicate key') })
+    expect((await s.post({})).status).toBe(409)
   })
+})
+
+describe('disconnecting', () => {
+  it('revokes the login at Google, deletes it, and clears the member\'s place', async () => {
+    const { post, state } = actSetup({ entry: { public_code: 'X', channel_id: 'UCnova', verified_at: 'now', top_views: 5 }, login: LOGIN })
+    expect((await post({ action: 'unlink' })).status).toBe(200)
+    expect(state.revoked).toBe(true)
+    expect(state.login).toBeNull()
+    expect(state.entry).toMatchObject({ channel_id: null, verified_at: null, top_views: 0, handle: '' })
+  })
+})
+
+describe('what the member sees', () => {
+  it.each([
+    [null, { status: 'none' }],
+    [{ ...LOGIN }, { status: 'connected', handle: 'nova' }],
+    [{ ...LOGIN, status: 'needs_reconnect' }, { status: 'needs_reconnect', handle: 'nova' }],
+    [{ ...LOGIN, scopes: 'openid' }, { status: 'needs_reconnect', handle: 'nova' }],
+  ])('channelState for %#', (login, expected) => expect(channelState({ handle: 'nova' }, login)).toEqual(expected))
 })
 
 describe('YouTube client', () => {
   const reply = (body, ok = true, status = 200) => async (url, init) => { reply.last = { url, init }; return { ok, status, json: async () => body } }
-  it('sends the key in a header, never in the URL', async () => {
-    const f = reply({ items: [{ id: 'UC1', snippet: { customUrl: '@nova', description: 'd' }, contentDetails: { relatedPlaylists: { uploads: 'UU1' } } }] })
-    expect(await channelByHandle('nova', { key: 'K', fetchImpl: f })).toEqual({ id: 'UC1', handle: '@nova', description: 'd', uploads: 'UU1' })
-    expect(reply.last.url).not.toContain('K')
-    expect(reply.last.url).toContain('forHandle=%40nova')
-    expect(reply.last.init.headers['x-goog-api-key']).toBe('K')
+  it('sends the member\'s access token in a header, never in the URL', async () => {
+    const f = reply({ items: [{ id: 'UC1', snippet: { customUrl: '@nova' }, contentDetails: { relatedPlaylists: { uploads: 'UU1' } } }] })
+    expect(await myChannel({ token: 'T0KEN', fetchImpl: f })).toEqual({ id: 'UC1', handle: '@nova', uploads: 'UU1' })
+    expect(reply.last.url).not.toContain('T0KEN')
+    expect(reply.last.url).toContain('mine=true')
+    expect(reply.last.init.headers.Authorization).toBe('Bearer T0KEN')
   })
-  it('reads uploads and views, and maps quota errors', async () => {
-    expect(await uploadIds('UU1', { key: 'K', fetchImpl: reply({ items: [{ contentDetails: { videoId: 'a' } }, { contentDetails: { videoId: 'b' } }] }) })).toEqual(['a', 'b'])
-    const map = await fetchViews(['a'], { key: 'K', fetchImpl: reply({ items: [{ id: 'a', statistics: { viewCount: '42' } }] }) })
-    expect(map.get('a')).toBe(42)
-    expect(await channelById('x', { key: 'K', fetchImpl: reply({ items: [] }) })).toBeNull()
-    await expect(fetchViews(['a'], { key: 'K', fetchImpl: reply({ error: { errors: [{ reason: 'quotaExceeded' }] } }, false, 403) })).rejects.toMatchObject({ kind: 'quota' })
+  it('reads uploads and views, and maps errors', async () => {
+    expect(await uploadIds('UU1', { token: 't', fetchImpl: reply({ items: [{ contentDetails: { videoId: 'a' } }, { contentDetails: { videoId: 'b' } }] }) })).toEqual(['a', 'b'])
+    expect((await fetchViews(['a'], { token: 't', fetchImpl: reply({ items: [{ id: 'a', statistics: { viewCount: '42' } }] }) })).get('a')).toBe(42)
+    expect(await myChannel({ token: 't', fetchImpl: reply({ items: [] }) })).toBeNull()
+    await expect(fetchViews(['a'], { token: 't', fetchImpl: reply({ error: { errors: [{ reason: 'quotaExceeded' }] } }, false, 403) })).rejects.toMatchObject({ kind: 'quota' })
+    await expect(fetchViews(['a'], { token: 't', fetchImpl: reply({}, false, 401) })).rejects.toMatchObject({ kind: 'denied' })
   })
 })
 
-describe('migration 0016: verified channel', () => {
-  const sql = readFileSync(new URL('../supabase/migrations/0016_verified_youtube_channel.sql', import.meta.url), 'utf8')
-  it('only adds columns and a unique index, so one member owns one channel', () => {
-    expect(sql).toMatch(/create unique index if not exists leaderboard_entries_channel_unique[\s\S]*where verified_at is not null/)
-    expect(sql).not.toMatch(/drop |delete from|truncate/i)
+describe('saved logins are encrypted', () => {
+  it('round-trips and detects tampering', () => {
+    const packed = encrypt('refresh-1', KEY)
+    expect(packed).not.toContain('refresh-1')
+    expect(decrypt(packed, KEY)).toBe('refresh-1')
+    expect(() => decrypt(packed.slice(0, -2) + 'AA', KEY)).toThrow()
   })
 })
 

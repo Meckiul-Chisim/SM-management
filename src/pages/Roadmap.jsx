@@ -18,7 +18,7 @@ function Roadmap() {
     <>
       <PageHeader title="Roadmap" description="A transparent view of product improvements being considered for TSOMA." />
       <Notice tone="info" className="mb-6">
-        TSOMA is a content planning and organisation workspace. Social handles are reference notes only. Account connections, access checks, inbox syncing, analytics for your own accounts and publishing integrations are outside the product scope. The leaderboard ranks members by the views of their most viewed recent YouTube video. Members link one channel by proving a code in its public description; the views are read from YouTube and no account is connected.
+        TSOMA is a content planning and organisation workspace. Social handles are reference notes only. Inbox syncing, analytics dashboards for your own accounts, uploading and publishing integrations are outside the product scope. The one exception is the leaderboard: a member can optionally connect their Google account with read-only YouTube access, so the view counts of their own channel can be read and ranked. TSOMA cannot upload, edit or delete anything on a channel.
       </Notice>
       <ul className="stagger grid gap-4 sm:grid-cols-2">
         {ITEMS.map(({ icon: Icon, title, needs }) => (
