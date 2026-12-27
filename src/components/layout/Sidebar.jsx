@@ -1,7 +1,7 @@
 import { isAuthConfigured } from '../../services/supabase.js'
 import { Plus, Sparkles } from 'lucide-react'
-import { Link, NavLink } from 'react-router-dom'
-import { navigationItems, PRODUCT_NAME } from '../../app/navigation.js'
+import { Link, useLocation } from 'react-router-dom'
+import { navigationSections, PRODUCT_NAME, sectionFor } from '../../app/navigation.js'
 import { useAuth } from '../../hooks/useAuth.js'
 import { useWorkspace } from '../../hooks/useWorkspace.js'
 import WorkspaceSwitcher from './WorkspaceSwitcher.jsx'
@@ -10,6 +10,7 @@ import Wordmark from './Wordmark.jsx'
 function Sidebar() {
   const { data } = useWorkspace()
   const { user } = useAuth()
+  const currentSection = sectionFor(useLocation().pathname)
   // The signed-in email name when there is an account, otherwise the workspace name.
   const displayName = user?.email ? user.email.split('@')[0] : data.workspaceName
   return (
@@ -26,23 +27,21 @@ function Sidebar() {
       <WorkspaceSwitcher className="mb-4" />
       <div className="haven-nav-label">WORKSPACE</div>
       <nav aria-label="Main navigation" className="haven-nav flex min-h-0 flex-col space-y-1 overflow-y-auto">
-        {navigationItems.map(({ label, to, icon: Icon, secondary }, index) => (
-          <NavLink
-            key={to}
-            to={to}
-            className={({ isActive }) =>
-              `haven-nav-link ${isActive ? 'is-active' : ''} ${secondary && !navigationItems[index - 1]?.secondary ? '!mt-4' : ''}`
-            }
-          >
-            {({ isActive }) => (
-              <>
-                <span className="haven-nav-icon"><Icon size={18} strokeWidth={1.8} aria-hidden="true" /></span>
-                <span className="flex-1">{label}</span>
-                {isActive && <span className="haven-active-dot" aria-hidden="true" />}
-              </>
-            )}
-          </NavLink>
-        ))}
+        {navigationSections.map(({ id, label, icon: Icon, secondary, pages }, index) => {
+          const isActive = currentSection?.id === id
+          return (
+            <Link
+              key={id}
+              to={pages[0].to}
+              aria-current={isActive ? 'page' : undefined}
+              className={`haven-nav-link ${isActive ? 'is-active' : ''} ${secondary && !navigationSections[index - 1]?.secondary ? '!mt-4' : ''}`}
+            >
+              <span className="haven-nav-icon"><Icon size={18} strokeWidth={1.8} aria-hidden="true" /></span>
+              <span className="flex-1">{label}</span>
+              {isActive && <span className="haven-active-dot" aria-hidden="true" />}
+            </Link>
+          )
+        })}
       </nav>
 
       <div className="haven-sidebar-bottom">

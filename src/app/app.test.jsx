@@ -234,19 +234,34 @@ describe('navigation', () => {
   it('opens each page from the sidebar and sets the tab title', async () => {
     const user = userEvent.setup()
     await renderApp()
-    for (const [name, heading] of [
-      ['Brands & profiles', 'Brands & profiles'],
-      ['Content studio', 'Content studio'],
-      ['Planning calendar', 'Planning calendar'],
-      ['Manual follow-ups', 'Manual follow-ups'],
-      ['Settings', 'Settings'],
-      ['Dashboard', 'Dashboard'],
+    // The sidebar has five areas. Pages inside an area are tabs at the top of the page.
+    for (const [area, name] of [
+      ['Create', 'Brands & profiles'],
+      ['Create', 'Content studio'],
+      ['Create', 'Planning calendar'],
+      ['Create', 'Manual follow-ups'],
+      ['Account', 'Settings'],
+      ['Home', 'Dashboard'],
     ]) {
       const nav = await screen.findByRole('navigation', { name: 'Main navigation' })
-      await user.click(within(nav).getByRole('link', { name }))
-      expect(await screen.findByRole('heading', { level: 1, name: heading })).toBeInTheDocument()
-      await waitFor(() => expect(document.title).toContain(heading))
+      await user.click(within(nav).getByRole('link', { name: area }))
+      // The tabs change once the new area has loaded.
+      let tab
+      await waitFor(() => { tab = within(screen.getByRole('navigation', { name: 'Section pages' })).getByRole('link', { name }) })
+      await user.click(tab)
+      expect(await screen.findByRole('heading', { level: 1, name })).toBeInTheDocument()
+      await waitFor(() => expect(document.title).toContain(name))
     }
+  })
+
+  it('shows five areas in the sidebar and marks the current one', async () => {
+    const user = userEvent.setup()
+    await renderApp()
+    const nav = await screen.findByRole('navigation', { name: 'Main navigation' })
+    expect(within(nav).getAllByRole('link').map((link) => link.textContent)).toEqual(['Home', 'Create', 'Network', 'Team', 'Account'])
+    await user.click(within(nav).getByRole('link', { name: 'Account' }))
+    await waitFor(() => expect(within(nav).getByRole('link', { name: 'Account' })).toHaveAttribute('aria-current', 'page'))
+    expect(within(nav).getByRole('link', { name: 'Home' })).not.toHaveAttribute('aria-current')
   })
 
   it('shows a not-found page for unknown addresses and keeps old addresses working', async () => {
@@ -449,10 +464,12 @@ describe('upgrade: new pages and quick actions', () => {
     const user = userEvent.setup()
     await renderApp()
     const nav = screen.getByRole('navigation', { name: 'Main navigation' })
-    await user.click(within(nav).getByRole('link', { name: 'Planning insights' }))
+    await user.click(within(nav).getByRole('link', { name: 'Home' }))
+    await user.click(await within(await screen.findByRole('navigation', { name: 'Section pages' })).findByRole('link', { name: 'Planning insights' }))
     expect(await screen.findByRole('heading', { level: 1, name: 'Planning insights' })).toBeInTheDocument()
     expect(screen.getByText(/not include live reach/i)).toBeInTheDocument()
-    await user.click(within(nav).getByRole('link', { name: 'Roadmap' }))
+    await user.click(within(nav).getByRole('link', { name: 'Account' }))
+    await user.click(await within(await screen.findByRole('navigation', { name: 'Section pages' })).findByRole('link', { name: 'Roadmap' }))
     expect(await screen.findByRole('heading', { level: 1, name: 'Roadmap' })).toBeInTheDocument()
     // Honest: every roadmap item says it is not built, and none offers a fake button.
     expect(screen.getAllByText('Planned')).toHaveLength(4)

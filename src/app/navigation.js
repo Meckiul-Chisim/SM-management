@@ -4,6 +4,7 @@ import {
   CalendarDays,
   Compass,
   LayoutDashboard,
+  Network,
   MessageSquareText,
   Settings2,
   Trophy,
@@ -29,3 +30,57 @@ export const navigationItems = [
   { label: 'Billing', to: '/billing', icon: CreditCard, secondary: true },
   { label: 'Settings', to: '/settings', icon: Settings2, secondary: true },
 ]
+
+// The sidebar shows five areas. Each area groups related pages, which appear as tabs at the
+// top of the page (see SectionTabs). Every page keeps its own address, so old links still work.
+// Order matters: the first page of an area is where its sidebar link goes.
+export const navigationSections = [
+  {
+    id: 'home',
+    label: 'Home',
+    icon: LayoutDashboard,
+    pages: [
+      { label: 'Dashboard', to: '/dashboard' },
+      { label: 'Planning insights', to: '/insights' },
+    ],
+  },
+  {
+    id: 'create',
+    label: 'Create',
+    icon: Sparkles,
+    pages: [
+      { label: 'Content studio', to: '/content' },
+      { label: 'Planning calendar', to: '/calendar' },
+      { label: 'Manual follow-ups', to: '/engagement' },
+      { label: 'Brands & profiles', to: '/brands' },
+    ],
+  },
+  {
+    id: 'network',
+    label: 'Network',
+    icon: Network,
+    pages: [{ label: 'Leaderboard', to: '/leaderboard' }],
+  },
+  {
+    id: 'team',
+    label: 'Team',
+    icon: Users,
+    pages: [{ label: 'Team', to: '/team' }],
+  },
+  {
+    id: 'account',
+    label: 'Account',
+    icon: Settings2,
+    secondary: true,
+    pages: [
+      { label: 'Settings', to: '/settings' },
+      { label: 'Billing', to: '/billing' },
+      { label: 'Roadmap', to: '/roadmap' },
+    ],
+  },
+]
+
+// The area that contains an address, or undefined for pages outside the workspace.
+export function sectionFor(pathname) {
+  return navigationSections.find((section) => section.pages.some(({ to }) => pathname === to || pathname.startsWith(`${to}/`)))
+}
