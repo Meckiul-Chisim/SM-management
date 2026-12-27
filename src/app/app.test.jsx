@@ -230,6 +230,13 @@ describe('dashboard', () => {
   })
 })
 
+// The tab bar is rebuilt when the page changes, so look it up again each time.
+async function sectionTab(name) {
+  let tab
+  await waitFor(() => { tab = within(screen.getByRole('navigation', { name: 'Section pages' })).getByRole('link', { name }) }, { timeout: 4000 })
+  return tab
+}
+
 describe('navigation', () => {
   it('opens each page from the sidebar and sets the tab title', async () => {
     const user = userEvent.setup()
@@ -246,9 +253,7 @@ describe('navigation', () => {
       const nav = await screen.findByRole('navigation', { name: 'Main navigation' })
       await user.click(within(nav).getByRole('link', { name: area }))
       // The tabs change once the new area has loaded.
-      let tab
-      await waitFor(() => { tab = within(screen.getByRole('navigation', { name: 'Section pages' })).getByRole('link', { name }) })
-      await user.click(tab)
+      await user.click(await sectionTab(name))
       expect(await screen.findByRole('heading', { level: 1, name })).toBeInTheDocument()
       await waitFor(() => expect(document.title).toContain(name))
     }
@@ -465,11 +470,11 @@ describe('upgrade: new pages and quick actions', () => {
     await renderApp()
     const nav = screen.getByRole('navigation', { name: 'Main navigation' })
     await user.click(within(nav).getByRole('link', { name: 'Home' }))
-    await user.click(await within(await screen.findByRole('navigation', { name: 'Section pages' })).findByRole('link', { name: 'Planning insights' }))
+    await user.click(await sectionTab('Planning insights'))
     expect(await screen.findByRole('heading', { level: 1, name: 'Planning insights' })).toBeInTheDocument()
     expect(screen.getByText(/not include live reach/i)).toBeInTheDocument()
     await user.click(within(nav).getByRole('link', { name: 'Account' }))
-    await user.click(await within(await screen.findByRole('navigation', { name: 'Section pages' })).findByRole('link', { name: 'Roadmap' }))
+    await user.click(await sectionTab('Roadmap'))
     expect(await screen.findByRole('heading', { level: 1, name: 'Roadmap' })).toBeInTheDocument()
     // Honest: every roadmap item says it is not built, and none offers a fake button.
     expect(screen.getAllByText('Planned')).toHaveLength(4)
