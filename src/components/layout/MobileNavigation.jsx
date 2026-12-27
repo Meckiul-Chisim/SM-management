@@ -1,6 +1,6 @@
 import { NavLink, useLocation } from 'react-router-dom'
 import { CalendarDays, Grid2X2, Home, MessageSquareText, Plus, X } from 'lucide-react'
-import { navigationItems } from '../../app/navigation.js'
+import { navigationSections, sectionFor } from '../../app/navigation.js'
 import WorkspaceSwitcher from './WorkspaceSwitcher.jsx'
 
 const primaryItems = [
@@ -10,11 +10,14 @@ const primaryItems = [
   { label: 'Follow-ups', to: '/engagement', icon: MessageSquareText },
 ]
 
-const moreItems = navigationItems.filter(({ to }) => !['/dashboard', '/calendar', '/engagement'].includes(to))
+// The bottom bar covers Home, Create, Calendar and Follow-ups. The menu holds the other areas.
+const moreItems = navigationSections
+  .filter(({ id }) => ['network', 'team', 'account'].includes(id))
+  .map(({ id, label, icon, pages }) => ({ id, label, icon, to: pages[0].to }))
 
 function MobileNavigation({ open, onToggle, onNavigate }) {
   const location = useLocation()
-  const moreActive = moreItems.some(({ to }) => location.pathname === to || (to === '/content' && location.pathname === '/content'))
+  const moreActive = moreItems.some(({ id }) => sectionFor(location.pathname)?.id === id)
 
   return (
     <>
@@ -40,12 +43,12 @@ function MobileNavigation({ open, onToggle, onNavigate }) {
             </div>
             <WorkspaceSwitcher className="mb-3 px-1" />
             <div className="grid grid-cols-2 gap-2">
-              {moreItems.map(({ label, to, icon: Icon }) => (
+              {moreItems.map(({ id, label, to, icon: Icon }) => (
                 <NavLink
                   key={to}
                   to={to}
                   onClick={onNavigate}
-                  className={({ isActive }) => `flex min-h-12 items-center gap-2 rounded-xl px-3 text-sm font-medium transition-colors ${isActive ? 'bg-brand-50 text-brand-800' : 'text-muted hover:bg-surface hover:text-ink'}`}
+                  className={() => `flex min-h-12 items-center gap-2 rounded-xl px-3 text-sm font-medium transition-colors ${sectionFor(location.pathname)?.id === id ? 'bg-brand-50 text-brand-800' : 'text-muted hover:bg-surface hover:text-ink'}`}
                 >
                   <Icon size={17} aria-hidden="true" />
                   <span className="min-w-0 truncate">{label}</span>
