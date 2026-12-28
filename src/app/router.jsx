@@ -3,6 +3,7 @@ import AppLayout from '../components/layout/AppLayout.jsx'
 import LoadingScreen from '../components/ui/LoadingScreen.jsx'
 import NotFound from '../pages/NotFound.jsx'
 import PublicLayout from '../components/layout/PublicLayout.jsx'
+import HomeRedirect from '../pages/public/HomeRedirect.jsx'
 import RouteError from '../pages/RouteError.jsx'
 import LeaderboardFrame from '../components/layout/LeaderboardFrame.jsx'
 
@@ -26,7 +27,9 @@ export const routes = [
     errorElement: <RouteError />,
     hydrateFallbackElement: loadingScreen,
     children: [
-      { path: '/', ...lazyPage(() => import('../pages/public/Landing.jsx')) },
+      { path: '/', element: <HomeRedirect /> },
+      // The earlier landing page, kept but no longer linked. To bring it back, point '/' at it.
+      { path: 'welcome', ...lazyPage(() => import('../pages/public/Landing.jsx')) },
       { path: 'pricing', ...lazyPage(() => import('../pages/public/Pricing.jsx')) },
       { path: 'login', ...lazyPage(() => import('../pages/public/AuthPage.jsx'), { mode: 'login' }) },
       { path: 'signup', ...lazyPage(() => import('../pages/public/AuthPage.jsx'), { mode: 'signup' }) },
