@@ -59,7 +59,13 @@ export const navigationSections = [
     id: 'network',
     label: 'Network',
     icon: Network,
-    pages: [{ label: 'Leaderboard', to: '/leaderboard' }],
+    // /creators/<handle> is a creator's profile page, shown under Network too.
+    also: ['/creators'],
+    pages: [
+      { label: 'Leaderboard', to: '/leaderboard' },
+      { label: 'Discover creators', to: '/network' },
+      { label: 'Your profile', to: '/profile' },
+    ],
   },
   {
     id: 'team',
@@ -82,5 +88,6 @@ export const navigationSections = [
 
 // The area that contains an address, or undefined for pages outside the workspace.
 export function sectionFor(pathname) {
-  return navigationSections.find((section) => section.pages.some(({ to }) => pathname === to || pathname.startsWith(`${to}/`)))
+  const matches = (to) => pathname === to || pathname.startsWith(`${to}/`)
+  return navigationSections.find((section) => section.pages.some(({ to }) => matches(to)) || (section.also || []).some(matches))
 }
