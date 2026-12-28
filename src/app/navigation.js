@@ -33,15 +33,15 @@ export const navigationItems = [
 
 // The sidebar shows five areas. Each area groups related pages, which appear as tabs at the
 // top of the page (see SectionTabs). Every page keeps its own address, so old links still work.
-// `short` is the shorter name used in the header bar. Order matters: the first page of an area is where its sidebar link goes.
+// Order matters: the first page of an area is where its sidebar link goes.
 export const navigationSections = [
   {
     id: 'home',
     label: 'Home',
     icon: LayoutDashboard,
     pages: [
-      { label: 'Dashboard', short: 'Dashboard', to: '/dashboard' },
-      { label: 'Planning insights', short: 'Insights', to: '/insights' },
+      { label: 'Dashboard', to: '/dashboard' },
+      { label: 'Planning insights', to: '/insights' },
     ],
   },
   {
@@ -49,10 +49,10 @@ export const navigationSections = [
     label: 'Create',
     icon: Sparkles,
     pages: [
-      { label: 'Content studio', short: 'Studio', to: '/content' },
-      { label: 'Planning calendar', short: 'Calendar', to: '/calendar' },
-      { label: 'Manual follow-ups', short: 'Follow-ups', to: '/engagement' },
-      { label: 'Brands & profiles', short: 'Brands', to: '/brands' },
+      { label: 'Content studio', to: '/content' },
+      { label: 'Planning calendar', to: '/calendar' },
+      { label: 'Manual follow-ups', to: '/engagement' },
+      { label: 'Brands & profiles', to: '/brands' },
     ],
   },
   {
@@ -62,16 +62,16 @@ export const navigationSections = [
     // /creators/<handle> is a creator's profile page, shown under Network too.
     also: ['/creators'],
     pages: [
-      { label: 'Leaderboard', short: 'Leaderboard', to: '/leaderboard' },
-      { label: 'Discover creators', short: 'Discover', to: '/network' },
-      { label: 'Your profile', short: 'Profile', to: '/profile' },
+      { label: 'Leaderboard', to: '/leaderboard' },
+      { label: 'Discover creators', to: '/network' },
+      { label: 'Your profile', to: '/profile' },
     ],
   },
   {
     id: 'team',
     label: 'Team',
     icon: Users,
-    pages: [{ label: 'Team', short: 'Team', to: '/team' }],
+    pages: [{ label: 'Team', to: '/team' }],
   },
   {
     id: 'account',
@@ -79,9 +79,9 @@ export const navigationSections = [
     icon: Settings2,
     secondary: true,
     pages: [
-      { label: 'Settings', short: 'Settings', to: '/settings' },
-      { label: 'Billing', short: 'Billing', to: '/billing' },
-      { label: 'Roadmap', short: 'Roadmap', to: '/roadmap' },
+      { label: 'Settings', to: '/settings' },
+      { label: 'Billing', to: '/billing' },
+      { label: 'Roadmap', to: '/roadmap' },
     ],
   },
 ]
