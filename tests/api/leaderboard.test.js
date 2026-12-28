@@ -1,9 +1,9 @@
 // @vitest-environment node
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { YouTubeError, fetchViews, myChannel, uploadIds } from './_lib/youtube.js'
-import { decrypt, encrypt, signState, verifyState } from './_lib/crypto.js'
-import { BOARD_SIZE, channelState, handleBoardAct, handleBoardRead, handleOauthCallback, publicCode } from './_lib/leaderboard.js'
+import { YouTubeError, fetchViews, myChannel, uploadIds } from '../../api/_lib/youtube.js'
+import { decrypt, encrypt, signState, verifyState } from '../../api/_lib/crypto.js'
+import { BOARD_SIZE, channelState, handleBoardAct, handleBoardRead, handleOauthCallback, publicCode } from '../../api/_lib/leaderboard.js'
 
 const ME = '11111111-1111-4111-8111-111111111111'
 const row = (code, views, over = {}) => ({ public_code: code, handle: '', hidden: false, top_views: views, top_platform: 'YouTube', ...over })
@@ -62,7 +62,7 @@ describe('public code and migration', () => {
     expect(publicCode('11111111-1111-4111-8111-111111111111')).toBe('BD766')
   })
   it('locks the table down and keeps the trigger private', () => {
-    const sql = readFileSync(new URL('../supabase/migrations/0009_members_leaderboard.sql', import.meta.url), 'utf8')
+    const sql = readFileSync(new URL('../../supabase/migrations/0009_members_leaderboard.sql', import.meta.url), 'utf8')
     expect(sql).toMatch(/leaderboard_entries enable row level security/)
     expect(sql).not.toMatch(/create policy/i)
     expect(sql).toMatch(/revoke all on function public\.refresh_leaderboard_entry/)
@@ -255,7 +255,7 @@ describe('saved logins are encrypted', () => {
 })
 
 describe('migration 0013: views only from the server', () => {
-  const sql = readFileSync(new URL('../supabase/migrations/0013_youtube_views.sql', import.meta.url), 'utf8')
+  const sql = readFileSync(new URL('../../supabase/migrations/0013_youtube_views.sql', import.meta.url), 'utf8')
   it('drops the typed-views trigger and deletes no rows or tables', () => {
     expect(sql).toMatch(/drop trigger if exists workspaces_leaderboard/)
     expect(sql).not.toMatch(/drop table|delete from|truncate/i)
@@ -264,7 +264,7 @@ describe('migration 0013: views only from the server', () => {
 })
 
 describe('migration 0012: handles from the profile', () => {
-  const sql = readFileSync(new URL('../supabase/migrations/0012_leaderboard_handles.sql', import.meta.url), 'utf8')
+  const sql = readFileSync(new URL('../../supabase/migrations/0012_leaderboard_handles.sql', import.meta.url), 'utf8')
   it('only lets safe handle characters reach the public board', () => {
     expect(sql).toContain("~ '^[A-Za-z0-9._-]{2,40}$'")
     expect(sql).toMatch(/char_length\(handle\) <= 40/)

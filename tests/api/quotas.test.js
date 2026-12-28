@@ -1,11 +1,11 @@
 // @vitest-environment node
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { PLAN_ORDER, PLANS } from '../src/config/plans.js'
+import { PLAN_ORDER, PLANS } from '../../src/config/plans.js'
 
 // The database enforces the same limits as the app (supabase/migrations/0006). They are
 // written in two places, so this test fails if they ever drift apart.
-const sql = readFileSync(new URL('../supabase/migrations/0006_workspace_quotas.sql', import.meta.url), 'utf8')
+const sql = readFileSync(new URL('../../supabase/migrations/0006_workspace_quotas.sql', import.meta.url), 'utf8')
 
 // Reads one `when '<kind>' then case plan when 'free' then 1 ... else null end` block.
 function sqlLimits(kind) {

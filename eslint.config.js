@@ -10,7 +10,7 @@ export default [
   },
   {
     // Server code (Vercel functions) and scripts run in Node, not the browser.
-    files: ['api/**/*.js', 'scripts/**/*.{js,mjs}'],
+    files: ['api/**/*.js', 'tests/**/*.js', 'scripts/**/*.{js,mjs}'],
     languageOptions: { ecmaVersion: 'latest', sourceType: 'module', globals: { ...globals.node } },
   },
   {
