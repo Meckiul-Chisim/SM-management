@@ -267,6 +267,9 @@ describe('navigation', () => {
     await user.click(within(nav).getByRole('link', { name: 'Account' }))
     await waitFor(() => expect(within(nav).getByRole('link', { name: 'Account' })).toHaveAttribute('aria-current', 'page'))
     expect(within(nav).getByRole('link', { name: 'Home' })).not.toHaveAttribute('aria-current')
+    // The header carries the same area's pages (shown on wide screens) under shorter names.
+    const header = await screen.findByRole('navigation', { name: 'Section pages in the header' })
+    expect(within(header).getAllByRole('link').map((link) => link.textContent)).toEqual(['Settings', 'Billing', 'Roadmap'])
   })
 
   it('shows a not-found page for unknown addresses and keeps old addresses working', async () => {
