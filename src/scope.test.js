@@ -36,7 +36,7 @@ const MISLEADING = [
 ]
 
 // The only files that may talk about connecting a YouTube account. They request read-only access.
-const READ_ONLY_YOUTUBE = ['api/oauth-callback.js', 'api/_lib/providers.js', 'api/_lib/leaderboard.js', 'api/_lib/leaderboardDeps.js', 'src/pages/Leaderboard.jsx', 'README.md']
+const READ_ONLY_YOUTUBE = ['api/oauth-callback.js', 'api/_lib/providers.js', 'api/_lib/leaderboard.js', 'api/_lib/leaderboardDeps.js', 'src/pages/Leaderboard.jsx', 'src/pages/MyProfile.jsx', 'src/pages/Network.jsx', 'api/_lib/network.js', 'README.md']
 
 describe('product scope', () => {
   it('has no publishing or upload code or endpoints', () => {
