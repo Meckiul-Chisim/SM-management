@@ -3,7 +3,7 @@
 
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { cleanBio, FOLLOW_LIMIT, handleNetworkAct, handleNetworkRead } from './_lib/network.js'
+import { cleanBio, FOLLOW_LIMIT, handleNetworkAct, handleNetworkRead } from '../../api/_lib/network.js'
 
 const ME = { id: 'u-me' }
 const ANA = { id: 'u-ana' }
@@ -153,7 +153,7 @@ describe('following and reporting', () => {
 })
 
 describe('migration 0017', () => {
-  const sql = readFileSync(new URL('../supabase/migrations/0017_creator_network.sql', import.meta.url), 'utf8')
+  const sql = readFileSync(new URL('../../supabase/migrations/0017_creator_network.sql', import.meta.url), 'utf8')
   it('only adds, keeps the tables private and deletes nothing', () => {
     expect(sql).toMatch(/profile_public boolean not null default false/)
     expect(sql).toMatch(/alter table public\.creator_follows enable row level security/)

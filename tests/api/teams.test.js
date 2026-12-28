@@ -1,9 +1,9 @@
 // @vitest-environment node
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { PLAN_ORDER, PLANS } from '../src/config/plans.js'
-import { seatLimit } from './_lib/teamDeps.js'
-import { handleTeamsChange, handleTeamsRead, hashToken } from './_lib/teams.js'
+import { PLAN_ORDER, PLANS } from '../../src/config/plans.js'
+import { seatLimit } from '../../api/_lib/teamDeps.js'
+import { handleTeamsChange, handleTeamsRead, hashToken } from '../../api/_lib/teams.js'
 
 const id = (n) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`
 const OWNER = id(1), EDITOR = id(2), VIEWER = id(3), STRANGER = id(4), TEAM = id(100)
@@ -176,7 +176,7 @@ describe('managing members', () => {
 })
 
 describe('migration 0010', () => {
-  const sql = readFileSync(new URL('../supabase/migrations/0010_team_workspaces.sql', import.meta.url), 'utf8')
+  const sql = readFileSync(new URL('../../supabase/migrations/0010_team_workspaces.sql', import.meta.url), 'utf8')
   it('gives the browser no write access to membership or invites', () => {
     for (const table of ['teams', 'team_members', 'team_invites', 'team_workspaces']) expect(sql).toContain(`alter table public.${table} enable row level security`)
     expect(sql).not.toMatch(/on public\.(teams|team_members|team_invites) for (insert|update|delete)/)
@@ -189,7 +189,7 @@ describe('migration 0010', () => {
 })
 
 describe('team seats follow the purchased plan', () => {
-  const sql = readFileSync(new URL('../supabase/migrations/0011_plan_team_seats.sql', import.meta.url), 'utf8')
+  const sql = readFileSync(new URL('../../supabase/migrations/0011_plan_team_seats.sql', import.meta.url), 'utf8')
   const fromSql = Object.fromEntries([...sql.matchAll(/when '(\w+)' then (\d+)/g)].map(([, plan, n]) => [plan, Number(n)]))
   it('has the same seat numbers in the database and the app', () => {
     for (const id of PLAN_ORDER) expect(fromSql[id], id).toBe(PLANS[id].limits.seats)
@@ -201,7 +201,7 @@ describe('team seats follow the purchased plan', () => {
 })
 
 describe('migration 0015: approval rule', () => {
-  const sql = readFileSync(new URL('../supabase/migrations/0015_approval_rule.sql', import.meta.url), 'utf8')
+  const sql = readFileSync(new URL('../../supabase/migrations/0015_approval_rule.sql', import.meta.url), 'utf8')
   it('is off by default, only adds things, and keeps the function private', () => {
     expect(sql).toMatch(/require_approval boolean not null default false/)
     expect(sql).not.toMatch(/drop table|delete from|truncate/i)

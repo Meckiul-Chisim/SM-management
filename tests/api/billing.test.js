@@ -2,11 +2,11 @@
 import { createHmac } from 'node:crypto'
 import DodoPayments from 'dodopayments'
 import { describe, expect, it, vi } from 'vitest'
-import { pickEntitlement, resolveEntitlement } from '../src/config/plans.js'
-import { handleChangePlan, handleCheckout, handlePortal, handleSubscriptionChange, handleSubscriptionRead } from './_lib/handlers.js'
-import { describeEnvProblems, planForProduct, productIdFor, readEnv } from './_lib/env.js'
-import { serve } from './_lib/runtime.js'
-import { handleWebhook } from './_lib/webhookHandler.js'
+import { pickEntitlement, resolveEntitlement } from '../../src/config/plans.js'
+import { handleChangePlan, handleCheckout, handlePortal, handleSubscriptionChange, handleSubscriptionRead } from '../../api/_lib/handlers.js'
+import { describeEnvProblems, planForProduct, productIdFor, readEnv } from '../../api/_lib/env.js'
+import { serve } from '../../api/_lib/runtime.js'
+import { handleWebhook } from '../../api/_lib/webhookHandler.js'
 
 const USER = '11111111-1111-4111-8111-111111111111'
 const OTHER = '22222222-2222-4222-8222-222222222222'
@@ -395,10 +395,10 @@ describe('managing a subscription', () => {
 describe('database queries', () => {
   it('only name columns that exist in the migration', async () => {
     const { readFileSync } = await import('node:fs')
-    const { createStore } = await import('./_lib/supabase.js')
+    const { createStore } = await import('../../api/_lib/supabase.js')
     const sql = [
-      readFileSync(new URL('../supabase/migrations/0001_billing.sql', import.meta.url), 'utf8'),
-      readFileSync(new URL('../supabase/migrations/0005_admin_plan_overrides.sql', import.meta.url), 'utf8'),
+      readFileSync(new URL('../../supabase/migrations/0001_billing.sql', import.meta.url), 'utf8'),
+      readFileSync(new URL('../../supabase/migrations/0005_admin_plan_overrides.sql', import.meta.url), 'utf8'),
     ].join('\n')
     const seen = []
     const rest = { select: async (table, query) => { seen.push({ table, query }); return [] }, rpc: async () => null }
@@ -420,12 +420,12 @@ describe('database queries', () => {
 describe('cross-origin access for the Android app', () => {
   it('allows only the app origin on the api, and answers the permission check', async () => {
     const { readFileSync } = await import('node:fs')
-    const config = JSON.parse(readFileSync(new URL('../vercel.json', import.meta.url), 'utf8'))
+    const config = JSON.parse(readFileSync(new URL('../../vercel.json', import.meta.url), 'utf8'))
     const api = config.headers.find((entry) => entry.source === '/api/(.*)')
     const header = (key) => api.headers.find((h) => h.key === key)?.value
     expect(header('Access-Control-Allow-Origin')).toBe('https://localhost')
     expect(header('Access-Control-Allow-Headers')).toContain('Authorization')
-    const { OPTIONS } = await import('./subscription.js')
+    const { OPTIONS } = await import('../../api/subscription.js')
     expect((await OPTIONS()).status).toBe(204)
   })
 })
@@ -433,9 +433,9 @@ describe('cross-origin access for the Android app', () => {
 describe('missing build files', () => {
   it('are a real 404, not the app page, and the service worker never keeps HTML for them', async () => {
     const { readFileSync } = await import('node:fs')
-    const config = JSON.parse(readFileSync(new URL('../vercel.json', import.meta.url), 'utf8'))
+    const config = JSON.parse(readFileSync(new URL('../../vercel.json', import.meta.url), 'utf8'))
     expect(config.rewrites[0].source).toContain('assets/')
-    const sw = readFileSync(new URL('../public/sw.js', import.meta.url), 'utf8')
+    const sw = readFileSync(new URL('../../public/sw.js', import.meta.url), 'utf8')
     expect(sw).toContain('text/html')
     expect(sw).not.toContain("tsoma-shell-v1'")
   })
