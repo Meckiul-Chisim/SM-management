@@ -1,8 +1,7 @@
 import { isInstalledApp } from '../../utils/platform.js'
 import { Command, Download, Search, X } from 'lucide-react'
 import { useState } from 'react'
-import { NavLink, useLocation, useNavigate } from 'react-router-dom'
-import { sectionFor } from '../../app/navigation.js'
+import { useLocation, useNavigate } from 'react-router-dom'
 import IconButton from '../ui/IconButton.jsx'
 import ThemeToggle from './ThemeToggle.jsx'
 import { useWorkspace } from '../../hooks/useWorkspace.js'
@@ -17,8 +16,6 @@ const pageNames = {
   '/inquiries': 'Manual follow-ups',
   '/insights': 'Planning insights',
   '/leaderboard': 'Leaderboard',
-  '/network': 'Discover creators',
-  '/profile': 'Your profile',
   '/team': 'Team',
   '/roadmap': 'Roadmap',
   '/billing': 'Billing',
@@ -33,9 +30,6 @@ function Header({ onQuickActions }) {
   const [query, setQuery] = useState('')
   const initial = (data.workspaceName || 'M').trim().slice(0, 1).toUpperCase()
   const installedApp = isInstalledApp()
-  // Pages in the same area of the sidebar, shown in the header on wide screens.
-  const section = sectionFor(location.pathname)
-  const subpages = section && section.pages.length > 1 ? section.pages : null
 
   function submitSearch(event) {
     event.preventDefault()
@@ -78,24 +72,9 @@ function Header({ onQuickActions }) {
         </span>
       )}
 
-      <form onSubmit={submitSearch} className={`hidden w-full max-w-sm sm:block ${subpages ? 'xl:max-w-60' : ''}`}>
+      <form onSubmit={submitSearch} className="hidden w-full max-w-sm sm:block">
         {searchField}
       </form>
-
-      {subpages && (
-        <nav aria-label="Section pages in the header" className="ml-2 hidden items-center gap-1 xl:flex">
-          {subpages.map(({ label, short, to }) => (
-            <NavLink
-              key={to}
-              to={to}
-              title={label}
-              className={({ isActive }) => `rounded-full px-3 py-2 text-sm font-medium transition-colors ${isActive ? 'bg-brand-50 text-brand-800' : 'text-muted hover:bg-surface hover:text-ink'}`}
-            >
-              {short}
-            </NavLink>
-          ))}
-        </nav>
-      )}
 
       <div className="ml-auto flex items-center gap-2">
         {!mobileSearchOpen && (
