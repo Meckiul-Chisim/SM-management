@@ -1,16 +1,21 @@
 import {
   BarChart3,
+  Building2,
   CreditCard,
   CalendarDays,
   Compass,
   LayoutDashboard,
   Network,
   MessageSquareText,
+  Route,
   Settings2,
+  SlidersHorizontal,
   Trophy,
   Sparkles,
+  UserRound,
   Users,
   UsersRound,
+  FileText,
 } from 'lucide-react'
 
 // The product name is used for the sidebar, tab titles and page metadata.
@@ -40,8 +45,8 @@ export const navigationSections = [
     label: 'Home',
     icon: LayoutDashboard,
     pages: [
-      { label: 'Dashboard', to: '/dashboard' },
-      { label: 'Planning insights', to: '/insights' },
+      { label: 'Dashboard', icon: LayoutDashboard, to: '/dashboard' },
+      { label: 'Planning insights', icon: BarChart3, to: '/insights' },
     ],
   },
   {
@@ -49,10 +54,10 @@ export const navigationSections = [
     label: 'Create',
     icon: Sparkles,
     pages: [
-      { label: 'Content studio', to: '/content' },
-      { label: 'Planning calendar', to: '/calendar' },
-      { label: 'Manual follow-ups', to: '/engagement' },
-      { label: 'Brands & profiles', to: '/brands' },
+      { label: 'Content studio', icon: FileText, to: '/content' },
+      { label: 'Planning calendar', icon: CalendarDays, to: '/calendar' },
+      { label: 'Manual follow-ups', icon: MessageSquareText, to: '/engagement' },
+      { label: 'Brands & profiles', icon: Building2, to: '/brands' },
     ],
   },
   {
@@ -62,9 +67,9 @@ export const navigationSections = [
     // /creators/<handle> is a creator's profile page, shown under Network too.
     also: ['/creators'],
     pages: [
-      { label: 'Leaderboard', to: '/leaderboard' },
-      { label: 'Discover creators', to: '/network' },
-      { label: 'Your profile', to: '/profile' },
+      { label: 'Leaderboard', icon: Trophy, to: '/leaderboard' },
+      { label: 'Discover creators', icon: Compass, to: '/network' },
+      { label: 'Your profile', icon: UserRound, to: '/profile' },
     ],
   },
   {
@@ -79,9 +84,9 @@ export const navigationSections = [
     icon: Settings2,
     secondary: true,
     pages: [
-      { label: 'Settings', to: '/settings' },
-      { label: 'Billing', to: '/billing' },
-      { label: 'Roadmap', to: '/roadmap' },
+      { label: 'Settings', icon: SlidersHorizontal, to: '/settings' },
+      { label: 'Billing', icon: CreditCard, to: '/billing' },
+      { label: 'Roadmap', icon: Route, to: '/roadmap' },
     ],
   },
 ]
