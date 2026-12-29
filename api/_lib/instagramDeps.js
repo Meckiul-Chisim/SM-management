@@ -13,7 +13,7 @@ export function createInstagramDeps(source = process.env) {
   const appId = clean(source.META_APP_ID)
   const appSecret = clean(source.META_APP_SECRET)
   const key = parseKey(clean(source.CONNECTIONS_ENCRYPTION_KEY))
-  const graphVersion = clean(source.META_GRAPH_API_VERSION)
+  const graphVersion = clean(source.META_GRAPH_API_VERSION) || 'v27.0'
   const config = appId && appSecret && key && graphVersion ? {
     appId, appSecret, key, graphVersion,
     siteOrigin: SITE_URL,
