@@ -9,7 +9,6 @@ import CommandPalette from './CommandPalette.jsx'
 import Header from './Header.jsx'
 import MainContent from './MainContent.jsx'
 import MobileNavigation from './MobileNavigation.jsx'
-import SectionTabs from './SectionTabs.jsx'
 import Sidebar from './Sidebar.jsx'
 
 function AppLayout() {
@@ -96,7 +95,6 @@ function AppLayout() {
               Your latest changes could not be saved in this browser (storage is blocked or full). Export a backup from Settings to keep your work.
             </Notice>
           )}
-          <SectionTabs />
           <Outlet />
         </MainContent>
       </div>
