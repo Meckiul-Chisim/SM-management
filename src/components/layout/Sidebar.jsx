@@ -1,6 +1,7 @@
+import { useEffect, useState } from 'react'
 import { isAuthConfigured } from '../../services/supabase.js'
-import { Plus, Sparkles } from 'lucide-react'
-import { Link, useLocation } from 'react-router-dom'
+import { ChevronDown, Plus, Sparkles } from 'lucide-react'
+import { Link, NavLink, useLocation } from 'react-router-dom'
 import { navigationSections, PRODUCT_NAME, sectionFor } from '../../app/navigation.js'
 import { useAuth } from '../../hooks/useAuth.js'
 import { useWorkspace } from '../../hooks/useWorkspace.js'
@@ -10,13 +11,19 @@ import Wordmark from './Wordmark.jsx'
 function Sidebar() {
   const { data } = useWorkspace()
   const { user } = useAuth()
-  const currentSection = sectionFor(useLocation().pathname)
-  // The signed-in email name when there is an account, otherwise the workspace name.
+  const location = useLocation()
+  const currentSection = sectionFor(location.pathname)
+  const [expandedSection, setExpandedSection] = useState(currentSection?.id ?? 'home')
+
+  useEffect(() => {
+    if (currentSection) setExpandedSection(currentSection.id)
+  }, [currentSection?.id])
+
   const displayName = user?.email ? user.email.split('@')[0] : data.workspaceName
+
   return (
     <aside className="haven-sidebar fixed inset-y-0 left-0 z-30 hidden w-65 flex-col md:flex">
       <Link to="/dashboard" className="haven-brand mb-8 block" aria-label="Go to dashboard">
-        {/* Avoid repeating the app name when the workspace still has its default name. */}
         <Wordmark
           name={PRODUCT_NAME}
           caption={data.workspaceName === PRODUCT_NAME ? 'Content workspace' : data.workspaceName}
@@ -26,20 +33,40 @@ function Sidebar() {
 
       <WorkspaceSwitcher className="mb-4" />
       <div className="haven-nav-label">WORKSPACE</div>
-      <nav aria-label="Main navigation" className="haven-nav flex min-h-0 flex-col space-y-1 overflow-y-auto">
+      <nav aria-label="Main navigation" className="haven-nav flex min-h-0 flex-col overflow-y-auto">
         {navigationSections.map(({ id, label, icon: Icon, secondary, pages }, index) => {
           const isActive = currentSection?.id === id
+          const isExpanded = expandedSection === id
+          const panelId = `sidebar-section-${id}`
           return (
-            <Link
-              key={id}
-              to={pages[0].to}
-              aria-current={isActive ? 'page' : undefined}
-              className={`haven-nav-link ${isActive ? 'is-active' : ''} ${secondary && !navigationSections[index - 1]?.secondary ? '!mt-4' : ''}`}
-            >
-              <span className="haven-nav-icon"><Icon size={18} strokeWidth={1.8} aria-hidden="true" /></span>
-              <span className="flex-1">{label}</span>
-              {isActive && <span className="haven-active-dot" aria-hidden="true" />}
-            </Link>
+            <div key={id} className={`haven-nav-group ${secondary && !navigationSections[index - 1]?.secondary ? 'is-separated' : ''}`}>
+              <button
+                type="button"
+                className={`haven-nav-link haven-nav-section ${isActive ? 'is-active' : ''}`}
+                aria-expanded={isExpanded}
+                aria-controls={panelId}
+                onClick={() => setExpandedSection((current) => current === id ? '' : id)}
+              >
+                <span className="haven-nav-icon"><Icon size={18} strokeWidth={1.8} aria-hidden="true" /></span>
+                <span className="flex-1 text-left">{label}</span>
+                <ChevronDown className={`haven-nav-chevron ${isExpanded ? 'is-open' : ''}`} size={16} aria-hidden="true" />
+              </button>
+              <div id={panelId} className="haven-subnav" hidden={!isExpanded}>
+                {pages.map(({ label: pageLabel, icon: PageIcon, to }) => (
+                  <NavLink
+                    key={to}
+                    to={to}
+                    end
+                    className={({ isActive: pageIsActive }) => `haven-subnav-link ${pageIsActive || (to === '/network' && location.pathname.startsWith('/creators/')) ? 'is-active' : ''}`}
+                    aria-current={location.pathname === to || (to === '/network' && location.pathname.startsWith('/creators/')) ? 'page' : undefined}
+                  >
+                    <span className="haven-subnav-marker" aria-hidden="true" />
+                    {PageIcon && <PageIcon size={15} strokeWidth={1.8} aria-hidden="true" />}
+                    <span>{pageLabel}</span>
+                  </NavLink>
+                ))}
+              </div>
+            </div>
           )
         })}
       </nav>
