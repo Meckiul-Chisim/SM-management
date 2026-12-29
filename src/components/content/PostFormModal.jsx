@@ -117,7 +117,7 @@ function PostFormModal({ approvalRequired = false, post, initial, brands, snippe
   return (
     <Modal
       title={post ? 'Edit post' : 'New post'}
-      description={cloud ? 'Posts and attached files are saved to your account. TSOMA never posts anything to a social platform.' : 'Posts and attached files are saved in this browser. TSOMA never posts anything to a social platform.'}
+      description={cloud ? 'Posts and attached files are saved to your account. Connected Instagram posts can be published directly; other platforms remain preparation-only.' : 'Posts and attached files are saved in this browser. Sign in and connect Instagram to publish supported posts.'}
       onClose={close}
       wide
     >
@@ -166,7 +166,7 @@ function PostFormModal({ approvalRequired = false, post, initial, brands, snippe
             error={errors.scheduledAt}
             onChange={set('scheduledAt')}
             required={form.status === 'Planned'}
-            hint="Shown on the calendar. It is a plan only; nothing is posted for you."
+            hint="A planning reminder. Instagram posts are published when you choose Publish now; other platforms are not auto-scheduled."
           />
         </div>
         {isYouTube && (
