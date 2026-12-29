@@ -50,7 +50,8 @@ function ContentStudio() {
   const [dialog, setDialog] = useState(null)
   const [deleting, setDeleting] = useState(null)
   const [copiedId, setCopiedId] = useState('')
-  const [copiedDetailsId, setCopiedDetailsId] = useState('')\n  const [publishingId, setPublishingId] = useState('')
+  const [copiedDetailsId, setCopiedDetailsId] = useState('')
+  const [publishingId, setPublishingId] = useState('')
 
   const filters = {
     search: params.get('search') || '',
