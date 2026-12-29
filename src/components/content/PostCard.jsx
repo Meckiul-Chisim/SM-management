@@ -137,7 +137,10 @@ function PostCard({ post, brand, copied, copiedDetails, highlighted, onCopy, onC
               {copiedDetails ? 'Copied' : 'Copy all details'}
             </Button>
           )}
-          {post.platform === 'Instagram' && post.media && post.status !== 'Published' && onPublish && (\n            <Button size="sm" onClick={onPublish} disabled={publishing}><Instagram size={15} aria-hidden="true" /> {publishing ? 'Publishing…' : 'Publish now'}</Button>\n          )}\n          <Button variant="ghost" size="sm" onClick={onEdit}><Pencil size={15} aria-hidden="true" /> Edit</Button>
+          {post.platform === 'Instagram' && post.media && post.status !== 'Published' && onPublish && (
+            <Button size="sm" onClick={onPublish} disabled={publishing}><Instagram size={15} aria-hidden="true" /> {publishing ? 'Publishing…' : 'Publish now'}</Button>
+          )}
+          <Button variant="ghost" size="sm" onClick={onEdit}><Pencil size={15} aria-hidden="true" /> Edit</Button>
           <Button variant="ghost" size="sm" onClick={onRepurpose}><Layers size={15} aria-hidden="true" /> Repurpose</Button>
           <Button variant="ghost" size="sm" onClick={onDuplicate}><CopyPlus size={15} aria-hidden="true" /> Duplicate</Button>
           <button
