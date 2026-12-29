@@ -24,7 +24,7 @@ import { useTeams } from '../hooks/useTeams.js'
 import Modal from '../components/ui/Modal.jsx'
 import { TextareaField } from '../components/ui/Field.jsx'
 import { APPROVER_ROLES, NOTE_MAX, approvalState, editsContent, nextApproval, statusNeedsApproval } from '../utils/approval.js'
-import { copyText } from '../utils/clipboard.js'
+import { copyText } from '../utils/clipboard.js'\nimport { call } from '../services/apiCall.js'\nimport { getMediaUrl, isCloudMedia } from '../services/mediaStore.js'
 import { formatDetails } from '../data/postDetails.js'
 import { isValidDateKey } from '../utils/dates.js'
 import { ALL, NO_BRAND, collectTags, filterPosts, sortPosts } from '../utils/filters.js'
@@ -35,7 +35,7 @@ function ContentStudio() {
   useDocumentTitle('Content studio')
   const { data, addPost, updatePost, deletePost, restorePost, duplicatePost, addIdea, deleteIdea, restoreIdea, addSnippet, deleteSnippet, restoreSnippet } = useWorkspace()
   const toast = useToast()
-  const { user } = useAuth()
+  const { user, getToken } = useAuth()
   const { activeTeam } = useTeams()
   // Approval only exists inside a team workspace.
   const teamRole = activeTeam?.role || ''
@@ -48,7 +48,7 @@ function ContentStudio() {
   const [dialog, setDialog] = useState(null)
   const [deleting, setDeleting] = useState(null)
   const [copiedId, setCopiedId] = useState('')
-  const [copiedDetailsId, setCopiedDetailsId] = useState('')
+  const [copiedDetailsId, setCopiedDetailsId] = useState('')\n  const [publishingId, setPublishingId] = useState('')
 
   const filters = {
     search: params.get('search') || '',
@@ -161,6 +161,48 @@ function ContentStudio() {
     }
   }
 
+  async function publishPost(post) {
+    if (!user) { toast.show('Sign in to publish to Instagram.', 'error'); return }
+    if (!isCloudMedia()) { toast.show('Sign in and upload this media to your TSOMA account before publishing.', 'error'); return }
+    if (post.media?.type?.startsWith('image/') && post.media.type !== 'image/jpeg') {
+      toast.show('Instagram publishing currently requires JPEG images. Convert this image to JPG first.', 'error')
+      return
+    }
+    if (post.media?.type?.startsWith('video/') && !['video/mp4', 'video/quicktime'].includes(post.media.type)) {
+      toast.show('Instagram Reels require an MP4 or MOV video.', 'error')
+      return
+    }
+    if (!post.media?.type?.startsWith('image/') && !post.media?.type?.startsWith('video/')) {
+      toast.show('Attach a JPEG image or MP4/MOV video first.', 'error')
+      return
+    }
+    if (approvalRequired && approvalState(post) !== 'approved') {
+      toast.show('This team requires approval before publishing.', 'error')
+      return
+    }
+    setPublishingId(post.id)
+    try {
+      const mediaUrl = await getMediaUrl(post.media.id)
+      if (!mediaUrl) throw new Error('Could not create a secure media link. Upload the file again and retry.')
+      const result = await call('/api/instagram', await getToken(), {
+        method: 'POST',
+        body: {
+          action: 'publish',
+          mediaUrl,
+          mediaType: post.media.type.startsWith('video/') ? 'REELS' : 'IMAGE',
+          caption: post.caption || '',
+        },
+      })
+      if (!result.published) throw new Error('Instagram did not confirm publication.')
+      updatePost(post.id, { status: 'Published', scheduledAt: new Date().toISOString() })
+      toast.show('Published to Instagram successfully.')
+    } catch (error) {
+      toast.show(error.message || 'Instagram could not publish this post.', 'error')
+    } finally {
+      setPublishingId('')
+    }
+  }
+
   // Ticks or unticks one checklist step straight from the card.
   function toggleStep(post, index) {
     updatePost(post.id, { checklist: post.checklist.map((step, i) => (i === index ? { ...step, done: !step.done } : step)) })
@@ -203,7 +245,7 @@ function ContentStudio() {
     <div className="haven-route haven-route--content">
       <PageHeader
         title="Content studio"
-        description="Create, organise and prepare content for the platforms you publish to yourself."
+        description="Create and organise content, then publish supported Instagram posts directly from TSOMA."
         actions={<Button onClick={newPost}><Plus size={17} aria-hidden="true" /> New post</Button>}
       />
 
@@ -224,7 +266,7 @@ function ContentStudio() {
       <DraftHelper brands={data.brands} onUseDraft={(initial) => setDialog({ initial })} />
 
       <Notice tone="info" className="mb-5">
-        Prepare content here, then copy it to the social platform yourself. TSOMA does not connect to social accounts, verify access or publish content. Planned dates are reminders only. The starter draft helper uses templates, not AI.
+        Instagram image posts and Reels can be published directly after connecting a professional account in Settings. Other platforms remain preparation-only; their planned dates are reminders, not automatic schedules. The starter draft helper uses templates, not AI.
       </Notice>
 
       {APPROVER_ROLES.includes(teamRole) && filters.approval === ALL && waiting > 0 && (
