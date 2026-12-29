@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import BackupSection from '../components/settings/BackupSection.jsx'
+import InstagramAccountCard from '../components/settings/InstagramAccountCard.jsx'
 import Button from '../components/ui/Button.jsx'
 import ButtonLink from '../components/ui/ButtonLink.jsx'
 import Card from '../components/ui/Card.jsx'
@@ -59,7 +60,7 @@ function Settings() {
       </Notice>
       )}
 
-      <div className="grid gap-5 xl:grid-cols-2">
+      <div className="grid gap-5 xl:grid-cols-2">\n        <InstagramAccountCard />
         {user && (
           <Card className="p-5 sm:p-6 xl:col-span-2">
             <div className="flex flex-wrap items-center justify-between gap-3">

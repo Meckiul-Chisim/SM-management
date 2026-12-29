@@ -1,4 +1,4 @@
-import { Check, ClipboardList, Copy, CopyPlus, Layers, Paperclip, Pencil, Trash2 } from 'lucide-react'
+import { Check, ClipboardList, Copy, CopyPlus, Instagram, Layers, Paperclip, Pencil, Trash2 } from 'lucide-react'
 import Button from '../ui/Button.jsx'
 import Card from '../ui/Card.jsx'
 import Badge from '../ui/Badge.jsx'
@@ -15,7 +15,7 @@ const day = (value) => (value ? new Date(value).toLocaleDateString(undefined, { 
 
 // One post. The status can be changed right here; moving to Planned without a date
 // opens the editor so a date can be chosen (a plan always needs a date).
-function PostCard({ post, brand, copied, copiedDetails, highlighted, onCopy, onCopyDetails, onToggleStep, onTagClick, onEdit, onRepurpose, onDuplicate, onDelete, onStatusChange, teamRole, onApproval, approvalRequired = false, userId = '' }) {
+function PostCard({ post, brand, copied, copiedDetails, highlighted, onCopy, onCopyDetails, onToggleStep, onTagClick, onEdit, onRepurpose, onDuplicate, onDelete, onStatusChange, teamRole, onApproval, onPublish, publishing = false, approvalRequired = false, userId = '' }) {
   const state = approvalState(post)
   // Approval only exists in team workspaces (teamRole is set there).
   const actions = teamRole ? approvalActions(teamRole, state, { ownPost: approvalRequired && submittedBy(post, userId) }) : []
@@ -136,6 +136,9 @@ function PostCard({ post, brand, copied, copiedDetails, highlighted, onCopy, onC
               {copiedDetails ? <Check size={15} aria-hidden="true" /> : <ClipboardList size={15} aria-hidden="true" />}
               {copiedDetails ? 'Copied' : 'Copy all details'}
             </Button>
+          )}
+          {post.platform === 'Instagram' && post.media && post.status !== 'Published' && onPublish && (
+            <Button size="sm" onClick={onPublish} disabled={publishing}><Instagram size={15} aria-hidden="true" /> {publishing ? 'Publishing…' : 'Publish now'}</Button>
           )}
           <Button variant="ghost" size="sm" onClick={onEdit}><Pencil size={15} aria-hidden="true" /> Edit</Button>
           <Button variant="ghost" size="sm" onClick={onRepurpose}><Layers size={15} aria-hidden="true" /> Repurpose</Button>
