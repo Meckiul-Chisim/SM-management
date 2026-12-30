@@ -39,7 +39,7 @@ describe('public pages (accounts not configured)', () => {
   it('explains the current publishing scope without implying automatic or multi-platform publishing', async () => {
     await renderAt('/welcome')
     expect(screen.getByRole('heading', { name: /your social media workflow, all in one workspace/i })).toBeInTheDocument()
-    expect(screen.getByText(/does not connect to social accounts, check access or publish content/i)).toBeInTheDocument()
+    expect(screen.getByText(/YouTube is the one optional connection/i)).toBeInTheDocument()
     expect(screen.getByText(/automatic or scheduled publishing/i)).toBeInTheDocument()
   })
 
@@ -47,7 +47,7 @@ describe('public pages (accounts not configured)', () => {
     await renderAt('/pricing')
     for (const name of ['Free', 'Creator', 'Pro', 'Business', 'Agency']) expect(screen.getByRole('heading', { name })).toBeInTheDocument()
     expect(screen.queryByText('Shown at checkout')).not.toBeInTheDocument()
-    expect(screen.getByText(/no plan includes social account connections, access checks, publishing/i)).toBeInTheDocument()
+    expect(screen.getByText(/no plan includes scheduled publishing, publishing to platforms other than youtube/i)).toBeInTheDocument()
     for (const price of ['₹399', '₹899', '₹1,999', '₹4,999']) expect(screen.getByText(price)).toBeInTheDocument()
     expect(screen.getAllByRole('button', { name: 'Not available yet' })).toHaveLength(4)
   })

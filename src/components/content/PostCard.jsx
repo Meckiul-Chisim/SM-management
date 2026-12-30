@@ -1,4 +1,4 @@
-import { Check, ClipboardList, Copy, CopyPlus, Layers, Paperclip, Pencil, Trash2 } from 'lucide-react'
+import { Check, ClipboardList, Copy, CopyPlus, ExternalLink, Layers, Paperclip, Pencil, Trash2, Upload } from 'lucide-react'
 import Button from '../ui/Button.jsx'
 import Card from '../ui/Card.jsx'
 import Badge from '../ui/Badge.jsx'
@@ -15,7 +15,7 @@ const day = (value) => (value ? new Date(value).toLocaleDateString(undefined, { 
 
 // One post. The status can be changed right here; moving to Planned without a date
 // opens the editor so a date can be chosen (a plan always needs a date).
-function PostCard({ post, brand, copied, copiedDetails, highlighted, onCopy, onCopyDetails, onToggleStep, onTagClick, onEdit, onRepurpose, onDuplicate, onDelete, onStatusChange, teamRole, onApproval, approvalRequired = false, userId = '' }) {
+function PostCard({ post, brand, copied, copiedDetails, highlighted, onCopy, onCopyDetails, onToggleStep, onTagClick, onEdit, onRepurpose, onDuplicate, onDelete, onStatusChange, onUpload, uploadBlockedReason = '', teamRole, onApproval, approvalRequired = false, userId = '' }) {
   const state = approvalState(post)
   // Approval only exists in team workspaces (teamRole is set there).
   const actions = teamRole ? approvalActions(teamRole, state, { ownPost: approvalRequired && submittedBy(post, userId) }) : []
@@ -108,6 +108,15 @@ function PostCard({ post, brand, copied, copiedDetails, highlighted, onCopy, onC
         <p className="mt-2 text-xs leading-5 text-muted">Attachment saved with this post for your own use.</p>
       )}
 
+      {post.youtube && (
+        <p className="mt-2 text-xs">
+          <a href={post.youtube.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 font-semibold text-brand-700 underline">
+            Watch on YouTube <ExternalLink size={13} aria-hidden="true" />
+          </a>
+          <span className="ml-2 text-muted">{post.youtube.privacy === 'private' ? 'Private' : post.youtube.privacy === 'unlisted' ? 'Unlisted' : 'Public'}</span>
+        </p>
+      )}
+
       {teamRole && (
         <div className="mt-3 flex flex-wrap items-center gap-2" aria-label="Approval">
           <Badge tone={STATE_TONES[state]}>{APPROVAL_LABELS[state]}</Badge>
@@ -135,6 +144,11 @@ function PostCard({ post, brand, copied, copiedDetails, highlighted, onCopy, onC
             <Button variant="ghost" size="sm" onClick={onCopyDetails}>
               {copiedDetails ? <Check size={15} aria-hidden="true" /> : <ClipboardList size={15} aria-hidden="true" />}
               {copiedDetails ? 'Copied' : 'Copy all details'}
+            </Button>
+          )}
+          {post.platform === 'YouTube' && post.media && !post.youtube && onUpload && (
+            <Button variant="ghost" size="sm" onClick={onUpload} disabled={Boolean(uploadBlockedReason)} title={uploadBlockedReason || undefined}>
+              <Upload size={15} aria-hidden="true" /> Upload to YouTube
             </Button>
           )}
           <Button variant="ghost" size="sm" onClick={onEdit}><Pencil size={15} aria-hidden="true" /> Edit</Button>

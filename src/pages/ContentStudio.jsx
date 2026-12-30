@@ -7,6 +7,7 @@ import SnippetLibrary from '../components/content/SnippetLibrary.jsx'
 import BoardCard from '../components/content/BoardCard.jsx'
 import PostCard from '../components/content/PostCard.jsx'
 import PostFormModal from '../components/content/PostFormModal.jsx'
+import YouTubeUploadModal from '../components/content/YouTubeUploadModal.jsx'
 import Button from '../components/ui/Button.jsx'
 import ConfirmDialog from '../components/ui/ConfirmDialog.jsx'
 import EmptyState from '../components/ui/EmptyState.jsx'
@@ -47,6 +48,7 @@ function ContentStudio() {
   // null = closed. { post } edits a post; { initial } starts a new one with some fields filled in.
   const [dialog, setDialog] = useState(null)
   const [deleting, setDeleting] = useState(null)
+  const [uploading, setUploading] = useState(null) // the post whose video is being uploaded to YouTube
   const [copiedId, setCopiedId] = useState('')
   const [copiedDetailsId, setCopiedDetailsId] = useState('')
 
@@ -138,6 +140,22 @@ function ContentStudio() {
     toast.show(`Marked as ${status}.`)
   }
 
+  // Called after YouTube accepted the video: the post is now published, with a link to the video.
+  function markUploaded(post, { videoId, privacy }) {
+    updatePost(post.id, {
+      status: 'Published',
+      scheduledAt: new Date().toISOString(),
+      youtube: { videoId, url: `https://www.youtube.com/watch?v=${videoId}`, privacy, uploadedAt: new Date().toISOString() },
+    })
+  }
+
+  // Why a post cannot be uploaded yet, or '' when it can. A team that requires approval keeps its rule.
+  function uploadBlockedReason(post) {
+    if (teamRole === 'viewer') return 'Viewers cannot upload.'
+    if (approvalRequired && approvalState(post) !== 'approved') return 'This team needs the post approved before it is uploaded.'
+    return ''
+  }
+
   function repurpose(post) {
     const next = PLATFORMS[(PLATFORMS.indexOf(post.platform) + 1) % PLATFORMS.length]
     setDialog({
@@ -224,7 +242,7 @@ function ContentStudio() {
       <DraftHelper brands={data.brands} onUseDraft={(initial) => setDialog({ initial })} />
 
       <Notice tone="info" className="mb-5">
-        Prepare content here, then copy it to the social platform yourself. TSOMA does not connect to social accounts, verify access or publish content. Planned dates are reminders only. The starter draft helper uses templates, not AI.
+        Prepare content here, then copy it to the social platform yourself. The one exception is YouTube: if you choose to turn on publishing in Settings, you can upload a post's video to your own channel. Planned dates are reminders only. The starter draft helper uses templates, not AI.
       </Notice>
 
       {APPROVER_ROLES.includes(teamRole) && filters.approval === ALL && waiting > 0 && (
@@ -342,6 +360,8 @@ function ContentStudio() {
                 onDuplicate={() => duplicate(post)}
                 onDelete={() => setDeleting(post)}
                 onStatusChange={(status) => changeStatus(post, status)}
+                onUpload={() => setUploading(post)}
+                uploadBlockedReason={uploadBlockedReason(post)}
                 teamRole={teamRole}
                 onApproval={(action) => runApproval(post, action)}
               />
@@ -392,6 +412,13 @@ function ContentStudio() {
             </div>
           </form>
         </Modal>
+      )}
+      {uploading && (
+        <YouTubeUploadModal
+          post={uploading}
+          onUploaded={(result) => markUploaded(uploading, result)}
+          onClose={() => setUploading(null)}
+        />
       )}
       {deleting && (
         <ConfirmDialog

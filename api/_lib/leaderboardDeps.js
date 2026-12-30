@@ -9,21 +9,26 @@ import { createRest, getUserFromToken } from './supabase.js'
 
 const clean = (value) => (typeof value === 'string' ? value.trim() : '')
 
-export function createLeaderboardDeps(source = process.env) {
-  const url = clean(source.SUPABASE_URL).replace(/\/+$/, '')
-  const serviceKey = clean(source.SUPABASE_SERVICE_ROLE_KEY)
-  if (!url || !serviceKey) return { error: 'SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are required.' }
-  // Connecting YouTube needs the Google app credentials and the encryption key for saved logins.
-  // Without them the endpoints answer "not switched on" and the board still loads.
+// Connecting YouTube needs the Google app credentials and the encryption key for saved logins.
+// Without them the endpoints answer "not switched on" and the rest of the app still works.
+// Shared by the Leaderboard and by publishing, which use the same Google app.
+export function readConnectConfig(source = process.env) {
   const clientId = clean(source.GOOGLE_CLIENT_ID) || clean(source.VITE_GOOGLE_CLIENT_ID)
   // Variable names are case-sensitive, so a secret saved as "Google_Client_secret" is accepted too.
   const secretName = Object.keys(source).find((name) => name.toUpperCase() === 'GOOGLE_CLIENT_SECRET') || ''
   const clientSecret = clean(source.GOOGLE_CLIENT_SECRET) || clean(source[secretName])
   const encryptionKey = parseKey(clean(source.CONNECTIONS_ENCRYPTION_KEY))
   const originOf = (value) => { try { return new URL(value).origin } catch { return '' } }
-  const connect = clientId && clientSecret && encryptionKey
+  return clientId && clientSecret && encryptionKey
     ? { clientId, clientSecret, key: encryptionKey, appOrigin: originOf(clean(source.APP_URL)), siteOrigin: SITE_URL }
     : null
+}
+
+export function createLeaderboardDeps(source = process.env) {
+  const url = clean(source.SUPABASE_URL).replace(/\/+$/, '')
+  const serviceKey = clean(source.SUPABASE_SERVICE_ROLE_KEY)
+  if (!url || !serviceKey) return { error: 'SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are required.' }
+  const connect = readConnectConfig(source)
   return {
     store: createLeaderboardStore(createRest({ url, serviceKey })),
     connect,
