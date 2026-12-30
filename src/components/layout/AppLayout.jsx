@@ -9,7 +9,6 @@ import CommandPalette from './CommandPalette.jsx'
 import Header from './Header.jsx'
 import MainContent from './MainContent.jsx'
 import MobileNavigation from './MobileNavigation.jsx'
-import SectionTabs from './SectionTabs.jsx'
 import Sidebar from './Sidebar.jsx'
 
 function AppLayout() {
@@ -72,7 +71,7 @@ function AppLayout() {
         <div className="haven-veil absolute inset-0" />
       </div>
       {paletteOpen && <CommandPalette onClose={() => setPaletteOpen(false)} />}
-      <Sidebar />
+      <Sidebar onSearch={() => setPaletteOpen(true)} />
       <div className="relative z-1 min-h-screen min-w-0 pt-[4.1rem] md:pt-24 md:pl-70">
         <Header
           onQuickActions={() => setPaletteOpen(true)}
@@ -96,7 +95,6 @@ function AppLayout() {
               Your latest changes could not be saved in this browser (storage is blocked or full). Export a backup from Settings to keep your work.
             </Notice>
           )}
-          <SectionTabs />
           <Outlet />
         </MainContent>
       </div>
