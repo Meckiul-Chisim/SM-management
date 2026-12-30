@@ -847,3 +847,63 @@ article.mp-board-card[data-status="Published"] { --tint: #ffe2e2; --col: #e11d1d
 .sb-child.is-active::before { background: var(--mp-accent); }
 .sb-bottom { margin-top: auto; padding-top: .75rem; }
 :root[data-theme="dark"] .sb-child.is-active, :root[data-theme="dark"] .sb-link.is-active { color: #fff; }
+
+/* ==========================================================================
+   Sidebar depth: soft gradients and raised surfaces. Light highlight on top, a darker edge below,
+   and a shadow, so controls look slightly lifted. Kept subtle; all colours follow the theme tokens.
+   ========================================================================== */
+@media (min-width: 768px) {
+  .haven-sidebar {
+    background:
+      radial-gradient(120% 60% at 0% 0%, color-mix(in srgb, var(--mp-accent) 11%, transparent), transparent 60%),
+      linear-gradient(180deg, color-mix(in srgb, var(--mp-panel) 88%, transparent), color-mix(in srgb, var(--mp-accent-soft) 70%, var(--mp-panel)));
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.7), var(--mp-shadow-card), 0 30px 60px -40px color-mix(in srgb, var(--mp-accent) 45%, transparent);
+  }
+  :root[data-theme="dark"] .haven-sidebar { box-shadow: inset 0 1px 0 rgba(255,255,255,.06), var(--mp-shadow-card); }
+}
+
+/* Search: a recessed field. */
+.sb-search { background: color-mix(in srgb, var(--mp-text) 4%, transparent); box-shadow: inset 0 1px 2px rgba(28,27,58,.08), inset 0 0 0 1px var(--mp-card-line); }
+.sb-search:hover { background: color-mix(in srgb, var(--mp-text) 6%, transparent); }
+.sb-search kbd { background: var(--mp-panel); box-shadow: 0 1px 0 var(--mp-card-line); }
+
+/* Rows lift a little on hover. */
+.sb-link, .sb-child { transition: background .15s ease, color .15s ease, transform .15s ease, box-shadow .15s ease; }
+.sb-link:hover, .sb-child:hover { transform: translateY(-1px); }
+
+/* The open area's icon becomes a small raised gradient tile. */
+.sb-link svg:first-child { transition: color .15s ease; }
+.sb-link.is-active svg:first-child {
+  box-sizing: content-box; padding: 6px; margin: -6px; border-radius: 10px; color: #fff;
+  background: linear-gradient(145deg, color-mix(in srgb, var(--mp-accent) 78%, #fff), var(--mp-accent) 55%, color-mix(in srgb, var(--mp-accent) 78%, #000));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.45), inset 0 -2px 3px rgba(0,0,0,.18), 0 6px 12px -4px color-mix(in srgb, var(--mp-accent) 70%, transparent);
+}
+.sb-link.is-active { gap: 1rem; padding-left: 1.05rem; }
+
+/* The current page: a raised pill with a faint gradient. */
+.sb-child.is-active {
+  background: linear-gradient(180deg, var(--mp-panel), color-mix(in srgb, var(--mp-accent-soft) 80%, var(--mp-panel)));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.8), 0 1px 2px rgba(28,27,58,.08), 0 8px 16px -10px color-mix(in srgb, var(--mp-accent) 55%, transparent);
+}
+:root[data-theme="dark"] .sb-child.is-active {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--mp-panel-soft) 100%, #fff 6%), var(--mp-panel-soft));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 8px 16px -10px rgba(0,0,0,.8);
+}
+
+/* Create a post: a gradient button with a lit top edge and a darker base, pressing down on click. */
+.haven-create-button {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--mp-accent) 82%, #fff), var(--mp-accent) 60%, color-mix(in srgb, var(--mp-accent) 88%, #000));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.4), 0 3px 0 color-mix(in srgb, var(--mp-accent) 65%, #000), 0 14px 20px -10px color-mix(in srgb, var(--mp-accent) 70%, transparent);
+  transition: transform .12s ease, box-shadow .12s ease;
+}
+.haven-create-button:hover { transform: translateY(-1px); }
+.haven-create-button:active { transform: translateY(2px); box-shadow: inset 0 1px 0 rgba(255,255,255,.3), 0 1px 0 color-mix(in srgb, var(--mp-accent) 65%, #000); }
+
+/* Profile card and brand tile: lifted surfaces. */
+.haven-profile { background: linear-gradient(180deg, var(--mp-panel), var(--mp-panel-soft)); box-shadow: inset 0 1px 0 rgba(255,255,255,.7), 0 1px 2px rgba(28,27,58,.06), 0 10px 20px -14px rgba(28,27,58,.35); }
+:root[data-theme="dark"] .haven-profile { box-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 10px 20px -14px rgba(0,0,0,.8); }
+.sb-brand .haven-logo { filter: drop-shadow(0 6px 8px rgba(28,27,58,.28)); }
+
+@media (prefers-reduced-motion: reduce) {
+  .sb-link:hover, .sb-child:hover, .haven-create-button:hover, .haven-create-button:active { transform: none; }
+}
