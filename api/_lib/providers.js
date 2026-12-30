@@ -1,12 +1,17 @@
-// Google sign-in for the one thing TSOMA reads from a member's YouTube account: the views of
-// their own channel's public videos. The permission asked for is READ-ONLY (youtube.readonly);
-// TSOMA cannot upload, edit or delete anything on a member's channel.
+// Google sign-in for TSOMA's two separate YouTube connections. A member can have either or both.
+//
+//   youtube          READ-ONLY (youtube.readonly). Used only by the Leaderboard to read the views of
+//                    the member's own channel. It cannot upload, edit or delete anything.
+//   youtubePublish   UPLOAD (youtube.upload). Optional. Lets the member upload a video from a post
+//                    to their own channel, and set its thumbnail. It cannot read, edit or delete
+//                    existing videos.
 
 const GOOGLE_AUTH = 'https://accounts.google.com/o/oauth2/v2/auth'
 const GOOGLE_TOKEN = 'https://oauth2.googleapis.com/token'
 const GOOGLE_REVOKE = 'https://oauth2.googleapis.com/revoke'
 const GOOGLE_PROFILE = 'https://openidconnect.googleapis.com/v1/userinfo'
 export const YOUTUBE_READ_SCOPE = 'https://www.googleapis.com/auth/youtube.readonly'
+export const YOUTUBE_UPLOAD_SCOPE = 'https://www.googleapis.com/auth/youtube.upload'
 
 async function postForm(url, fields, fetchImpl) {
   const response = await fetchImpl(url, {
@@ -18,7 +23,8 @@ async function postForm(url, fields, fetchImpl) {
   return { ok: response.ok, status: response.status, body }
 }
 
-export const youtube = {
+// One Google sign-in, for one YouTube permission.
+const makeProvider = (permission) => ({
   // Where to send the person to approve access. "offline" + "consent" make Google return a
   // refresh token, which is what lets the server keep reading views without them signing in again.
   authUrl({ clientId, redirectUri, state }) {
@@ -27,7 +33,7 @@ export const youtube = {
       client_id: clientId,
       redirect_uri: redirectUri,
       response_type: 'code',
-      scope: `openid email ${YOUTUBE_READ_SCOPE}`,
+      scope: `openid email ${permission}`,
       access_type: 'offline',
       prompt: 'consent',
       include_granted_scopes: 'false',
@@ -41,7 +47,7 @@ export const youtube = {
   async exchangeCode({ code, clientId, clientSecret, redirectUri }, fetchImpl) {
     const token = await postForm(GOOGLE_TOKEN, { code, client_id: clientId, client_secret: clientSecret, redirect_uri: redirectUri, grant_type: 'authorization_code' }, fetchImpl)
     if (!token.ok || !token.body.access_token) return { error: 'exchange_failed' }
-    if (!String(token.body.scope || '').split(' ').includes(YOUTUBE_READ_SCOPE)) return { error: 'missing_permission' }
+    if (!String(token.body.scope || '').split(' ').includes(permission)) return { error: 'missing_permission' }
     const profileResponse = await fetchImpl(GOOGLE_PROFILE, { headers: { Authorization: `Bearer ${token.body.access_token}` } })
     const profile = profileResponse.ok ? await profileResponse.json().catch(() => ({})) : {}
     return {
@@ -63,4 +69,7 @@ export const youtube = {
   async revoke({ refreshToken }, fetchImpl) {
     await postForm(GOOGLE_REVOKE, { token: refreshToken }, fetchImpl).catch(() => {})
   },
-}
+})
+
+export const youtube = makeProvider(YOUTUBE_READ_SCOPE)
+export const youtubePublish = makeProvider(YOUTUBE_UPLOAD_SCOPE)

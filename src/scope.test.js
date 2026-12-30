@@ -35,20 +35,26 @@ const MISLEADING = [
   /until you choose to upload/i,
 ]
 
-// The only files that may talk about connecting a YouTube account. They request read-only access.
-const READ_ONLY_YOUTUBE = ['api/oauth-callback.js', 'api/_lib/providers.js', 'api/_lib/leaderboard.js', 'api/_lib/leaderboardDeps.js', 'src/pages/Leaderboard.jsx', 'src/pages/MyProfile.jsx', 'src/pages/Network.jsx', 'api/_lib/network.js', 'README.md']
+// The only files that may talk about connecting a YouTube account or uploading to it. Read-only access
+// is for the Leaderboard; upload-only access is the separate, optional publishing permission.
+const READ_ONLY_YOUTUBE = ['api/oauth-callback.js', 'api/_lib/providers.js', 'api/_lib/leaderboard.js', 'api/_lib/leaderboardDeps.js', 'api/publish.js', 'api/_lib/publish.js', 'api/_lib/publishDeps.js', 'src/components/content/PostCard.jsx', 'src/components/content/YouTubeUploadModal.jsx', 'src/components/settings/PublishingSection.jsx', 'src/pages/public/Landing.jsx', 'src/pages/public/Pricing.jsx', 'src/services/publishApi.js', 'src/services/youtube.js', 'src/pages/Leaderboard.jsx', 'src/pages/MyProfile.jsx', 'src/pages/Network.jsx', 'api/_lib/network.js', 'README.md']
 
 describe('product scope', () => {
-  it('has no publishing or upload code or endpoints', () => {
-    for (const path of ['api/connections.js', 'src/components/content/YouTubeUploadModal.jsx', 'src/components/settings/ConnectionsSection.jsx', 'src/services/connectionsApi.js', 'src/services/youtube.js']) {
+  it('keeps publishing to YouTube only, with no deleting or editing of existing videos', () => {
+    // The broad endpoint set from before publishing was removed must stay gone.
+    for (const path of ['api/connections.js', 'src/components/settings/ConnectionsSection.jsx', 'src/services/connectionsApi.js']) {
       expect(existsSync(join(root, path)), path).toBe(false)
     }
+    const service = readFileSync(join(root, 'src/services/youtube.js'), 'utf8')
+    expect(service).not.toMatch(/method:\s*'DELETE'|thumbnails\/set|videos\?id=/)
   })
 
-  it('asks Google for read-only YouTube access and nothing else', () => {
+  it('asks Google only for read-only access and, separately, upload-only access', () => {
     const providers = readFileSync(join(root, 'api/_lib/providers.js'), 'utf8')
-    expect(providers).toContain("auth/youtube.readonly")
-    expect(providers).not.toMatch(/youtube\.upload|youtube\.force-ssl|auth\/youtube['`\s]/)
+    expect(providers).toContain('auth/youtube.readonly')
+    expect(providers).toContain('auth/youtube.upload')
+    // Never the broad scopes that also allow editing or deleting existing videos.
+    expect(providers).not.toMatch(/youtube\.force-ssl|auth\/youtube['`\s]/)
   })
 
   it('makes no misleading claims in app code, metadata or the README', () => {
@@ -59,8 +65,9 @@ describe('product scope', () => {
       if (file.endsWith('AuthProvider.jsx') || file.endsWith('authProviders.js')) continue
       const exempt = READ_ONLY_YOUTUBE.includes(file.slice(root.length).replace(/\\/g, '/'))
       for (const pattern of MISLEADING) {
-        // Read-only YouTube access may use the words "connect" and "OAuth"; nothing else is exempt.
-        if (exempt && (String(pattern).includes('oauth') || String(pattern).includes('connect your'))) continue
+        // These files may say "connect", "OAuth" and "YouTube upload"; claims about other platforms,
+        // automatic publishing and "connected accounts" are never exempt.
+        if (exempt && /oauth|connect your|youtube|upload/i.test(String(pattern))) continue
         if (pattern.test(text)) hits.push(`${file.replace(root, '')}: ${pattern}`)
       }
     }

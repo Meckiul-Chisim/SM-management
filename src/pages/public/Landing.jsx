@@ -7,7 +7,7 @@ import { useDocumentTitle } from '../../hooks/useDocumentTitle.js'
 const features = [
   { icon: PanelsTopLeft, title: 'Organise brands and content', text: 'Keep brand details, profile references, drafts and planning work together in one workspace.' },
   { icon: CalendarDays, title: 'Plan your content calendar', text: 'Choose dates, organise a posting rhythm and see what is coming up. A planned date is a reminder, not an automatic platform booking.' },
-  { icon: ImagePlus, title: 'Attach images and videos', text: 'Keep the media for each post with its draft, so everything you need to publish is in one place. Files stay in your workspace; TSOMA never uploads them to a social platform.' },
+  { icon: ImagePlus, title: 'Attach images and videos', text: 'Keep the media for each post with its draft, so everything you need to publish is in one place. Files stay in your workspace. The only upload TSOMA can make is a YouTube video you choose to upload yourself.' },
   { icon: MessageSquareText, title: 'Track follow-ups', text: 'Log comments or messages yourself, add a due date and keep track of what still needs a reply.' },
   { icon: Cloud, title: 'Keep your workspace in sync', text: 'Sign in to save your workspace to your account and access it across devices. Media may have separate device or storage requirements.' },
   { icon: StickyNote, title: 'Profiles are notes, not connections', text: 'Save the handles you use for each brand as reference notes. TSOMA never signs in to your social accounts.' },
@@ -16,7 +16,7 @@ const features = [
 function Landing() {
   useDocumentTitle(
     'TSOMA – Social Media Management & Content Publishing Workspace',
-    'Plan, create, organize and manage your social media presence with TSOMA. Your unified workspace for content planning, publishing workflow, brand management and insights. You publish on each platform yourself.',
+    'Plan, create, organize and manage your social media presence with TSOMA. Your unified workspace for content planning, publishing workflow, brand management and insights. You publish on each platform yourself, except YouTube uploads you choose to make.',
     { indexable: true },
   )
 
@@ -28,14 +28,14 @@ function Landing() {
           Your Social Media Workflow, All in One Workspace.
         </h1>
         <p className="mp-banner__text relative z-[1] mx-auto mt-5 max-w-2xl text-base leading-7 sm:text-lg">
-          Plan your content, manage your brands, organize publishing and track your social media workflow from one unified workspace. Prepare everything here, then publish on the platforms you use.
+          Plan your content, manage your brands, organize publishing and track your social media workflow from one unified workspace. Prepare everything here, then publish on the platforms you use. For YouTube you can optionally upload straight from a post.
         </p>
         <div className="relative z-[1] mt-8 flex flex-wrap justify-center gap-3">
           <ButtonLink to="/dashboard">Open workspace</ButtonLink>
           <ButtonLink to="/pricing" variant="secondary">Compare plans</ButtonLink>
         </div>
         <p className="mp-banner__text relative z-[1] mx-auto mt-5 max-w-2xl text-xs leading-5">
-          Social handles are saved as notes only. TSOMA does not connect to social accounts, check access or publish content.
+          Social handles are saved as notes only. YouTube is the one optional connection: read-only for the Leaderboard and, if you turn it on, upload-only for publishing.
         </p>
       </section>
 
@@ -65,6 +65,7 @@ function Landing() {
               <li>• Brand and social-profile organisation</li>
               <li>• Drafts, post statuses and calendar planning</li>
               <li>• Copy your prepared content and publish it yourself</li>
+              <li>• Optional YouTube upload from a post, only when you press Upload</li>
               <li>• Manually logged engagement and follow-ups</li>
               <li>• Workspace account sync, backups and billing</li>
             </ul>
@@ -73,7 +74,7 @@ function Landing() {
             <h3 className="text-sm font-semibold text-ink">Not available yet</h3>
             <ul className="mt-2 space-y-2 text-sm leading-6 text-muted">
               <li>• Automatic or scheduled publishing</li>
-              <li>• Social account connections, access checks or platform publishing</li>
+              <li>• Publishing to platforms other than YouTube</li>
               <li>• A live social inbox or live platform performance analytics</li>
               <li>• AI-powered writing—the draft helper uses local templates</li>
               <li>• Team seats, roles and approval workflows</li>

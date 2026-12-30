@@ -6,8 +6,8 @@ UI components.
 
 The server-side API lives in `api/`. It owns privileged operations such as billing and
 subscription entitlement checks. Never move service-role credentials or Dodo secrets
-into browser code. (TSOMA does not connect to social platforms, so there is no
-social sign-in or publishing code here.)
+into browser code. (The only platform connection is YouTube. Its saved login stays on the server; the browser
+only receives a short-lived upload token, see `publishApi.js`.)
 
 When adding a new service:
 - keep credentials server-side;

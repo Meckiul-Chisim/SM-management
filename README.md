@@ -50,7 +50,7 @@ Never expose server-only secrets in browser-prefixed variables. Use separate tes
 ## Important product limits
 
 - The current Supabase media storage path enforces a 50 MB per-file limit.
-- Social platform choices are used to organise content only. TSOMA does not connect to platforms, check access, import platform activity or publish content.
+- Social platform choices are used to organise content only. TSOMA does not import platform activity or schedule posts. YouTube is the one optional connection: read-only for the Leaderboard, and a separate upload-only permission for publishing a post's video to your own channel.
 - Brand and post usage limits are currently primarily enforced in the browser. Do not treat browser-only limits as security controls.
 - There is no desktop app yet. TSOMA is a web app. The earlier `desktop` and `dist` scripts pointed at an Electron folder that was never part of the project, so they were removed. A desktop version would need an Electron (or similar) shell, packaging, signing and an authentication flow built from scratch.
 
