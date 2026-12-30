@@ -1,13 +1,16 @@
 import { isAuthConfigured } from '../../services/supabase.js'
-import { Plus, Sparkles } from 'lucide-react'
-import { Link, useLocation } from 'react-router-dom'
+import { ChevronDown, ChevronRight, Plus, Search } from 'lucide-react'
+import { Link, NavLink, useLocation } from 'react-router-dom'
 import { navigationSections, PRODUCT_NAME, sectionFor } from '../../app/navigation.js'
 import { useAuth } from '../../hooks/useAuth.js'
 import { useWorkspace } from '../../hooks/useWorkspace.js'
 import WorkspaceSwitcher from './WorkspaceSwitcher.jsx'
 import Wordmark from './Wordmark.jsx'
 
-function Sidebar() {
+// The desktop sidebar. Five areas; the area you are in opens to show its pages as a short tree,
+// so you can see where you are and jump between pages without leaving the sidebar.
+// `onSearch` opens the quick-actions palette (also Ctrl/Cmd+K).
+function Sidebar({ onSearch }) {
   const { data } = useWorkspace()
   const { user } = useAuth()
   const currentSection = sectionFor(useLocation().pathname)
@@ -15,7 +18,7 @@ function Sidebar() {
   const displayName = user?.email ? user.email.split('@')[0] : data.workspaceName
   return (
     <aside className="haven-sidebar fixed inset-y-0 left-0 z-30 hidden w-65 flex-col md:flex">
-      <Link to="/dashboard" className="haven-brand mb-8 block" aria-label="Go to dashboard">
+      <Link to="/dashboard" className="sb-brand" aria-label="Go to dashboard">
         {/* Avoid repeating the app name when the workspace still has its default name. */}
         <Wordmark
           name={PRODUCT_NAME}
@@ -24,33 +27,43 @@ function Sidebar() {
         />
       </Link>
 
-      <WorkspaceSwitcher className="mb-4" />
-      <div className="haven-nav-label">WORKSPACE</div>
-      <nav aria-label="Main navigation" className="haven-nav flex min-h-0 flex-col space-y-1 overflow-y-auto">
-        {navigationSections.map(({ id, label, icon: Icon, secondary, pages }, index) => {
-          const isActive = currentSection?.id === id
-          return (
-            <Link
-              key={id}
-              to={pages[0].to}
-              aria-current={isActive ? 'page' : undefined}
-              className={`haven-nav-link ${isActive ? 'is-active' : ''} ${secondary && !navigationSections[index - 1]?.secondary ? '!mt-4' : ''}`}
-            >
-              <span className="haven-nav-icon"><Icon size={18} strokeWidth={1.8} aria-hidden="true" /></span>
-              <span className="flex-1">{label}</span>
-              {isActive && <span className="haven-active-dot" aria-hidden="true" />}
-            </Link>
-          )
-        })}
+      <WorkspaceSwitcher className="mb-3" />
+
+      <button type="button" className="sb-search" onClick={onSearch} aria-label="Search and quick actions">
+        <Search size={17} strokeWidth={1.8} aria-hidden="true" />
+        <span className="flex-1 text-left">Search</span>
+        <kbd aria-hidden="true">Ctrl K</kbd>
+      </button>
+
+      <nav aria-label="Main navigation" className="sb-nav min-h-0 flex-1 overflow-y-auto">
+        <ul>
+          {navigationSections.map(({ id, label, icon: Icon, secondary, pages }, index) => {
+            const isActive = currentSection?.id === id
+            const hasPages = pages.length > 1
+            const Chevron = isActive ? ChevronDown : ChevronRight
+            return (
+              <li key={id} className={secondary && !navigationSections[index - 1]?.secondary ? 'sb-gap' : ''}>
+                <Link to={pages[0].to} aria-current={isActive ? 'page' : undefined} className={`sb-link ${isActive ? 'is-active' : ''}`}>
+                  <Icon size={18} strokeWidth={1.8} aria-hidden="true" />
+                  <span className="flex-1">{label}</span>
+                  {hasPages && <Chevron size={15} strokeWidth={1.8} aria-hidden="true" className="sb-chevron" />}
+                </Link>
+                {hasPages && isActive && (
+                  <ul className="sb-children">
+                    {pages.map((page) => (
+                      <li key={page.to}>
+                        <NavLink to={page.to} className={({ isActive: here }) => `sb-child ${here ? 'is-active' : ''}`}>{page.label}</NavLink>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </li>
+            )
+          })}
+        </ul>
       </nav>
 
-      <div className="haven-sidebar-bottom">
-        <div className="haven-tip">
-          <span className="haven-tip-icon"><Sparkles size={16} aria-hidden="true" /></span>
-          <p className="font-semibold text-sm">A little more focus.</p>
-          <p className="mt-1 text-xs leading-5 text-muted">Keep your content, calendar and follow-ups in one calm workspace.</p>
-          <Link to="/calendar" className="haven-tip-link">View your plan <span aria-hidden="true">→</span></Link>
-        </div>
+      <div className="sb-bottom">
         <Link to="/content?new=1" className="haven-create-button"><Plus size={17} aria-hidden="true" /> Create a post</Link>
         <div className="haven-profile">
           <span className="haven-avatar" aria-hidden="true">{(displayName || 'M').trim().slice(0, 1).toUpperCase()}</span>

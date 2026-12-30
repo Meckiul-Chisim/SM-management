@@ -263,7 +263,8 @@ describe('navigation', () => {
     const user = userEvent.setup()
     await renderApp()
     const nav = await screen.findByRole('navigation', { name: 'Main navigation' })
-    expect(within(nav).getAllByRole('link').map((link) => link.textContent)).toEqual(['Home', 'Create', 'Network', 'Team', 'Account'])
+    // Five areas; the open one (Home) also lists its pages underneath.
+    expect(within(nav).getAllByRole('link').map((link) => link.textContent)).toEqual(['Home', 'Dashboard', 'Planning insights', 'Create', 'Network', 'Team', 'Account'])
     await user.click(within(nav).getByRole('link', { name: 'Account' }))
     await waitFor(() => expect(within(nav).getByRole('link', { name: 'Account' })).toHaveAttribute('aria-current', 'page'))
     expect(within(nav).getByRole('link', { name: 'Home' })).not.toHaveAttribute('aria-current')
