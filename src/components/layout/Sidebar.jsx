@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { isAuthConfigured } from '../../services/supabase.js'
-import { ChevronDown, Plus, Sparkles } from 'lucide-react'
+import { ChevronDown, Plus, Search } from 'lucide-react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { navigationSections, PRODUCT_NAME, sectionFor } from '../../app/navigation.js'
 import { useAuth } from '../../hooks/useAuth.js'
@@ -8,7 +8,8 @@ import { useWorkspace } from '../../hooks/useWorkspace.js'
 import WorkspaceSwitcher from './WorkspaceSwitcher.jsx'
 import Wordmark from './Wordmark.jsx'
 
-function Sidebar() {
+// `onSearch` opens the quick-actions palette (also Ctrl/Cmd+K).
+function Sidebar({ onSearch }) {
   const { data } = useWorkspace()
   const { user } = useAuth()
   const location = useLocation()
@@ -32,7 +33,11 @@ function Sidebar() {
       </Link>
 
       <WorkspaceSwitcher className="mb-4" />
-      <div className="haven-nav-label">WORKSPACE</div>
+      <button type="button" className="sb-search" onClick={onSearch} aria-label="Search and quick actions">
+        <Search size={17} strokeWidth={1.8} aria-hidden="true" />
+        <span className="flex-1 text-left">Search</span>
+        <kbd aria-hidden="true">Ctrl K</kbd>
+      </button>
       <nav aria-label="Main navigation" className="haven-nav flex min-h-0 flex-col overflow-y-auto">
         {navigationSections.map(({ id, label, icon: Icon, secondary, pages }, index) => {
           const isActive = currentSection?.id === id
@@ -72,12 +77,6 @@ function Sidebar() {
       </nav>
 
       <div className="haven-sidebar-bottom">
-        <div className="haven-tip">
-          <span className="haven-tip-icon"><Sparkles size={16} aria-hidden="true" /></span>
-          <p className="font-semibold text-sm">A little more focus.</p>
-          <p className="mt-1 text-xs leading-5 text-muted">Keep your content, calendar and follow-ups in one calm workspace.</p>
-          <Link to="/calendar" className="haven-tip-link">View your plan <span aria-hidden="true">→</span></Link>
-        </div>
         <Link to="/content?new=1" className="haven-create-button"><Plus size={17} aria-hidden="true" /> Create a post</Link>
         <div className="haven-profile">
           <span className="haven-avatar" aria-hidden="true">{(displayName || 'M').trim().slice(0, 1).toUpperCase()}</span>

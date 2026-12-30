@@ -71,7 +71,7 @@ function AppLayout() {
         <div className="haven-veil absolute inset-0" />
       </div>
       {paletteOpen && <CommandPalette onClose={() => setPaletteOpen(false)} />}
-      <Sidebar />
+      <Sidebar onSearch={() => setPaletteOpen(true)} />
       <div className="relative z-1 min-h-screen min-w-0 pt-[4.1rem] md:pt-24 md:pl-70">
         <Header
           onQuickActions={() => setPaletteOpen(true)}
