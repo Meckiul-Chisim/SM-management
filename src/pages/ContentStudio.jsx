@@ -7,6 +7,7 @@ import SnippetLibrary from '../components/content/SnippetLibrary.jsx'
 import BoardCard from '../components/content/BoardCard.jsx'
 import PostCard from '../components/content/PostCard.jsx'
 import PostFormModal from '../components/content/PostFormModal.jsx'
+import InstagramPostModal from '../components/content/InstagramPostModal.jsx'
 import YouTubeUploadModal from '../components/content/YouTubeUploadModal.jsx'
 import Button from '../components/ui/Button.jsx'
 import ConfirmDialog from '../components/ui/ConfirmDialog.jsx'
@@ -48,6 +49,7 @@ function ContentStudio() {
   // null = closed. { post } edits a post; { initial } starts a new one with some fields filled in.
   const [dialog, setDialog] = useState(null)
   const [deleting, setDeleting] = useState(null)
+  const [instagramPosting, setInstagramPosting] = useState(null) // the post being published to Instagram
   const [uploading, setUploading] = useState(null) // the post whose video is being uploaded to YouTube
   const [copiedId, setCopiedId] = useState('')
   const [copiedDetailsId, setCopiedDetailsId] = useState('')
@@ -149,6 +151,11 @@ function ContentStudio() {
     })
   }
 
+  // Called after Instagram accepted the Reel: the post is now published, with a link to it.
+  function markPostedToInstagram(post, { mediaId, url }) {
+    updatePost(post.id, { status: 'Published', scheduledAt: new Date().toISOString(), instagram: { mediaId, url, postedAt: new Date().toISOString() } })
+  }
+
   // Why a post cannot be uploaded yet, or '' when it can. A team that requires approval keeps its rule.
   function uploadBlockedReason(post) {
     if (teamRole === 'viewer') return 'Viewers cannot upload.'
@@ -242,7 +249,7 @@ function ContentStudio() {
       <DraftHelper brands={data.brands} onUseDraft={(initial) => setDialog({ initial })} />
 
       <Notice tone="info" className="mb-5">
-        Prepare content here, then copy it to the social platform yourself. The one exception is YouTube: if you choose to turn on publishing in Settings, you can upload a post's video to your own channel. Planned dates are reminders only. The starter draft helper uses templates, not AI.
+        Prepare content here, then copy it to the social platform yourself. The exceptions are YouTube and Instagram: if you choose to turn them on in Settings, you can upload a post's video to your own YouTube channel or post it to your own Instagram account. Planned dates are reminders only. The starter draft helper uses templates, not AI.
       </Notice>
 
       {APPROVER_ROLES.includes(teamRole) && filters.approval === ALL && waiting > 0 && (
@@ -361,6 +368,7 @@ function ContentStudio() {
                 onDelete={() => setDeleting(post)}
                 onStatusChange={(status) => changeStatus(post, status)}
                 onUpload={() => setUploading(post)}
+                onInstagram={() => setInstagramPosting(post)}
                 uploadBlockedReason={uploadBlockedReason(post)}
                 teamRole={teamRole}
                 onApproval={(action) => runApproval(post, action)}
@@ -412,6 +420,13 @@ function ContentStudio() {
             </div>
           </form>
         </Modal>
+      )}
+      {instagramPosting && (
+        <InstagramPostModal
+          post={instagramPosting}
+          onPosted={(result) => markPostedToInstagram(instagramPosting, result)}
+          onClose={() => setInstagramPosting(null)}
+        />
       )}
       {uploading && (
         <YouTubeUploadModal

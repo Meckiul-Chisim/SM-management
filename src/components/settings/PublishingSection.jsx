@@ -32,6 +32,7 @@ function PublishingSection() {
 
   // Google sends the member back here with ?connected=youtube_publish or ?connect_error=...
   useEffect(() => {
+    if (params.get('platform') === 'instagram') return // the Instagram card handles that result
     const connected = params.get('connected')
     const problem = params.get('connect_error')
     if (connected !== 'youtube_publish' && !problem) return
