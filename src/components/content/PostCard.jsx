@@ -1,4 +1,4 @@
-import { Check, ClipboardList, Copy, CopyPlus, ExternalLink, Layers, Paperclip, Pencil, Trash2, Upload } from 'lucide-react'
+import { Check, ClipboardList, Copy, CopyPlus, ExternalLink, Instagram, Layers, Paperclip, Pencil, Trash2, Upload } from 'lucide-react'
 import Button from '../ui/Button.jsx'
 import Card from '../ui/Card.jsx'
 import Badge from '../ui/Badge.jsx'
@@ -15,7 +15,7 @@ const day = (value) => (value ? new Date(value).toLocaleDateString(undefined, { 
 
 // One post. The status can be changed right here; moving to Planned without a date
 // opens the editor so a date can be chosen (a plan always needs a date).
-function PostCard({ post, brand, copied, copiedDetails, highlighted, onCopy, onCopyDetails, onToggleStep, onTagClick, onEdit, onRepurpose, onDuplicate, onDelete, onStatusChange, onUpload, uploadBlockedReason = '', teamRole, onApproval, approvalRequired = false, userId = '' }) {
+function PostCard({ post, brand, copied, copiedDetails, highlighted, onCopy, onCopyDetails, onToggleStep, onTagClick, onEdit, onRepurpose, onDuplicate, onDelete, onStatusChange, onUpload, onInstagram, uploadBlockedReason = '', teamRole, onApproval, approvalRequired = false, userId = '' }) {
   const state = approvalState(post)
   // Approval only exists in team workspaces (teamRole is set there).
   const actions = teamRole ? approvalActions(teamRole, state, { ownPost: approvalRequired && submittedBy(post, userId) }) : []
@@ -108,6 +108,14 @@ function PostCard({ post, brand, copied, copiedDetails, highlighted, onCopy, onC
         <p className="mt-2 text-xs leading-5 text-muted">Attachment saved with this post for your own use.</p>
       )}
 
+      {post.instagram && (
+        <p className="mt-2 text-xs">
+          <a href={post.instagram.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 font-semibold text-brand-700 underline">
+            View on Instagram <ExternalLink size={13} aria-hidden="true" />
+          </a>
+        </p>
+      )}
+
       {post.youtube && (
         <p className="mt-2 text-xs">
           <a href={post.youtube.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 font-semibold text-brand-700 underline">
@@ -149,6 +157,11 @@ function PostCard({ post, brand, copied, copiedDetails, highlighted, onCopy, onC
           {post.platform === 'YouTube' && post.media && !post.youtube && onUpload && (
             <Button variant="ghost" size="sm" onClick={onUpload} disabled={Boolean(uploadBlockedReason)} title={uploadBlockedReason || undefined}>
               <Upload size={15} aria-hidden="true" /> Upload to YouTube
+            </Button>
+          )}
+          {post.platform === 'Instagram' && post.media?.type?.startsWith('video/') && !post.instagram && onInstagram && (
+            <Button variant="ghost" size="sm" onClick={onInstagram} disabled={Boolean(uploadBlockedReason)} title={uploadBlockedReason || undefined}>
+              <Instagram size={15} aria-hidden="true" /> Post to Instagram
             </Button>
           )}
           <Button variant="ghost" size="sm" onClick={onEdit}><Pencil size={15} aria-hidden="true" /> Edit</Button>

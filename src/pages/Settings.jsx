@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import InstagramSection from '../components/settings/InstagramSection.jsx'
 import PublishingSection from '../components/settings/PublishingSection.jsx'
 import BackupSection from '../components/settings/BackupSection.jsx'
 import Button from '../components/ui/Button.jsx'
@@ -76,6 +77,7 @@ function Settings() {
           </Card>
         )}
         {user && remote && <PublishingSection />}
+        {user && remote && <InstagramSection />}
         <Card className="p-5 sm:p-6">
           <div className="mb-4 flex items-center justify-between gap-3">
             <h2 className="font-semibold text-ink">Product identity</h2>

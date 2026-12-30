@@ -147,6 +147,14 @@ function readYouTube(value) {
   }
 }
 
+// Set when a post was published to Instagram from the app: where it is, and when.
+function readInstagram(value) {
+  if (!isPlainObject(value)) return null
+  const url = text(value.url)
+  if (!/^https:\/\/(www\.)?instagram\.com\//.test(url)) return null
+  return { url, mediaId: text(value.mediaId), postedAt: isIsoDate(value.postedAt) ? value.postedAt : '' }
+}
+
 function normalizePost(input, index, seenIds, brandIds, context) {
   const title = isPlainObject(input) ? text(input.title) : ''
   const label = `Post ${index + 1}${title ? ` ("${title.slice(0, 40)}")` : ''}`
@@ -188,6 +196,7 @@ function normalizePost(input, index, seenIds, brandIds, context) {
 
   const media = readMedia(input.media)
   const youtube = readYouTube(input.youtube)
+  const instagram = readInstagram(input.instagram)
   // YouTube pre-posting details only belong to YouTube posts (see postDetails.js).
   const checklist = cleanChecklist(input.checklist)
   // Tags first lived inside YouTube details; keep those for posts saved before tags became general.
@@ -209,6 +218,7 @@ function normalizePost(input, index, seenIds, brandIds, context) {
     ...(details ? { details } : {}),
     ...(checklist.length ? { checklist } : {}),
     ...(youtube ? { youtube } : {}),
+    ...(instagram ? { instagram } : {}),
     createdAt: isIsoDate(input.createdAt) ? input.createdAt : context.nowIso,
     updatedAt: isIsoDate(input.updatedAt) ? input.updatedAt : context.nowIso,
     isSample: input.isSample === true || LEGACY_SAMPLE_ID_SET.has(id),

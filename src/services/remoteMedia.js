@@ -68,10 +68,11 @@ export async function removeRemoteFile(id) {
   await target.storage.remove([pathFor(target.userId, id)])
 }
 
-// A temporary link (valid for one hour) so an image can be shown without making it public.
-export async function remoteFileUrl(id) {
+// A temporary link (one hour unless told otherwise) so a file can be shown, or handed to another
+// service, without making it public.
+export async function remoteFileUrl(id, seconds = 3600) {
   const target = await bucket()
   if (!target) return null
-  const { data, error } = await target.storage.createSignedUrl(pathFor(target.userId, id), 3600)
+  const { data, error } = await target.storage.createSignedUrl(pathFor(target.userId, id), seconds)
   return error ? null : data.signedUrl
 }

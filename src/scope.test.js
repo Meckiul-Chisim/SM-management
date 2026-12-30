@@ -37,7 +37,7 @@ const MISLEADING = [
 
 // The only files that may talk about connecting a YouTube account or uploading to it. Read-only access
 // is for the Leaderboard; upload-only access is the separate, optional publishing permission.
-const READ_ONLY_YOUTUBE = ['api/oauth-callback.js', 'api/_lib/providers.js', 'api/_lib/leaderboard.js', 'api/_lib/leaderboardDeps.js', 'api/publish.js', 'api/_lib/publish.js', 'api/_lib/publishDeps.js', 'src/components/content/PostCard.jsx', 'src/components/content/YouTubeUploadModal.jsx', 'src/components/settings/PublishingSection.jsx', 'src/pages/public/Landing.jsx', 'src/pages/public/Pricing.jsx', 'src/services/publishApi.js', 'src/services/youtube.js', 'src/pages/Leaderboard.jsx', 'src/pages/MyProfile.jsx', 'src/pages/Network.jsx', 'api/_lib/network.js', 'README.md']
+const READ_ONLY_YOUTUBE = ['api/oauth-callback.js', 'api/_lib/providers.js', 'api/_lib/leaderboard.js', 'api/_lib/leaderboardDeps.js', 'api/publish.js', 'api/_lib/publish.js', 'api/_lib/publishDeps.js', 'src/components/content/PostCard.jsx', 'src/components/content/YouTubeUploadModal.jsx', 'src/components/settings/PublishingSection.jsx', 'src/pages/public/Landing.jsx', 'src/pages/public/Pricing.jsx', 'src/services/publishApi.js', 'src/services/youtube.js', 'api/_lib/instagram.js', 'api/_lib/publishRoutes.js', 'src/components/content/InstagramPostModal.jsx', 'src/components/settings/InstagramSection.jsx', 'src/services/instagram.js', 'src/pages/Leaderboard.jsx', 'src/pages/MyProfile.jsx', 'src/pages/Network.jsx', 'api/_lib/network.js', 'README.md']
 
 describe('product scope', () => {
   it('keeps publishing to YouTube only, with no deleting or editing of existing videos', () => {
@@ -55,6 +55,12 @@ describe('product scope', () => {
     expect(providers).toContain('auth/youtube.upload')
     // Never the broad scopes that also allow editing or deleting existing videos.
     expect(providers).not.toMatch(/youtube\.force-ssl|auth\/youtube['`\s]/)
+  })
+
+  it('asks Instagram only to read the account and publish', () => {
+    const source = readFileSync(join(root, 'api/_lib/instagram.js'), 'utf8')
+    expect(source).toContain("'instagram_business_basic', 'instagram_business_content_publish'")
+    expect(source).not.toMatch(/manage_comments|manage_messages/)
   })
 
   it('makes no misleading claims in app code, metadata or the README', () => {

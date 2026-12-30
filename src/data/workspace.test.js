@@ -272,3 +272,13 @@ describe('snippet library', () => {
     expect(workspaceReducer(state, { type: 'snippet/delete', id: 's1' }).snippets).toHaveLength(0)
   })
 })
+
+describe('Instagram link on a post', () => {
+  const withPost = (instagram) => normalizeWorkspace({ brands: [], interactions: [], posts: [{ id: 'p1', title: 'Reel', platform: 'Instagram', status: 'Published', caption: 'Hi', instagram }] }, { now: new Date('2026-12-30T10:00:00Z') }).data.posts[0]
+  it('keeps a real Instagram link and drops anything else', () => {
+    const kept = withPost({ url: 'https://www.instagram.com/reel/abc/', mediaId: '123', postedAt: '2026-12-30T10:00:00.000Z' })
+    expect(kept.instagram).toEqual({ url: 'https://www.instagram.com/reel/abc/', mediaId: '123', postedAt: '2026-12-30T10:00:00.000Z' })
+    expect(withPost({ url: 'https://evil.example/x', mediaId: '1' }).instagram).toBeUndefined()
+    expect(withPost('nope').instagram).toBeUndefined()
+  })
+})

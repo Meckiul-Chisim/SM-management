@@ -6,7 +6,7 @@ UI components.
 
 The server-side API lives in `api/`. It owns privileged operations such as billing and
 subscription entitlement checks. Never move service-role credentials or Dodo secrets
-into browser code. (The only platform connection is YouTube. Its saved login stays on the server; the browser
+into browser code. (The only platform connections are YouTube and Instagram. Its saved login stays on the server; the browser
 only receives a short-lived upload token, see `publishApi.js`.)
 
 When adding a new service:
