@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { PRODUCT_NAME } from '../app/navigation.js'
 
-const DEFAULT_DESCRIPTION = 'Plan, create, organize and manage your social media presence with TSOMA. You publish on each platform yourself.'
+const DEFAULT_DESCRIPTION = 'Plan, create, organize and manage your social media presence with TSOMA. You publish on each platform yourself, except YouTube and Instagram posts you choose to make.'
 
 function setMeta(attribute, key, content) {
   let element = document.head.querySelector(`meta[${attribute}="${key}"]`)
